@@ -25,7 +25,7 @@ The original Bar Graph v1 was designed by Sterling Ely and implemented by Camero
 - **2026-10-12 (v2.18–v2.22):** per-platform date fonts and margins tuned, a round layout with center-column labels added, flint and emery locked, and **all platforms approved for layout** at v2.22.
 - **2026-10-12 (v2.23):** hierarchical color model — palette struct, unfilled track, per-bar colors, B&W invert — with a config page offering presets and a palette picker.
 - **2026-10-13 (v2.24):** the hour bar is full at 12 o'clock (hour % 12 == 0 now maps to 12). A TEST commit the same night put regular-weight minute digits next to bold hour digits for comparison.
-- **2026-10-16 (v2.27):** all-bold digits restored; unit-based horizontal layout (u=12 on low-res, 14 on emery/gabbro); round top tick setting.
+- **2026-10-16 (v2.27):** all-bold digits restored; unit-based horizontal layout (u=12 on low-res, 14 on emery/gabbro); round top tick compile-time geometry constant.
 - Not yet compiled-and-device-checked by the assistant on every platform; Sterling's visual checks drove the layout approvals above.
 - **Store listing:** `STORE_LISTING.md` is current through v2.27 and, while the face is unpublished, *is* the listing (no "draft" label; Sterling, 2026-10-24). Once published, edits to it become update drafts. New listings and update drafts start from the live Radium 2 repebble listing (https://apps.repebble.com/radium-2_69a6531826cc4f0009c65926).
 - Branch: `master`
@@ -79,7 +79,7 @@ SterlingEly/BarGraph2 (master)
 
 ## Build / Deployment Rules
 
-> **Stable — these rules do not change between sessions.**
+> **Verify these against the current build path; CloudPebble-specific observations do not automatically apply to a local SDK.**
 
 ### CloudPebble
 
@@ -90,6 +90,12 @@ SterlingEly/BarGraph2 (master)
 - Tilde (`~`) in resource filenames breaks CloudPebble GitHub import.
 - CloudPebble re-import fails if duplicate source files exist at different paths (e.g. `src/main.c` and `src/c/main.c` both present).
 
+### Standalone SDK build
+
+- In a clean checkout, run `pebble build` with the [official SDK](https://developer.repebble.com/sdk/). The current build uses ordinary SDK C/JS bundling and does not invoke the historical Autoconfig generator or need its submodule populated.
+- For historical reconstruction, the original Autoconfig gitlink is still pinned to [b84dc64](https://github.com/gregoiresage/pebble-autoconfig/commit/b84dc645867f9e3c7975ebbf9ca90d533edb350f); the HTTPS mirror serves that exact revision. Do not advance it just to resurrect the old build.
+- Run `node tests/pkjs.js` for the settings lifecycle fixtures. The handset webview, BLE handoff, and each display still have separate acceptance checks.
+
 ### GitHub MCP
 
 - `push_files` silently empties file content — **never use it**. Use `create_or_update_file` with full inline content.
@@ -97,12 +103,12 @@ SterlingEly/BarGraph2 (master)
 - `get_file_contents` times out on files above ~15KB in some sessions; larger files work in others, so retry before falling back.
 - "Deleting" a file via MCP produces a zero-byte blob. Actual deletion requires the GitHub web UI trash icon.
 - Release tags cannot be created via MCP — manual web UI step only.
-- Claude's commit subjects start with the Codex provenance prefix `[claude]`.
+- Claude's commit subjects start with the provenance prefix `[claude]`. Use the actual author/collaborator prefix for other work; keep changes by different collaborators distinct.
 
 ### JS config
 
 - No `pebble-clay` dependency. `config.js` generates a self-contained `data:text/html` URI.
-- Settings persisted via `localStorage` with the `BG2_` key prefix.
+- Settings persist via phone `localStorage` under `bg2_settings`; watch settings persist under key 2. Key 1 held a retired layout. The phone relays only the current ten six-digit color values and three boolean options. Unknown, cancelled, or unusable settings responses do not produce an empty AppMessage.
 - `index.js` parses the JSON response in `webviewclosed` directly (no Clay intermediary).
 
 ---
@@ -204,16 +210,16 @@ typedef struct {
 } BarSettings;  // SETTINGS_KEY = 1
 ```
 
-### Font Resources
+### Historical font resources (not required by current builds)
 
-Bar labels use `arial.ttf` (sourced from distantcam/Watchface-BarGraph), registered in CloudPebble UI via the "Another Font" button on the resource, not via appinfo.json.
+The v2.12-era custom-font path used `arial.ttf` (sourced from distantcam/Watchface-BarGraph), registered in CloudPebble UI via the "Another Font" button on the resource, not via appinfo.json.
 
 | CloudPebble Identifier | Size | Use |
 |------------------------|------|-----|
-| `FONT_ARIAL_10` | 10px | Bar labels (hours + minutes) |
+| `FONT_ARIAL_10` | 10px | Historical v2.12 bar labels; current optional C guard instead names `RESOURCE_ID_FONT_ARIAL_11` |
 | `FONT_ARIAL_18` | 18px | Date line at the v2.12 baseline |
 
-Code uses `#ifdef RESOURCE_ID_FONT_ARIAL_10` to fall back to system fonts if Arial is not registered. This allows building without the font registered, but the fallback (GOTHIC_14 / GOTHIC_18_BOLD) is visually different.
+Current source sets `USE_SYSTEM_FONTS 1`; no Arial resources are needed. The optional historical custom-font branch uses Arial 11/18 and is not an equivalently verified all-platform build. Do not change the global flag as a way to resolve a visual regression.
 
 **Date and digit fonts since v2.18–v2.27** (from the commit messages; confirm in `src/main.c`): the date uses a Leco font on flint/emery/gabbro and Gothic 18 Bold on aplite/basalt/chalk/diorite (v2.19); aplite/basalt/diorite moved to Gothic 24 Bold, 1 px higher, at v2.21 and up 2 px at v2.22; emery went one size up (Gothic 18 Bold / Leco 26) at v2.18; gabbro uses large-screen fonts (v2.20). Digits are all bold again as of v2.27 (a regular-weight minute test was tried on 2026-10-13).
 
@@ -239,7 +245,7 @@ Code uses `#ifdef RESOURCE_ID_FONT_ARIAL_10` to fall back to system fonts if Ari
 - **`src/c/main.c` stray file** — during early development, a zero-byte `src/c/main.c` was left in the repo. CloudPebble sees both files and refuses to build. If this recurs, delete via GitHub web UI (MCP cannot truly delete files).
 - **`push_files` silently empties files** — see Build / Deployment Rules.
 - **`messageKeys` array form** — does not generate `MESSAGE_KEY_*` constants. Must use `appKeys` object form. This caused a build failure early in development.
-- **Font resources not in appinfo.json** — if `RESOURCE_ID_FONT_ARIAL_10` is undeclared, the `#ifdef` falls back gracefully, but the visual result looks wrong. Register both fonts in CloudPebble UI.
+- **Historic Arial branch** — the current system-font path does not require the legacy fonts. Preserve the old resources as historical provenance, not as an undocumented build requirement.
 - **Bars must not fill full screen height** — v1 bars are 120px tall (12 slots × 10px), bottom at y=132, not y=168. Filling to the screen edge is incorrect and breaks the v1 aesthetic.
 - **CloudPebble re-import fails** if duplicate source files exist at different paths. Clean up stray files via GitHub web UI before re-importing.
 - **Debug date** — a fixed test date (`DEBUG_FIXED_DATE`) has been used during layout tuning; keep it at `0` in anything committed as current (restored to 0 on 2026-10-12).
@@ -316,6 +322,19 @@ Bar Graph 2 is forked from distantcam/Watchface-BarGraph. The v1 source was the 
 - **Round layout** — approved for chalk and gabbro at v2.22; confirm on a real Pebble Round 2.
 
 ---
+
+## Rebuild acceptance checkpoints
+
+1. Recreate the classic high-contrast geometry before opting into color. Rectangular labels are outside; round labels move into the center for readability at the curved rim. Preserve the unit-based widths and draw order rather than copying absolute positions between hardware.
+2. Compare 00:00, 12:00, 12:59 and 23:59 in both modes: the 12-hour hour bar is full for the hour numbered 12, while 24-hour midnight has no hour fill. Check the separator is cut only inside the fill and does not erase the current boundary.
+3. Check large system date glyphs on emery/gabbro, the distinct font treatment on flint, and existing Gothic fallbacks. Compare both B&W inversions and the optional shaded track; verify custom colors/presets travel through the phone and survive restart.
+4. Confirm the round top tick independently on chalk and gabbro: it is `ROUND_TOP_TICK_HALVES` (0 by default), not an end-user setting. Confirm post-v2.22 geometry on hardware before the public 2.0 submission.
+
+## December 2 reproducibility audit
+
+- Clean baseline `bfd8775` failed loading the old Autoconfig Waf module; the default checkout did not contain its files. The replacement does not invoke Autoconfig. The historical submodule keeps its exact commit, now using the verified HTTPS mirror.
+- Official SDK 4.44 compiled aplite, basalt, chalk, diorite, emery, flint, and gabbro, and the generated PBW contained manifests for all seven plus a bundled phone settings entry point. SDK reported 3,381 bytes of aplite RAM footprint and 21,195 bytes of available heap. Nonfatal SDK linker and C format-range/unused warnings remain. No current-layout emulator or phone/watch acceptance inferred.
+- The host settings tests reproduce a baseline crash with cached JSON null and verify graceful defaults, cancel/bad inputs not replacing existing settings, and valid color/boolean relay through mocked phone events.
 
 ## Last Updated
 

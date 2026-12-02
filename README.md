@@ -12,7 +12,7 @@ A Pebble watchface displaying time as two vertical bar graphs — hours on the l
 
 The premise is simple: your watch face is a bar chart.
 
-The left bar fills to the current hour. The right bar fills to the current minute. Tick marks cross through the fill at each interval — visible as separators through both the filled and unfilled regions — so the scale is always readable no matter where the fill line sits. Labels along the outer edges keep everything explicit.
+The left bar fills to the current hour; the right fills to the current minute, with labeled five-minute steps. At 12:00 in 12-hour mode the hour bar is full and the minute bar is empty. In 24-hour mode the hour scale runs from 00 through 24. Tick marks cross through the fill at each interval — visible as separators through both the filled and unfilled regions — so the scale is always readable no matter where the fill line sits. Labels sit next to the bars on the outer edges of rectangular screens and in a center column on round screens.
 
 It's a watchface that looks like data visualization, because it is.
 
@@ -26,7 +26,7 @@ It's a watchface that looks like data visualization, because it is.
 - **Configurable colors** — hierarchical color settings with presets and a palette picker (v2.23), including an unfilled track and per-bar colors
 - **B&W invert** option for aplite/diorite/flint
 - **All 7 platforms** — Aplite, Basalt, Chalk, Diorite, Emery, Flint, Gabbro, with a center-column label layout on the round screens
-- **No battery/step ring** in current builds. The ring settings keys are reserved only; Sterling is leaning against a ring (2026-10-12) and is weighing small side-gutter bars or wider bars instead.
+- **No battery/step ring** in current builds. A ring was explored but is not in the current settings or watchface.
 
 ---
 
@@ -56,7 +56,7 @@ Cameron MacFarland built the original implementation.
 
 **February–March 2014 — v1 app store listing**
 Listed in the Pebble App Store after the SDK 2.0 port (store record created 2014-02-20); the configurable-invert update (v2.1.1) followed on 2014-03-05.
-Appstore: [apps.repebble.com](https://apps.repebble.com/en_US/application/5305a587b704cb4e7d0000e5) · [apps.rebble.io](https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5)
+Original Bar Graph store pages (not Bar Graph 2): [apps.repebble.com](https://apps.repebble.com/en_US/application/5305a587b704cb4e7d0000e5) · [apps.rebble.io](https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5)
 
 **March 2026 — Bar Graph 2 (Sterling Ely & Claude)**
 A full rebuild for all modern Pebble platforms, forked from [distantcam/Watchface-BarGraph](https://github.com/distantcam/Watchface-BarGraph). Sterling Ely led design and direction; Claude (Anthropic) handled technical implementation. Adds a color model with presets, 12h/24h mode, tick separators through bar fill, and round platform support.
@@ -65,11 +65,13 @@ A full rebuild for all modern Pebble platforms, forked from [distantcam/Watchfac
 
 ## Building
 
-Built with the Pebble SDK via CloudPebble. Requires `arial.ttf` registered as a font resource in CloudPebble (see `PROJECT_CONTEXT.md`).
+Build with the [Pebble SDK](https://developer.repebble.com/sdk/) on a clean checkout. The current design uses system fonts; the historical Arial assets and configuration generator are not required. CloudPebble project settings can differ from a standalone build; see [project context](PROJECT_CONTEXT.md) before changing the deployment project.
 
 ```
 pebble build
-pebble install --emulator basalt
+pebble install --emulator basalt  # rectangular reference
+pebble install --emulator chalk   # round layout
+node tests/pkjs.js                # phone-side settings regressions
 ```
 
 Source files:

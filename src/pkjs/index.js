@@ -15,8 +15,16 @@ function getPlatform() {
   }
 }
 
+function parseSettings(raw, uriEncoded) {
+  if (!raw) return {};
+  try {
+    var value = JSON.parse(uriEncoded ? decodeURIComponent(raw) : raw);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch (e) { return {}; }
+}
+
 function load() {
-  try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) { return {}; }
+  try { return parseSettings(localStorage.getItem(STORE), false); } catch (e) { return {}; }
 }
 
 function toMessage(s) {
@@ -26,13 +34,17 @@ function toMessage(s) {
     if (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)) m[COLOR_KEYS[i]] = parseInt(c.slice(1), 16);
   }
   for (i = 0; i < BOOL_KEYS.length; i++) {
-    if (s.hasOwnProperty(BOOL_KEYS[i])) m[BOOL_KEYS[i]] = s[BOOL_KEYS[i]] ? 1 : 0;
+    var value = s[BOOL_KEYS[i]];
+    if (value === true || value === false || value === 1 || value === 0) {
+      m[BOOL_KEYS[i]] = value ? 1 : 0;
+    }
   }
   return m;
 }
 
 function send(s) {
   var m = toMessage(s);
+  if (!Object.keys(m).length) return;
   Pebble.sendAppMessage(m, function () {}, function (e) {
     console.log('Bar Graph 2: send failed ' + JSON.stringify(e));
   });
@@ -49,8 +61,8 @@ Pebble.addEventListener('showConfiguration', function () {
 
 Pebble.addEventListener('webviewclosed', function (e) {
   if (!e || !e.response) return;
-  var s;
-  try { s = JSON.parse(decodeURIComponent(e.response)); } catch (err) { return; }
-  try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (err2) {}
+  var s = parseSettings(e.response, true);
+  if (!Object.keys(toMessage(s)).length) return;
+  try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (err) {}
   send(s);
 });

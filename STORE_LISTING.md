@@ -1,6 +1,6 @@
 # Bar Graph 2 — Store Listing
 
-> **Not yet published.** While Bar Graph 2 is unpublished, this file *is* the listing (current through v2.27). Once it is published, edits to this file become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
+> **Not yet published.** While Bar Graph 2 is unpublished, this file *is* the listing (current through the v2.27 design). Once it is published, edits to this file become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
 
 ## Name
 Bar Graph 2
@@ -74,6 +74,7 @@ The color update:
 - **Status of this file:** unpublished, so no "DRAFT" label (Sterling, 2026-10-24). After publication this file holds update drafts only.
 - **Framing (decided 2026-10-24):** follows the Radium 2 pattern. Bar Graph was designed by Sterling years ago, implemented by others, and has now been fully rebuilt and expanded by Sterling & Claude. The credits timeline carries the attribution.
 - **No ring:** `main.c` has no ring, battery, or steps code, and Sterling leans toward no ring (2026-10-12). The listing makes no ring claim.
+- **Release gate:** Host settings tests and SDK builds are not substitutes for checking phone settings and post-v2.22 layouts on hardware. Keep historical Bar Graph store links separate; no Bar Graph 2 store URL yet.
 - **Version label:** `appinfo.json` says `versionLabel: 2.0`, the planned public number. Release Notes use internal labels (v2.23, v2.24, v2.27), following the Codex versioning rule. Collapse them into a single public launch note at submission.
 - **Platforms:** all 7 platform layouts were approved on device at v2.22 (2026-10-12); v2.24 and v2.27 changed the hour-bar and horizontal layout since. Re-confirm on device before submitting.
 - **Not yet submitted** to the Rebble store; no store link exists.
