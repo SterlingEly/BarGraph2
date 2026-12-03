@@ -47,6 +47,10 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 - If the phone cannot report the platform, the settings page shows the color section, even on a black-and-white watch.
 - The label `snprintf` into `char buf[4]` draws a `-Wformat-truncation` note from GCC; the values never exceed 60, so it is safe.
 - Not tested anywhere: 24-hour mode since the unit layout, the config page on a real phone, settings surviving an app upgrade from a pre-v2.23 build (the new `SETTINGS_KEY` 2 means old settings are dropped by design).
+- (Arlo review, 2026-12-03) `appinfo.json` still declares the `health` capability, but nothing in the code uses health since the steps ring was removed (2026-04-01). Declaring it invites a permission the face never uses; drop it from `capabilities`.
+- (Arlo review, 2026-12-03) `inbox_received` persists settings and marks the layer dirty on every message, and `index.js` resends the full saved set on every `ready`, so every face launch with the phone connected rewrites flash even when nothing changed. A compare-before-save in `inbox_received` would skip no-op writes and redraws.
+- (Arlo review, 2026-12-03) `prv_load_settings` ignores the return size of `persist_read_data`. Checking it against `sizeof(BarSettings)` would make a mismatched stored struct fail visibly instead of silently blending defaults with stale bytes.
+- (Arlo review, 2026-12-03) `draw_round` derives `r` from `w` but centres its chords on `h/2`. Correct for chalk and gabbro (both square); it would break quietly on a non-square round screen, if one ever ships.
 
 **Pending device checks:** every platform on a physical watch; config page and AppMessage on a phone; the gray track on 1-bit screens.
 
