@@ -25,7 +25,7 @@ Development captures, from the 2013 original to the October 2026 layouts, are in
 - On black-and-white watches: Invert, and an optional gray unfilled track (experimental)
 - Layouts tuned for all seven Pebble platforms, including the round screens
 
-No battery or step ring: the original face had none, and the rebuild keeps it pure time.
+No battery or step ring: the original face had none, and the rebuild keeps it pure time. (Adding one is still an open question.)
 
 ## Platforms
 

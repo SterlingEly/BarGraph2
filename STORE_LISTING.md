@@ -12,7 +12,7 @@ Time as a bar chart. Hours left, minutes right — with tick marks, labels, and 
 
 The premise is simple: your watch face is a bar chart.
 
-The left bar fills to the current hour. The right bar fills to the current minute. Tick marks cross through the fill at each interval — visible as separators through the lit and dim regions both — so the scale is always readable no matter where the fill line sits. Labels along the outer edges keep everything explicit, and the date sits quietly below the bars.
+The left bar fills to the current hour. The right bar fills to the current minute. Tick marks cross through the fill at each interval — visible as separators through the lit and dim regions both — so the scale is always readable no matter where the fill line sits. Labels along the outer edges (down the middle on round watches) keep everything explicit, and the date sits quietly below the bars.
 
 It's a watchface that looks like data visualization, because it is.
 
@@ -22,7 +22,7 @@ Bar Graph 2 is a complete rebuild of the original Bar Graph watchface, designed 
 FEATURES:
 - Vertical bar graph display — hours on the left, minutes on the right
 - Tick separators visible through both the filled and unfilled regions of each bar
-- Numeric labels along the outer edges; date displayed below the bars
+- Numeric labels along the outer edges (a center column on round watches); date displayed below the bars
 - 12h and 24h display modes
 - Full color model: 10 independent color slots (background, date, hour/minute digits, hour/minute tick lines, hour/minute lit and dim fills)
 - 32 color presets in four rows: Dark, Dark two-tone, Light, Color — two-tone presets give the hour and minute bars different colors
