@@ -97,6 +97,7 @@ SterlingEly/BarGraph2 (master)
 - `get_file_contents` times out on files above ~15KB in some sessions; larger files work in others, so retry before falling back.
 - "Deleting" a file via MCP produces a zero-byte blob. Actual deletion requires the GitHub web UI trash icon.
 - Release tags cannot be created via MCP — manual web UI step only.
+- Pushing images through the connector stored base64 text instead of image data (found 2026-12-03: `resources/images/menu_icon_bw.png` and `menu_icon_color.png`, since restored from the decoded text). Commit images with git, and check them with `file` afterwards.
 - Claude's commit subjects start with the Codex provenance prefix `[claude]`.
 
 ### JS config
