@@ -36,7 +36,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | Battery/step ring? | Sterling leaning **no ring** (2026-10-12); he floated two small vertical bars in the side gutters, or widening the graph into the gutters instead. The v2.27 unit layout already widened the bars a little. | Sterling's call |
 | Gray unfilled track on black-and-white watches (`ShowTrack`) | Implemented, labelled experimental; `GColorDarkGray`/`GColorLightGray` on 1-bit screens has not been seen on a real watch | Emulator screenshot, then a real aplite/diorite/flint |
 | `health` capability in `appinfo.json` | Declared since March 2026 but unused (the ring was removed) | Sterling: removing it changes the manifest and what users are asked to allow |
-| Timeline Quick View | Not handled: the peek covers the bottom of both bars and the date (emulator, 2026-12-03). Sterling (2026-12-03): covering the bars is a decent fallback; worth trying a squished layout to see whether it gets too ugly | Try the squish, emulator screenshots, Sterling's review |
+| Timeline Quick View | **Rect screens squish (2026-12-03).** Sterling saw emulator prototypes and chose the squish that labels every other line ("looks like it works"). The bar tops stay put, the 12 slots shrink to fit above the peek, the hour and minute labels thin to every other line and the date is hidden. Round screens still let the peek cover the face | A look on a watch |
 | License | GPL-3.0-or-later for code (`LICENSE`), CC BY-SA 4.0 for images and docs (README, "License"); added 2026-12-03 | — |
 | Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; probably stale. Its settings-parser fix was rewritten fresh on `master` (`0854ca6`); not merged | Check anything else against current `master` before using it |
 | `pebble-autoconfig` submodule | Leftover from the 2014 build (dead `http://code.google.com` URL); nothing uses it | Remove or repoint it when convenient (not done in a cleanup pass) |
@@ -221,6 +221,8 @@ Before v2.26 the round bars were 28 px on chalk (scaled by width on gabbro) with
 | chalk | y 137 | 10 px | y 17 | y 144 |
 | gabbro | y 196 | 14 px | y 28 | y 201 |
 
+**Quick View (rect only, 2026-12-03):** `draw_rect` gets the unobstructed height. While the peek is up, the bar top stays where it is and `slot_h` becomes `(ub_h - 2 × bar_top) / 12`, so the gap under the bars equals the gap above them; labels go to every other line (`label_step` 2: 0, 2, 4 … 12 for hours, 00, 10, 20 … 60 for minutes; every fourth hour in 24-hour mode); the date is moved off screen. A `unobstructed_area_service` `.change` handler redraws on every frame of the slide, so the labels halve as the peek starts and the bars shorten with it. Round screens ignore the peek.
+
 144×168 values come from `V1_*` constants scaled by `h/168` (1:1 there); the October 2026 tuning made the slots 11 px (the 2013 face used 10) with margins of 4 px above the top digits, 6 px between bars and date, and 4 px below the date. Emery is hand-set. Round screens compute it: bars take two thirds of the height, bars plus date box are centred as a block, then moved down `ROUND_SHIFT_Y` (2 px); the bars-to-date gap is `4 × h / 180`.
 
 ### Fonts
@@ -310,6 +312,7 @@ Modeled on the Radium 2 settings page (2026-10-11). Sections by screen type: col
 
 | 2026-12-03 | `de77d5e` | SDK build and emulator | 7/7 on SDK 4.47.3; screenshots of all seven with and without Timeline Quick View (review of the whole portfolio). The handoff pass's `[unbuilt]` commits are now built. |
 | 2026-12-03 | `0854ca6`, `16bc8ce` | SDK build, `node tests/pkjs.test.js` | Settings-parser fix and new app ID: 7/7 on SDK 4.47.3; the new test fails on the old `index.js` and passes on the new one. |
+| 2026-12-03 | Quick View squish | SDK build and emulator | 7/7 on SDK 4.47.3; basalt, emery and diorite with the peek off, on and off again (the full-screen face is unchanged). Sterling chose this variant from prototype screenshots and an animation of the slide. |
 
 No phone or physical-watch test is recorded for any version.
 
@@ -408,6 +411,8 @@ Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were 
 | Radium 2 live listing (store-copy template) | https://apps.repebble.com/radium-2_69a6531826cc4f0009c65926 |
 
 ## Last updated
+
+2026-12-03 — Timeline Quick View on rect screens: the bars squish above the peek with every other label (Sterling's pick from emulator prototypes); open-questions row, vertical layout and verification record updated.
 
 2026-12-03 — Fixes after the portfolio review: own app ID, settings-parser fix and test, old menu icon removed, Quick View and license added to the open questions, build status updated.
 

@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Timeline Quick View (2026-12-03)
+- On rectangular screens the bars now squish into the space above the Quick View peek instead of being covered: the bar tops stay put, the slots shrink, the labels thin to every other line and the date is hidden while the peek is up. Round screens are unchanged (the peek covers the face). Built for all seven platforms with SDK 4.47.3.
+
 ### License (2026-12-03)
 - Added `LICENSE`: the code is GPL-3.0-or-later. Images and written material are CC BY-SA 4.0. Details in the README's "License" section. This replaces the README's earlier "MIT" line, which had no license file behind it.
 

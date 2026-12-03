@@ -238,7 +238,9 @@ static void draw_bar_borders(GContext *ctx,
   if (right_nub) graphics_draw_line(ctx, GPoint(bx + bw, bar_top), GPoint(bx + bw + nub - 1, bar_top));
 }
 
-static void draw_rect(GContext *ctx, int w, int h) {
+// ub_h is the unobstructed height: h at full screen, less while Quick View (the timeline peek)
+// covers the bottom of the screen.
+static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   bool show24 = s_settings.Show24h;
   Pal pal = prv_pal();
 
@@ -262,6 +264,21 @@ static void draw_rect(GContext *ctx, int w, int h) {
   int slot_h  = (V1_SLOT_H  * h) / 168;
   int date_y  = (V1_DATE_Y  * h) / 168;
 #endif
+
+  // Quick View: rather than let the peek cover the bottom of the bars, squish them into the space
+  // above it. The bar tops stay where they are and the 12 slots shrink to fit between them and the
+  // peek, leaving the same margin below the bars as above. The date sits where the peek is, so it
+  // is not drawn. Shorter slots no longer leave room for a label on every line, so the labels
+  // thin to every other line (see label_step below); the bar fills still move a slot per hour and
+  // per five minutes, so the time reads the same.
+  bool quick_view = ub_h < h - 6;   // a few pixels of slack so a 1 px change never triggers it
+  if (quick_view) {
+    int top = bar_bot - slot_h * 12;
+    slot_h  = (ub_h - 2 * top) / 12;   // bottom margin (ub_h - new bar_bot) equals top margin
+    bar_bot = top + slot_h * 12;
+    date_y  = h + 100;                 // below the screen, so the date is clipped away
+  }
+  int label_step = quick_view ? 2 : 1;
 
   date_y += DATE_Y_ADJ;
   if (slot_h < 2) slot_h = 2;
@@ -354,7 +371,7 @@ static void draw_rect(GContext *ctx, int w, int h) {
   graphics_context_set_text_color(ctx, pal.hdig);
   {
     char buf[4];
-    int step = show24 ? 2 : 1;
+    int step = show24 ? 2 * label_step : label_step;
     for (int i = 0; i <= max_h; i += step) {
       int ty = bar_bot - (show24 ? (bar_h * i / 24) : (slot_h * i));
       int ly = ty - lh / 2 - LABEL_DY;
@@ -368,7 +385,7 @@ static void draw_rect(GContext *ctx, int w, int h) {
   graphics_context_set_text_color(ctx, pal.mdig);
   {
     char buf[4];
-    for (int i = 0; i <= 12; i++) {
+    for (int i = 0; i <= 12; i += label_step) {
       int ty = bar_bot - slot_h * i;
       int ly = ty - lh / 2 - LABEL_DY;
       if (ly + lh < bar_top - lh || ly > bar_bot + lh) continue;
@@ -539,7 +556,7 @@ static void draw_layer(Layer *layer, GContext *ctx) {
 #if defined(PBL_ROUND)
   draw_round(ctx, w, h);
 #else
-  draw_rect(ctx, w, h);
+  draw_rect(ctx, w, h, layer_get_unobstructed_bounds(layer).size.h);
 #endif
 }
 
@@ -590,14 +607,22 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   layer_mark_dirty(s_canvas_layer);
 }
 
+static void prv_unobstructed_change(AnimationProgress progress, void *context) {
+  layer_mark_dirty(s_canvas_layer);
+}
+
 static void window_load(Window *window) {
   Layer *root = window_get_root_layer(window);
   s_canvas_layer = layer_create(layer_get_bounds(root));
   layer_set_update_proc(s_canvas_layer, draw_layer);
   layer_add_child(root, s_canvas_layer);
+  // Redraw on every frame of the Quick View slide, so the bars squish along with the peek.
+  // (Round screens ignore the peek and let it cover the face; redrawing there is harmless.)
+  unobstructed_area_service_subscribe((UnobstructedAreaHandlers){ .change = prv_unobstructed_change }, NULL);
 }
 
 static void window_unload(Window *window) {
+  unobstructed_area_service_unsubscribe();
   layer_destroy(s_canvas_layer);
 }
 
