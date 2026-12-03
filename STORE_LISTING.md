@@ -1,6 +1,6 @@
 # Bar Graph 2 — Store Listing
 
-> **Not yet published.** While Bar Graph 2 is unpublished, this file *is* the listing (current through v2.27). Once it is published, edits to this file become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
+> **Not yet published; store submission is pending, so there is no store URL yet.** While Bar Graph 2 is unpublished, this file *is* the listing (current through v2.27). Once it is published, the live store URL goes at the top of this file and edits become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
 
 ## Name
 Bar Graph 2
@@ -28,7 +28,7 @@ FEATURES:
 - 32 color presets in four rows: Dark, Dark two-tone, Light, Color — two-tone presets give the hour and minute bars different colors
 - Hierarchical settings page: pick a preset, or open the palette picker and customize element by element
 - Unfilled track option on B&W models: draws the empty portion of each bar in gray (off = the original 2013 blank-track look)
-- Round top tick setting
+- Round layouts with the digits in a column between the bars
 - B&W invert mode for Pebble Classic, Pebble 2, and Pebble 2 Duo
 - Layouts tuned for each platform, including Pebble Time 2 and Pebble Round 2
 
@@ -49,7 +49,7 @@ Feedback is appreciated: please hit me up at @sterlingely on Twitter/X with any 
 ### v2.27
 - Digits are all-bold again for readability
 - Horizontal layout reworked around a consistent unit grid for cleaner spacing on every platform
-- New setting: round top tick
+- Round layouts reworked to the same unit grid, with wider bars on Pebble Round 2
 
 ### v2.24
 - The hour bar now reads full at 12 o'clock
@@ -58,7 +58,7 @@ Feedback is appreciated: please hit me up at @sterlingely on Twitter/X with any 
 The color update:
 - Full color model: 10 independent color slots — set the lit and dim fill of each bar separately, plus tick lines, digits, date, and background
 - 32 color presets in four rows (Dark, Dark two-tone, Light, Color); two-tone presets give hours and minutes different colors
-- New hierarchical settings page: presets up top, palette picker below for per-element control; settings now stored on the phone and survive reinstalls
+- New hierarchical settings page: presets up top, palette picker below for per-element control; settings are kept on the phone and on the watch
 - Unfilled track option on B&W models: the empty part of each bar can show in gray instead of disappearing into the background
 - Date nudged for better spacing against the bars
 
@@ -74,7 +74,9 @@ The color update:
 - **Status of this file:** unpublished, so no "DRAFT" label (Sterling, 2026-10-24). After publication this file holds update drafts only.
 - **Framing (decided 2026-10-24):** follows the Radium 2 pattern. Bar Graph was designed by Sterling years ago, implemented by others, and has now been fully rebuilt and expanded by Sterling & Claude. The credits timeline carries the attribution.
 - **No ring:** `main.c` has no ring, battery, or steps code, and Sterling leans toward no ring (2026-10-12). The listing makes no ring claim.
-- **Version label:** `appinfo.json` says `versionLabel: 2.0`, the planned public number. Release Notes use internal labels (v2.23, v2.24, v2.27), following the Codex versioning rule. Collapse them into a single public launch note at submission.
-- **Platforms:** all 7 platform layouts were approved on device at v2.22 (2026-10-12); v2.24 and v2.27 changed the hour-bar and horizontal layout since. Re-confirm on device before submitting.
+- **Version label:** `appinfo.json` says `versionLabel: 2.0`, the planned public number. Release Notes use internal labels (v2.23, v2.24, v2.27), following the project's convention that internal numbers are separate from public release numbers. Collapse them into a single public launch note at submission.
+- **Platforms:** all 7 platform layouts were approved from emulator screenshots at v2.22 (2026-10-11); v2.24 and v2.27 changed the hour bar and the horizontal layout since, and v2.27 has not been reviewed in screenshots yet. Re-check in the emulator and on watches before submitting.
+- **Gray track on B&W:** the "unfilled track" option on black-and-white models has not been seen on a real watch yet; confirm it before advertising it.
+- **Round top tick:** earlier drafts listed a "round top tick setting". It is a build-time layout constant, not a user setting, so it is not a feature (corrected 2026-12-03).
 - **Not yet submitted** to the Rebble store; no store link exists.
 - Release notes for v2.24 and v2.27 are drafted from the repo changelog and PROJECT_CONTEXT; adjust wording to taste.
