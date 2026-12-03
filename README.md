@@ -50,9 +50,11 @@ Source: `src/main.c` (the watchface), `src/pkjs/index.js` (phone side), `src/pkj
 
 ## History and credits
 
+Bar Graph has a long lineage: Sterling Ely designed it in 2013, Cameron MacFarland built and released the original, and in 2026 Sterling and Claude rebuilt, updated and improved it.
+
 - **2013 — design:** Sterling Ely designed Bar Graph for the original Pebble, posted the concept on the Pebble forums, and drew the face's background image (the hour and minute labels and tick lines) that the original app drew its bars over.
 - **2013–2014 — original implementation:** Cameron MacFarland (distantcam) built the first version in April 2013 ([distantcam/pebble](https://github.com/distantcam/pebble)) and released it as [distantcam/Watchface-BarGraph](https://github.com/distantcam/Watchface-BarGraph). Its store listing dates from the SDK 2.0 port (February 2014), followed by a configurable-invert update (v2.1.1) in March 2014. It is still listed: [apps.repebble.com](https://apps.repebble.com/en_US/application/5305a587b704cb4e7d0000e5) · [apps.rebble.io](https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5).
-- **2026 — Bar Graph 2:** rebuilt and expanded by Sterling Ely and Claude (Anthropic): Sterling designed and directed; Claude implemented. This repository is a fork of the original; the code is new.
+- **2026 — Bar Graph 2:** rebuilt, updated and improved by Sterling Ely and Claude (Anthropic): Sterling designed and directed; Claude implemented. This repository is a fork of the original, and Cameron's 2013–2014 commits are kept in its history; the current code is new.
 
 ## Related projects
 
