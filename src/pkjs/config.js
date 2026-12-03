@@ -1,4 +1,41 @@
-// Bar Graph 2 configuration page (generated from an HTML template; ES5-safe).
+// ============================================================
+// Bar Graph 2 — config.js
+//
+// The settings page, shipped inside the app as one self-contained HTML page
+// (no pebble-clay, no web server). index.js calls buildUrl() and opens the
+// result as a data: URL in the phone's settings view.
+//
+// How the page is stored: one JavaScript string per line of HTML, joined with
+// newlines. This keeps the file ES5-safe for older phone JS engines (no
+// template literals) and lets the page be edited directly in this file; there
+// is no separate template to regenerate from. Comments added inside the
+// strings would end up in the page itself, so the page's own notes are the
+// "//" lines inside its <script>.
+//
+// What the page does (modeled on the Radium 2 settings page, 2026-10-11):
+// - PLATFORM ("bw" or "color") picks which section shows. Color watches get
+//   Presets and a Colors tree; black-and-white watches (aplite, diorite,
+//   flint) get Invert and "Show unfilled track" instead. 24-hour mode shows
+//   on both.
+// - CURRENT is the last saved settings object (from index.js); missing keys
+//   fall back to DEFAULTS, the "Classic" white-on-black look.
+// - PALETTE is the 64-color Pebble palette (each channel 00/55/aa/ff), grays
+//   first, then sorted by hue.
+// - PRESET_ROWS: 32 presets in four rows of eight (Dark, Dark two-tone, Light,
+//   Color). Colors are 3-digit shorthand using the palette nibbles 0/5/a/f,
+//   so every preset stays inside the palette. Helpers: S() = one color for
+//   both bars, D() = dark background with separate hour and minute colors,
+//   P() = every field explicit. Field order: background, date, hour digits,
+//   minute digits, hour lines, minute lines, hour filled, minute filled,
+//   hour unfilled, minute unfilled (KEYS_ORDER).
+// - TREE: the hierarchical color picker. A group row (Text, Digits, Filled
+//   bars, Unfilled bars, Lines) shows a split swatch of its children, and a
+//   color picked on a group is applied to every leaf under it ("cascade").
+//   "+" expands a group to set its leaves one by one.
+// - Save sends the whole settings object back through
+//   pebblejs://close#<URI-encoded JSON>; index.js turns it into an
+//   AppMessage.
+// ============================================================
 var HTML = [
   "<!DOCTYPE html>",
   "<html><head><meta charset=\"utf-8\">",
@@ -226,6 +263,9 @@ var HTML = [
   ""
 ].join('\n');
 
+// Fill in the two placeholders and wrap the page as a data: URL.
+// platform: "bw" for black-and-white watches, anything else means color.
+// current:  the saved settings object (may be empty).
 function buildUrl(platform, current) {
   var html = HTML.replace('__PLATFORM__', platform === 'bw' ? 'bw' : 'color')
                  .replace('__CURRENT__', function () { return JSON.stringify(current || {}); });

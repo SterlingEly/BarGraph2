@@ -1,11 +1,31 @@
+// ============================================================
+// Bar Graph 2 — index.js (PebbleKit JS, runs on the phone)
+//
+// Relays settings between the config page and the watch, and keeps the last
+// saved settings on the phone:
+// - showConfiguration: open the config page (config.js) with the saved
+//   settings and the watch's screen type.
+// - webviewclosed: parse what the page returned, save it, send it.
+// - ready: resend the saved settings each time the face starts, so the watch
+//   matches the phone (the watch also keeps its own copy in persistent
+//   storage).
+//
+// Contract with the watch (src/main.c inbox_received): the keys below are the
+// appKeys in appinfo.json. Colors go as 0xRRGGBB integers, booleans as 1 or 0.
+// Never rename or renumber the keys: that would lose users' saved settings.
+// ============================================================
 var buildUrl = require('./config').buildUrl;
 
+// localStorage key for the saved settings object (JSON).
 var STORE = 'bg2_settings';
 var COLOR_KEYS = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigitColor',
   'HourLineColor', 'MinuteLineColor', 'HourLitColor', 'MinuteLitColor',
   'HourDimColor', 'MinuteDimColor'];
 var BOOL_KEYS = ['InvertBW', 'ShowTrack', 'Show24h'];
 
+// "bw" for the black-and-white watches (aplite, diorite, flint), else
+// "color". Falls back to "color" when the phone cannot say (for example in
+// some emulators), which only changes which settings section is shown.
 function getPlatform() {
   try {
     var p = Pebble.getActiveWatchInfo().platform;
@@ -15,10 +35,14 @@ function getPlatform() {
   }
 }
 
+// The saved settings object, or {} if nothing is saved or it cannot be read.
 function load() {
   try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) { return {}; }
 }
 
+// Settings object -> AppMessage dictionary. Only well-formed values are
+// sent ("#rrggbb" colors, booleans); anything else is left out, and the watch
+// keeps its current value for a missing key.
 function toMessage(s) {
   var m = {}, i;
   for (i = 0; i < COLOR_KEYS.length; i++) {
@@ -47,6 +71,9 @@ Pebble.addEventListener('showConfiguration', function () {
   Pebble.openURL(buildUrl(getPlatform(), load()));
 });
 
+// The page closes with pebblejs://close#<URI-encoded JSON>. An empty or
+// unparseable response (for example when the page is closed without saving)
+// changes nothing.
 Pebble.addEventListener('webviewclosed', function (e) {
   if (!e || !e.response) return;
   var s;

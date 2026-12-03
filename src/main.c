@@ -1,70 +1,111 @@
 #include <pebble.h>
 
 // ============================================================
-// Bar Graph 2 — main.c  v2.27
-// Layout approved on all platforms (v2.22). v2.23 adds the full color model:
-//   background, date, hour/minute digits, hour/minute lines,
-//   hour/minute filled bar, hour/minute unfilled track.
-// Black-and-white watches use Invert + an optional unfilled track.
-// Horizontal layout is derived from a unit u (UNIT_PX) and the measured number width n (NUM_PX = width of "00").
-// Rect:  margin u | number n | space u/2 | nub u/2 | BAR | center u | BAR | nub u/2 | space u/2 | number n | margin u
-//   bars split the remainder: bar = (w - 5u - 2n) / 2; an odd leftover pixel goes to the center gap.
-// Round: the top graduation line's outer tick (rim to bar) is ROUND_TOP_TICK_HALVES half-units long; the rest of the ticks run to the rim.
-//   centre column = bar | u/2 | number n | u | number n | u/2 | bar, so bar width = what is left between those two.
+// Bar Graph 2 — main.c  (internal v2.27)
+//
+// The whole watchface: settings, layout, drawing and the phone message
+// handler. Time is drawn as two vertical bar graphs that fill bottom-up:
+// hours on the left (12 slots, or 24 half-slots in 24h mode) and minutes on
+// the right (12 slots of 5 minutes). Each bar has 13 graduation lines
+// (00 at the bottom, 12/60 at the top) labelled with zero-padded digits, and
+// the date sits below the bars.
+//
+// Key ideas:
+// - Draw order makes the look. Unfilled track, then graduation lines, then the
+//   filled part of each bar, then background-colored 1 px "separator cuts"
+//   through the fill, then digits, then the date. The cuts make every
+//   graduation visible inside the fill as a gap, and outside it as a line.
+// - One layout per screen shape. Rectangular screens use draw_rect(); round
+//   screens use draw_round(), which moves the digits into a centre column
+//   between the bars and runs each graduation line out to the circle edge.
+// - Horizontal layout is a unit system (design notes, 2026-10-14). u is a
+//   layout unit (UNIT_PX) and n is the measured width of the digits "00"
+//   (NUM_PX). Every gap is a multiple of u and the bars take what is left:
+//     Rect:  margin u | number n | space u/2 | nub u/2 | BAR | centre u | BAR
+//            | nub u/2 | space u/2 | number n | margin u
+//            so bar = (w - 5u - 2n) / 2; an odd leftover pixel goes to the
+//            centre gap.
+//     Round: centre column = BAR | u/2 | number n | u | number n | u/2 | BAR.
+//            The bar's outer edge is set by the top graduation line: its
+//            outer tick (rim to bar) is ROUND_TOP_TICK_HALVES half-units long.
+// - Vertical layout is per platform: 144x168 screens scale from the V1_*
+//   reference values, emery has hand-set values, round screens are computed.
+// - Colors: ten color settings resolve into a Pal (palette) each frame.
+//   Black-and-white watches ignore them and use Invert plus an optional gray
+//   unfilled track instead.
 // ============================================================
 
-#define SETTINGS_KEY 2   // v2.23: new color model. Key 1 held the old layout and is abandoned.
+// Persistent-storage key for BarSettings. Bumped from 1 to 2 at v2.23 when
+// the settings struct changed (the old ring/step-goal struct is abandoned, so
+// an upgraded watch starts from the defaults). Never reuse or renumber it.
+#define SETTINGS_KEY 2
 
-#define V1_BAR_BOT  140
-#define V1_BAR_TOP    8
-#define V1_DATE_Y   143   // aplite: margins top 4 / bar-to-date 6 / bottom 4
-#define V1_SLOT_H    11
+// Vertical geometry for the 144x168 screens (aplite, basalt, diorite, flint),
+// in pixels on a 168 px tall screen. draw_rect() scales them by h/168, which
+// is 1:1 on every 144x168 watch. Tuned by eye in the simulator on 2026-10-11
+// (v2.13-v2.18): taller slots than the original Bar Graph (11 px, not 10)
+// with even margins: 4 px above the 12/60 line text, 6 px between the bars
+// and the date, 4 px below the date.
+#define V1_BAR_BOT  140   // y of the 00 line (bottom border of both bars)
+#define V1_BAR_TOP    8   // y of the 12/60 line; equals V1_BAR_BOT - 12 * V1_SLOT_H
+#define V1_DATE_Y   143   // top of the date text box, before DATE_Y_ADJ
+#define V1_SLOT_H    11   // px per hour slot (and per 5-minute slot)
 
-// TEMP TEST: force a worst-case-width date ("Wed, Dec 30"). Set to 0 to use the real date.
+// Test hook: 1 replaces the date with "Wed, Dec 30", one of the widest dates,
+// to check that the date fits. Keep it 0 in anything committed.
 #define DEBUG_FIXED_DATE 0
 
-// Fonts: 1 = built-in Pebble fonts (no resources needed), 0 = custom Arial (FONT_ARIAL_11/18)
-// NOTE: Leco only has real letters on newer firmware (flint, emery, gabbro). On aplite,
-// basalt, chalk and diorite it renders letters as junk boxes, so those use Gothic (24 Bold on 144x168, 18 Bold on chalk).
-// DATE_Y_ADJ shifts the date box so different fonts land the glyphs in the same place.
+// Fonts. 1 = built-in Pebble system fonts (the shipping choice since v2.15);
+// 0 = the old custom Arial path, which needs FONT_ARIAL_11/18 registered as
+// resources in CloudPebble.
+// Leco only has real letters on newer firmware (flint, emery, gabbro). On
+// aplite, basalt, chalk and diorite it draws the letters as empty boxes, so
+// those use a Gothic date instead (24 Bold on 144x168, 18 Bold on chalk).
+// DATE_Y_ADJ moves the date box so different fonts put their glyphs in the
+// same place (Gothic glyphs sit lower in their box than Leco's).
 #define USE_SYSTEM_FONTS 1
 #if USE_SYSTEM_FONTS
   #if defined(PBL_PLATFORM_EMERY) || defined(PBL_PLATFORM_GABBRO)
-    // Large screens (emery 200x228 LOCKED, gabbro 260x260): one size up from the small platforms.
+    // emery (200x228) and gabbro (260x260 round): one font size up from the
+    // small screens. emery's layout was locked on 2026-10-11.
     #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_18_BOLD
-    #define UNIT_PX         14   // layout unit (emery, gabbro)
-    #define NUM_PX          14   // measured width of "00"
+    #define UNIT_PX         14   // layout unit u, px
+    #define NUM_PX          14   // width of "00" in Gothic 18 Bold, px (measured in the simulator, 2026-10-14)
     #define DATE_FONT_KEY   FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM
     #define DATE_Y_ADJ       0
-    #define LABEL_LH        22
-    #define LABEL_DY         1
-    #define ROUND_DATE_BOX  34   // vertical extent of the date below the bars (gabbro)
-    #define EMERY_BAR_BOT  192
-    #define EMERY_SLOT_H    15
-    #define EMERY_DATE_Y   196
+    #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
+    #define LABEL_DY         1   // lift the digit box so the digits' centre sits on the line, px
+    #define ROUND_DATE_BOX  34   // gabbro: height reserved for the date under the bars, px
+    #define EMERY_BAR_BOT  192   // emery: y of the 00 line
+    #define EMERY_SLOT_H    15   // emery: px per slot (bars 180 px tall)
+    #define EMERY_DATE_Y   196   // emery: top of the date text box
   #else
-    // 144x168 (aplite, basalt, diorite, flint) and chalk (180x180)
-    #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_14_BOLD   // or FONT_KEY_GOTHIC_14
-    #define UNIT_PX         12   // layout unit (144x168 rect, chalk)
-    #define NUM_PX          11   // measured width of "00"
-    #define LABEL_LH        16
-    #define LABEL_DY         1   // measured in simulator: digit centers land exactly on tick lines
-    #define ROUND_DATE_BOX  25   // vertical extent of the date below the bars (chalk)
+    // 144x168 (aplite, basalt, diorite, flint) and chalk (180x180 round).
+    #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_14_BOLD   // or FONT_KEY_GOTHIC_14 (regular was tried on 2026-10-12 and rejected)
+    #define UNIT_PX         12   // layout unit u, px (Sterling's choice, 2026-10-14)
+    #define NUM_PX          11   // width of "00" in Gothic 14 Bold, px (measured in the simulator, 2026-10-14)
+    #define LABEL_LH        16   // digit text box height, px; 12 would clip Gothic 14
+    #define LABEL_DY         1   // measured in the simulator: digit centres land exactly on the lines
+    #define ROUND_DATE_BOX  25   // chalk: height reserved for the date under the bars, px
     #if defined(PBL_PLATFORM_FLINT)
-      // flint: LOCKED
+      // flint: Leco 20 date. Layout locked on 2026-10-11.
       #define DATE_FONT_KEY FONT_KEY_LECO_20_BOLD_NUMBERS
       #define DATE_Y_ADJ     0
     #elif defined(PBL_ROUND)
-      // chalk. ESTIMATE: Gothic glyphs sit ~3px higher in the box than Leco's.
+      // chalk: Gothic 18 Bold date. The +3 is an estimate (Gothic glyphs sit
+      // about 3 px higher in their box than Leco's); Sterling found chalk
+      // "about right" on 2026-10-11.
       #define DATE_FONT_KEY FONT_KEY_GOTHIC_18_BOLD
       #define DATE_Y_ADJ     3
     #else
-      // aplite / basalt / diorite: Gothic 24 Bold; nudged up 3px total from v2.21 (2 + 1 more in v2.23).
+      // aplite / basalt / diorite: Gothic 24 Bold date, moved up 4 px in steps
+      // Sterling asked for (v2.21 -1, v2.22 -3, v2.23 -4).
       #define DATE_FONT_KEY FONT_KEY_GOTHIC_24_BOLD
       #define DATE_Y_ADJ    -4
     #endif
   #endif
 #else
+  // Old Arial path (USE_SYSTEM_FONTS 0): same unit sizes as the small screens.
   #define UNIT_PX           12
   #define NUM_PX            11
   #define LABEL_LH          16
@@ -73,13 +114,19 @@
   #define ROUND_DATE_BOX    25
 #endif
 
-// Round layout
-#define ROUND_SHIFT_Y      2   // nudge the whole block down (px)
-// Length of the top line's outer tick (rim -> bar) in half-units: 0 = bar corner at the rim, 1 = u/2, 2 = u.
-// Sets the bar width. chalk: 0 -> 27px, 1 -> 21px, 2 -> 15px.  gabbro: 0 -> 50px, 1 -> 43px, 2 -> 36px.
+// Round layout (chalk, gabbro)
+#define ROUND_SHIFT_Y      2   // move the whole bars+date block down, px (optical centring on the circle)
+// Length of the top graduation line's outer tick (rim to bar) in half-units of
+// u: 0 = the bar's top outer corner touches the rim inset, 1 = u/2, 2 = u.
+// It sets the bar width. chalk: 0 -> 27 px, 1 -> 21 px, 2 -> 15 px.
+// gabbro: 0 -> 50 px, 1 -> 43 px, 2 -> 36 px. Sterling's rule asked for 1 u
+// (2), which made chalk's bars too thin; 0 was chosen on 2026-10-14.
 #define ROUND_TOP_TICK_HALVES 0
 
 #if defined(PBL_ROUND)
+// Integer square root (Newton's method), for the circle chord at a given y.
+// Only round screens need it; guarded so rect builds do not warn about an
+// unused function.
 static int prv_isqrt(int n) {
   if (n <= 0) return 0;
   int x = n, y = (x + 1) / 2;
@@ -91,20 +138,25 @@ static int prv_isqrt(int n) {
 // ------------------------------------------------------------
 // Settings
 // ------------------------------------------------------------
+// Saved with persist_write_data() under SETTINGS_KEY and filled from the
+// phone's AppMessage (see inbox_received). Field order and size are part of
+// the saved data: changing the struct means bumping SETTINGS_KEY.
 typedef struct {
   GColor Background;
   GColor Date;
   GColor HourDigit,  MinuteDigit;
-  GColor HourLine,   MinuteLine;
+  GColor HourLine,   MinuteLine;    // graduation lines, borders and nubs
   GColor HourLit,    MinuteLit;     // filled part of each bar
   GColor HourDim,    MinuteDim;     // unfilled track (same as Background = no track)
   bool   InvertBW;                  // B&W watches only
   bool   ShowTrack;                 // B&W watches only: draw the unfilled track in gray
-  bool   Show24h;
+  bool   Show24h;                   // hour bar spans 24 hours instead of 12
 } BarSettings;
 
 static BarSettings s_settings;
 
+// The "Classic" look: white on black with no visible unfilled track, as in
+// the original 2013 Bar Graph. Matches the "Classic" preset on the config page.
 static void prv_default_settings(void) {
   s_settings.Background  = GColorBlack;
   s_settings.Date        = GColorWhite;
@@ -125,12 +177,14 @@ static void prv_save_settings(void) {
   persist_write_data(SETTINGS_KEY, &s_settings, sizeof(s_settings));
 }
 
+// Defaults first, then whatever was saved; a missing key leaves the defaults.
 static void prv_load_settings(void) {
   prv_default_settings();
   persist_read_data(SETTINGS_KEY, &s_settings, sizeof(s_settings));
 }
 
-// Resolved colors for drawing. B&W watches ignore the color settings.
+// Colors resolved for one frame, so the draw code never needs to know whether
+// it is on a color or a black-and-white watch.
 typedef struct {
   GColor bg, date, hdig, mdig, hline, mline, hlit, mlit, hdim, mdim;
 } Pal;
@@ -138,6 +192,9 @@ typedef struct {
 static Pal prv_pal(void) {
   Pal p;
 #if defined(PBL_BW)
+  // aplite, diorite, flint: two colors only. Invert swaps them; the optional
+  // track uses a gray. The gray on 1-bit screens is untested on a real watch
+  // (flagged as experimental on 2026-10-11).
   GColor bg  = s_settings.InvertBW ? GColorWhite : GColorBlack;
   GColor fg  = s_settings.InvertBW ? GColorBlack : GColorWhite;
   GColor dim = s_settings.ShowTrack ? (s_settings.InvertBW ? GColorLightGray : GColorDarkGray) : bg;
@@ -145,6 +202,7 @@ static Pal prv_pal(void) {
   p.date = p.hdig = p.mdig = p.hline = p.mline = p.hlit = p.mlit = fg;
   p.hdim = p.mdim = dim;
 #else
+  // basalt, chalk, emery, gabbro: every element takes its own setting.
   p.bg    = s_settings.Background;
   p.date  = s_settings.Date;
   p.hdig  = s_settings.HourDigit;   p.mdig  = s_settings.MinuteDigit;
@@ -156,16 +214,16 @@ static Pal prv_pal(void) {
 }
 
 static Window  *s_window;
-static Layer   *s_canvas_layer;
-static GFont    s_font_label;
+static Layer   *s_canvas_layer;   // one full-screen layer; everything is drawn in draw_layer()
+static GFont    s_font_label;     // graduation digits
 static GFont    s_font_date;
-static bool     s_custom_fonts = false;
-static int      s_hour   = 0;
-static int      s_minute = 0;
-static char     s_date_buf[16];
+static bool     s_custom_fonts = false;   // true only on the old Arial path; then fonts must be unloaded
+static int      s_hour   = 0;     // 0-23, from the last minute tick
+static int      s_minute = 0;     // 0-59
+static char     s_date_buf[16];   // "Wed, Dec 30" is 11 characters plus the terminator
 
-// Draw the top+bottom border lines for one bar (at bar_top and bar_bot)
-// plus nubs extending outward.
+// Draw the top (12/60) and bottom (00) border lines of one bar, plus their
+// nubs: short lines outside the bar on the side away from the other bar.
 static void draw_bar_borders(GContext *ctx,
                              int bx, int bw, int bar_top, int bar_bot,
                              bool left_nub, bool right_nub, int nub,
@@ -183,14 +241,18 @@ static void draw_bar_borders(GContext *ctx,
 }
 
 // ============================================================
-// RECT DRAW
+// RECT DRAW — aplite, basalt, diorite, flint (144x168) and emery (200x228)
 // ============================================================
+// Digits sit outside the bars: hours right-aligned on the far left, minutes
+// left-aligned on the far right. Each graduation line crosses its bar and
+// continues outward as a nub.
 #if !defined(PBL_ROUND)
 static void draw_rect(GContext *ctx, int w, int h) {
   bool show24 = s_settings.Show24h;
   Pal pal = prv_pal();
 
   // Horizontal system (see header): everything is a multiple of u; bars take the remainder.
+  // 144 px, u 12, n 11: bars 31 px, centre gap 12. emery 200 px, u 14, n 14: bars 51, gap 14.
   int u       = UNIT_PX;
   int n       = NUM_PX;
   int nub     = u - u / 2;                   // nub length (gets the odd pixel when u is odd)
@@ -199,10 +261,12 @@ static void draw_rect(GContext *ctx, int w, int h) {
   int hx      = 2 * u + n;                   // margin + number + space + nub
   int mx      = hx + bw + center;
 #if defined(PBL_PLATFORM_EMERY) && USE_SYSTEM_FONTS
+  // emery: hand-set vertical layout for the bigger fonts (locked 2026-10-11).
   int bar_bot = EMERY_BAR_BOT;
   int slot_h  = EMERY_SLOT_H;
   int date_y  = EMERY_DATE_Y;
 #else
+  // 144x168: the reference values (scale factor is 1 on these screens).
   int bar_bot = (V1_BAR_BOT * h) / 168;
   int slot_h  = (V1_SLOT_H  * h) / 168;
   int date_y  = (V1_DATE_Y  * h) / 168;
@@ -214,6 +278,10 @@ static void draw_rect(GContext *ctx, int w, int h) {
   int bar_h   = slot_h * 12;
   int bar_top = bar_bot - bar_h;
 
+  // Fill heights. 12h mode: one slot per hour, and 12 o'clock (noon and
+  // midnight) is a full bar, not an empty one (fixed in v2.24). 24h mode: the
+  // bar spans 24 hours, so midnight is empty. Minutes: one slot per 5 minutes,
+  // growing a pixel or two each minute.
   int max_h = show24 ? 24 : 12;
   int dh    = show24 ? s_hour : (s_hour % 12 == 0 ? 12 : s_hour % 12);  // 12 o'clock = full bar
   int hfill = show24 ? (bar_h * dh / 24) : (slot_h * dh);
@@ -238,6 +306,8 @@ static void draw_rect(GContext *ctx, int w, int h) {
   }
 
   // ---- 1. Tick lines + nubs (before fills) ----
+  // Lines 01..11 across each bar, plus the outward nub. No line in the gap
+  // between the bars.
   graphics_context_set_stroke_width(ctx, 1);
   for (int i = 1; i < 12; i++) {
     int ty = bar_bot - slot_h * i;
@@ -266,6 +336,7 @@ static void draw_rect(GContext *ctx, int w, int h) {
   // ---- 4. Separator cuts — only strictly inside filled region ----
   // "strictly inside" = ty > fill_top (fill has gone above the line)
   // ty == fill_top means the fill just reached the line from below — no cut yet
+  // (using >= makes the separator appear one slot early; a known trap).
   graphics_context_set_fill_color(ctx, pal.bg);
   for (int i = 1; i < 12; i++) {
     int ty = bar_bot - slot_h * i;
@@ -275,7 +346,8 @@ static void draw_rect(GContext *ctx, int w, int h) {
       graphics_fill_rect(ctx, GRect(mx, ty, bw, 1), 0, GCornerNone);
   }
 
-  // 24h: half-slot cuts on hour bar (strictly inside fill)
+  // 24h: half-slot cuts on hour bar (strictly inside fill), so each hour of
+  // the 24 still shows as its own block.
   if (show24 && hfill > 0) {
     graphics_context_set_fill_color(ctx, pal.bg);
     for (int i = 0; i < 12; i++) {
@@ -286,6 +358,8 @@ static void draw_rect(GContext *ctx, int w, int h) {
   }
 
   // ---- 5. Labels ----
+  // Zero-padded digits centred on their line: the text box is centred on the
+  // line and lifted LABEL_DY px. 24h mode labels every second hour (00..24).
   graphics_context_set_text_color(ctx, pal.hdig);
   {
     char buf[4];
@@ -323,15 +397,18 @@ static void draw_rect(GContext *ctx, int w, int h) {
 #endif
 
 // ============================================================
-// ROUND DRAW — labels live in a center column between the bars
+// ROUND DRAW — chalk (180x180) and gabbro (260x260)
+// Labels live in a center column between the bars (chosen 2026-10-11 over a
+// ring of labels at the rim), and each graduation line runs out to the rim.
 // ============================================================
 #if defined(PBL_ROUND)
 // One graduation line: bar spans + outer tick out to the circle edge (inset 2px from the rim).
 // The hour half (left) and minute half (right) take their own line colors.
+// No line is drawn in the centre column, where the digits are.
 static void prv_round_line(GContext *ctx, int ty, int cx, int cy, int r, int hx, int mx, int bw,
                            GColor hcol, GColor mcol) {
   int dy = ty - cy;
-  int chord = (dy*dy < r*r) ? prv_isqrt(r*r - dy*dy) : 0;
+  int chord = (dy*dy < r*r) ? prv_isqrt(r*r - dy*dy) : 0;   // half-width of the circle at this y
   int lx = cx - chord + 2;
   int rx = cx + chord - 2;
   graphics_context_set_stroke_color(ctx, hcol);
@@ -350,10 +427,13 @@ static void draw_round(GContext *ctx, int w, int h) {
   int lh = LABEL_LH;
   int u = UNIT_PX, n = NUM_PX;
 
+  // Vertical: bars take two thirds of the screen height, and the bars plus the
+  // date box are centred as one block, then nudged down ROUND_SHIFT_Y.
+  // chalk: slot 10, bars 120 tall from y 17. gabbro: slot 14, bars 168 from y 28.
   int slot_h = ((h * 2) / 3) / 12;
   if (slot_h < 2) slot_h = 2;
   int bar_h  = slot_h * 12;
-  int dgap   = (4 * h) / 180;
+  int dgap   = (4 * h) / 180;   // bars-to-date gap: 4 px on chalk, scaled with the screen
   int total  = bar_h + dgap + ROUND_DATE_BOX;
   int bar_top = (h - total) / 2 + ROUND_SHIFT_Y;
   int bar_bot = bar_top + bar_h;
@@ -367,9 +447,10 @@ static void draw_round(GContext *ctx, int w, int h) {
   int hx       = rim_l + (u * ROUND_TOP_TICK_HALVES) / 2;
   int half_u   = u / 2;
   int bw       = (cx - half_u - n - half_u) - hx;  // inner edge of hour bar = cx - (u + n)
-  if (bw < 4) bw = 4;
+  if (bw < 4) bw = 4;                              // safety floor if the unit settings ever get too large
   int mx       = cx + half_u + n + half_u;
 
+  // Fill heights: same rules as draw_rect().
   int max_h  = show24 ? 24 : 12;
   int dh     = show24 ? s_hour : (s_hour % 12 == 0 ? 12 : s_hour % 12);  // 12 o'clock = full bar
   int hfill  = show24 ? (bar_h * dh / 24) : (slot_h * dh);
@@ -403,7 +484,7 @@ static void draw_round(GContext *ctx, int w, int h) {
     graphics_fill_rect(ctx, GRect(mx, m_fill_top, bw, mfill), 0, GCornerNone);
   }
 
-  // 3. Separator cuts strictly inside fill
+  // 3. Separator cuts strictly inside fill (same rule as draw_rect)
   graphics_context_set_fill_color(ctx, pal.bg);
   for (int i = 1; i < 12; i++) {
     int ty = bar_bot - slot_h * i;
@@ -421,6 +502,7 @@ static void draw_round(GContext *ctx, int w, int h) {
   }
 
   // 4. Center-column labels: hour right-aligned on the left of center, minute left-aligned on the right
+  // (the +4 px of box width is slack so a slightly wider glyph is not clipped).
   {
     char buf[4];
     int step = show24 ? 2 : 1;
@@ -455,6 +537,8 @@ static void draw_round(GContext *ctx, int w, int h) {
 // ============================================================
 // MAIN DRAW CALLBACK
 // ============================================================
+// Clears to the background color, then hands off to the layout for this
+// screen shape.
 static void draw_layer(Layer *layer, GContext *ctx) {
   GRect bounds = layer_get_bounds(layer);
   int w = bounds.size.w, h = bounds.size.h;
@@ -468,6 +552,9 @@ static void draw_layer(Layer *layer, GContext *ctx) {
 #endif
 }
 
+// Once a minute: store the time, rebuild the date string, redraw.
+// "%a, %b %e" gives "Wed, Dec 30" and, for single-digit days, a space-padded
+// day ("Fri, Mar  6"), as the original Bar Graph showed it.
 static void tick_handler(struct tm *t, TimeUnits u) {
   s_hour   = t->tm_hour;
   s_minute = t->tm_min;
@@ -484,11 +571,16 @@ static void prv_read_color(DictionaryIterator *iter, uint32_t key, GColor *out) 
   if (t) *out = GColorFromHEX(t->value->int32);
 }
 
+// Booleans arrive as 1 or 0 (see src/pkjs/index.js).
 static void prv_read_bool(DictionaryIterator *iter, uint32_t key, bool *out) {
   Tuple *t = dict_find(iter, key);
   if (t) *out = (t->value->int32 == 1);
 }
 
+// Settings from the phone. The config page sends all 13 keys on Save, and
+// index.js resends the saved set each time the face starts with the phone
+// connected. A key that is missing leaves its current value. The message keys
+// are generated from appKeys in appinfo.json; never renumber them.
 static void inbox_received(DictionaryIterator *iter, void *context) {
   prv_read_color(iter, MESSAGE_KEY_BackgroundColor,  &s_settings.Background);
   prv_read_color(iter, MESSAGE_KEY_DateColor,        &s_settings.Date);
@@ -539,11 +631,15 @@ static void init(void) {
     .load   = window_load,
     .unload = window_unload,
   });
+  // Pushing the window runs window_load, so the canvas exists before the
+  // first tick_handler call below marks it dirty.
   window_stack_push(s_window, true);
   time_t now = time(NULL);
   tick_handler(localtime(&now), MINUTE_UNIT);
   tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
   app_message_register_inbox_received(inbox_received);
+  // Inbox: 13 small integer tuples need about 150 bytes; 256 leaves room.
+  // Outbox: the watch never sends, so it stays small.
   app_message_open(256, 64);
 }
 
