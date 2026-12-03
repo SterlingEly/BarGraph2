@@ -16,13 +16,13 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 > **Live.** Start here when continuing the face.
 
-**Where the work stopped.** The last design work was the unit-based horizontal layout (internal v2.25–v2.27, 2026-10-14) and the decision to keep all digits bold (2026-10-16). Internal v2.27 was committed on 2026-10-16 (`fbfc237`). Sterling confirmed the all-bold digits but has **not yet reviewed screenshots of the v2.27 layout** on any platform: the unit system changed every bar position and width, and `ROUND_TOP_TICK_HALVES 0` was chosen from the numbers, not from a screenshot. Since then (2026-12-02/03) the repo got a build fix for current SDKs (`96ada87`), restored menu icons (`4fde4fb`), development captures in `docs/images/` and this handoff pass (comments, cleanup, documentation; no behavior change).
+**Where the work stopped.** The last design work was the unit-based horizontal layout (internal v2.25–v2.27, 2026-10-14) and the decision to keep all digits bold (2026-10-16). Internal v2.27 was committed on 2026-10-16 (`fbfc237`). Sterling confirmed the all-bold digits but has **not yet reviewed screenshots of the v2.27 layout** on any platform: the unit system changed every bar position and width, and `ROUND_TOP_TICK_HALVES 0` was chosen from the numbers, not from a screenshot. Since then (2026-12-02/03) the repo got a build fix for current SDKs (`96ada87`), restored menu icons (`4fde4fb`), development captures in `docs/images/` and this handoff pass (comments, cleanup, documentation; no behavior change). Later on 2026-12-03: its own app ID (see "Current status"), a fix for damaged saved settings on the phone side with a test, and the old 2014 menu icon removed.
 
-**Verified so far** (see "Verification record" for details): v2.12–v2.22 layouts were approved by Sterling from CloudPebble emulator screenshots; the tree at `96ada87` built for all seven platforms on 2026-12-03; nothing has been checked on a phone or a physical watch.
+**Verified so far** (see "Verification record" for details): v2.12–v2.22 layouts were approved by Sterling from CloudPebble emulator screenshots; the tree built for all seven platforms on 2026-12-03 (SDK 4.47.3), and a review that day took emulator screenshots of all seven with and without Timeline Quick View (not yet reviewed by Sterling); nothing has been checked on a phone or a physical watch.
 
 **Next steps, in order:**
 
-1. Build the current `master` and take emulator screenshots on all seven platforms: a normal time, 12:xx (full hour bar), 00:00 in 24-hour mode, a 24-hour afternoon, and a wide date such as "Wed, Dec 30" (`DEBUG_FIXED_DATE 1`, then back to 0). Compare with the v2.22 captures in `docs/images/`.
+1. Build the current `master` and take emulator screenshots on all seven platforms (a first set at the normal time exists from the 2026-12-03 review): a normal time, 12:xx (full hour bar), 00:00 in 24-hour mode, a 24-hour afternoon, and a wide date such as "Wed, Dec 30" (`DEBUG_FIXED_DATE 1`, then back to 0). Compare with the v2.22 captures in `docs/images/`.
 2. Sterling reviews the v2.27 layout. Watch for: emery bars (now 51 px wide, were 41); chalk bars (27 px) and the top-tick choice; the 144×168 bars (31 px, centre gap 12, nubs 6).
 3. Check the settings page end to end on a phone: presets, the color tree and cascade, Invert and the gray track on a black-and-white watch, 24-hour mode, and that settings reach the watch and survive a restart.
 4. Decide the open design questions below (ring or side-gutter bars; the gray track on 1-bit screens).
@@ -36,13 +36,14 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | Battery/step ring? | Sterling leaning **no ring** (2026-10-12); he floated two small vertical bars in the side gutters, or widening the graph into the gutters instead. The v2.27 unit layout already widened the bars a little. | Sterling's call |
 | Gray unfilled track on black-and-white watches (`ShowTrack`) | Implemented, labelled experimental; `GColorDarkGray`/`GColorLightGray` on 1-bit screens has not been seen on a real watch | Emulator screenshot, then a real aplite/diorite/flint |
 | `health` capability in `appinfo.json` | Declared since March 2026 but unused (the ring was removed) | Sterling: removing it changes the manifest and what users are asked to allow |
-| Lumen's review branch `lumen/pebble-audit-2026-12-02` | Holds a more defensive settings parser in `index.js`, a JS test, an HTTPS URL for the old submodule and doc edits; not merged | Sterling decides; take only what still applies to current `master` |
+| Timeline Quick View | Not handled: the peek covers the bottom of both bars and the date (emulator, 2026-12-03). Sterling (2026-12-03): covering the bars is a decent fallback; worth trying a squished layout to see whether it gets too ugly | Try the squish, emulator screenshots, Sterling's review |
+| License | No license file yet; undecided | Sterling's call |
+| Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; probably stale. Its settings-parser fix was rewritten fresh on `master` (`0854ca6`); not merged | Check anything else against current `master` before using it |
 | `pebble-autoconfig` submodule | Leftover from the 2014 build (dead `http://code.google.com` URL); nothing uses it | Remove or repoint it when convenient (not done in a cleanup pass) |
 | `CONTEXT_SEED.md` | Deprecated March 2026 snapshot, kept for history | Keep or delete; nothing depends on it |
 
 **Bugs and risks found but not fixed** (see also "Known bugs and traps"):
 
-- `index.js` `load()` trusts the stored JSON: a stored `null` or array would make the `ready` handler throw and skip the resend. Low risk (only this page writes the key); Lumen's branch has a fix.
 - If the phone cannot report the platform, the settings page shows the color section, even on a black-and-white watch.
 - The label `snprintf` into `char buf[4]` draws a `-Wformat-truncation` note from GCC; the values never exceed 60, so it is safe.
 - Not tested anywhere: 24-hour mode since the unit layout, the config page on a real phone, settings surviving an app upgrade from a pre-v2.23 build (the new `SETTINGS_KEY` 2 means old settings are dropped by design).
@@ -53,6 +54,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 ## Current status
 
+- **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
 - **Internal version v2.27** (2026-10-16). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
 - Branch: `master`.
@@ -97,7 +99,8 @@ SterlingEly/BarGraph2 (master)
 ├── appinfo.json         ← manifest: UUID, platforms, appKeys (message keys)
 ├── wscript              ← local SDK build script (CloudPebble uses its own)
 ├── pebble-autoconfig    ← unused submodule left from the 2014 build
-├── resources/images/    ← face.png (2013 reference bitmap, not built), menu icons
+├── resources/images/    ← face.png (2014 reference bitmap from the original, not built); menu_icon_bw.png and menu_icon_color.png (Sterling's 2026 icons, not declared in the manifest)
+├── tests/pkjs.test.js   ← phone-side settings tests: node tests/pkjs.test.js
 ├── docs/images/         ← development captures with an index README
 ├── docs/wip/            ← unfinished or diagnostic code, never built from here
 └── src/
@@ -112,6 +115,7 @@ SterlingEly/BarGraph2 (master)
 | `src/main.c` | Settings struct and persistence; palette resolution (`prv_pal`); `draw_rect()` for 144×168 and emery; `draw_round()` and `prv_round_line()` for chalk and gabbro; minute tick handler and date string; `inbox_received()` for settings from the phone; window and app lifecycle. Every per-platform constant is at the top with its unit and reason. |
 | `src/pkjs/index.js` | Opens the settings page with the saved settings and the screen type; on close, saves the result in `localStorage` and sends it to the watch; resends the saved set when the face starts. |
 | `src/pkjs/config.js` | The settings page (HTML, CSS and script stored one string per line), and `buildUrl(platform, current)`. |
+| `tests/pkjs.test.js` | Loads `index.js` with a fake `Pebble` and `localStorage` and checks that damaged saved settings and odd page replies never throw, and that a normal save is sent and resent. Run with `node tests/pkjs.test.js`. |
 | `wscript` | Standard `pbl_program` + `pbl_bundle` build for current SDKs (taken from Lumen's review commit `da89fc4` on 2026-12-03). |
 
 **Critical path rule:** the C source must be `src/main.c` (flat). A second copy at `src/c/main.c` breaks CloudPebble imports.
@@ -124,7 +128,7 @@ SterlingEly/BarGraph2 (master)
 
 **CloudPebble** (how the face has been built and tested so far): import from GitHub `master`; CloudPebble generates its own build script. No font or image resources need registering: the face uses only system fonts, and `appinfo.json` has no `resources` block. Menu icons, if wanted in the CloudPebble project, are added in its UI.
 
-**Local SDK:** `pebble build`, then for example `pebble install --emulator basalt`. The tree at `96ada87` built for all seven platforms on 2026-12-03 with SDK 4.47.3 (built from PebbleOS source) and for five platforms with the older SDK 4.3 (aplite, basalt, chalk, diorite, emery). Lumen built a review branch with the official SDK 4.44 on 2026-12-02.
+**Local SDK:** `pebble build`, then for example `pebble install --emulator basalt`. `master` builds for all seven platforms with SDK 4.47.3 (built from PebbleOS source; last checked 2026-12-03); the tree at `96ada87` also built for five platforms with the older SDK 4.3 (aplite, basalt, chalk, diorite, emery). Lumen built a review branch with the official SDK 4.44 on 2026-12-02.
 
 **`appinfo.json` rules (CloudPebble):**
 
@@ -300,6 +304,9 @@ Modeled on the Radium 2 settings page (2026-10-11). Sections by screen type: col
 | 2026-12-03 | `96ada87` | SDK build | 7/7 platforms on SDK 4.47.3, 5/5 on SDK 4.3 (build only, no screenshots). |
 | 2026-12-03 | `7dc4665`, `21faaf1` | GCC with a stub `pebble.h`, all seven platform macro sets | Handoff pass: comments and cleanup only. Not built with the SDK (no SDK in that workspace); comment-only edits were proved identical with comments stripped, and the settings page produces byte-identical data: URLs. |
 
+| 2026-12-03 | `de77d5e` | SDK build and emulator | 7/7 on SDK 4.47.3; screenshots of all seven with and without Timeline Quick View (review of the whole portfolio). The handoff pass's `[unbuilt]` commits are now built. |
+| 2026-12-03 | `0854ca6`, `16bc8ce` | SDK build, `node tests/pkjs.test.js` | Settings-parser fix and new app ID: 7/7 on SDK 4.47.3; the new test fails on the old `index.js` and passes on the new one. |
+
 No phone or physical-watch test is recorded for any version.
 
 **Checklist for the next screenshot pass:** fill heights match the time; separators visible in filled and empty regions and still lit at the exact fill top; borders and nubs present; digits zero-padded, centred on their lines and not clipped; date fits ("Wed, Dec 30") and is space-padded for single-digit days; 12:xx shows a full hour bar and 1:xx one slot; 24-hour mode shows half-slot cuts and labels every second hour.
@@ -371,6 +378,7 @@ Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were 
 | v2.27 | 2026-10-14 (committed 10-16) | `fbfc237` | All-bold digits; unit-based horizontal layout (u 12 / 14, number width 11 / 14); round top tick setting at 0. Includes the uncommitted steps v2.25 (u = 11) and v2.26 (u = 12, one-unit top tick). |
 | — | 2026-12-03 | `96ada87`, `4fde4fb`, `0732b7e` | Build script for current SDKs; menu icons restored from base64 text; development captures. |
 | — | 2026-12-03 | `7dc4665`, `21faaf1`, docs commits | Handoff pass: comments, cleanup (Arial path and file, unused constant, round-only warning), documentation. No behavior change. |
+| — | 2026-12-03 | `0854ca6`, `16bc8ce` and a docs commit | Phone side survives damaged saved settings (with a test); own app ID; Cameron's 2014 menu icon (`resources/images/menu_icon.png`, unused) removed. |
 
 ---
 
@@ -396,5 +404,7 @@ Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were 
 | Radium 2 live listing (store-copy template) | https://apps.repebble.com/radium-2_69a6531826cc4f0009c65926 |
 
 ## Last updated
+
+2026-12-03 — Fixes after the portfolio review: own app ID, settings-parser fix and test, old menu icon removed, Quick View and license added to the open questions, build status updated.
 
 2026-12-03 — Handoff pass: rewrote this file as the full technical record (current state and next steps, design intent, unit-system geometry with per-platform numbers, settings and message contract, settings page, verification record, rejected approaches, complete version history). Corrections to the previous version: v2.12 is dated 2026-04-07 (its commit), not 04-01; the localStorage key is `bg2_settings`, not a `BG2_` prefix; no Arial font is needed any more; the v2.12 constants and keys are now history, not current values.
