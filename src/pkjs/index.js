@@ -35,9 +35,16 @@ function getPlatform() {
   }
 }
 
+// `v` if it is a plain settings object, else {}. JSON.parse happily returns
+// null, numbers, strings and arrays, and the code below expects an object:
+// a stored "null" used to crash the 'ready' handler on every launch.
+function asSettings(v) {
+  return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+}
+
 // The saved settings object, or {} if nothing is saved or it cannot be read.
 function load() {
-  try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) { return {}; }
+  try { return asSettings(JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) { return {}; }
 }
 
 // Settings object -> AppMessage dictionary. Only well-formed values are
@@ -50,7 +57,9 @@ function toMessage(s) {
     if (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)) m[COLOR_KEYS[i]] = parseInt(c.slice(1), 16);
   }
   for (i = 0; i < BOOL_KEYS.length; i++) {
-    if (s.hasOwnProperty(BOOL_KEYS[i])) m[BOOL_KEYS[i]] = s[BOOL_KEYS[i]] ? 1 : 0;
+    // Called through Object.prototype so a settings key named
+    // "hasOwnProperty" cannot break the check.
+    if (Object.prototype.hasOwnProperty.call(s, BOOL_KEYS[i])) m[BOOL_KEYS[i]] = s[BOOL_KEYS[i]] ? 1 : 0;
   }
   return m;
 }
@@ -72,12 +81,13 @@ Pebble.addEventListener('showConfiguration', function () {
 });
 
 // The page closes with pebblejs://close#<URI-encoded JSON>. An empty or
-// unparseable response (for example when the page is closed without saving)
-// changes nothing.
+// unparseable response (for example when the page is closed without saving),
+// or JSON that is not a settings object, changes nothing.
 Pebble.addEventListener('webviewclosed', function (e) {
   if (!e || !e.response) return;
   var s;
   try { s = JSON.parse(decodeURIComponent(e.response)); } catch (err) { return; }
+  if (asSettings(s) !== s) return;
   try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (err2) {}
   send(s);
 });
