@@ -46,8 +46,8 @@
 // (v2.13-v2.18): taller slots than the original Bar Graph (11 px, not 10)
 // with even margins: 4 px above the 12/60 line text, 6 px between the bars
 // and the date, 4 px below the date.
+// The 12/60 line lands at y 8 (V1_BAR_BOT - 12 * V1_SLOT_H).
 #define V1_BAR_BOT  140   // y of the 00 line (bottom border of both bars)
-#define V1_BAR_TOP    8   // y of the 12/60 line; equals V1_BAR_BOT - 12 * V1_SLOT_H
 #define V1_DATE_Y   143   // top of the date text box, before DATE_Y_ADJ
 #define V1_SLOT_H    11   // px per hour slot (and per 5-minute slot)
 
@@ -55,63 +55,53 @@
 // to check that the date fits. Keep it 0 in anything committed.
 #define DEBUG_FIXED_DATE 0
 
-// Fonts. 1 = built-in Pebble system fonts (the shipping choice since v2.15);
-// 0 = the old custom Arial path, which needs FONT_ARIAL_11/18 registered as
-// resources in CloudPebble.
+// Fonts: built-in Pebble system fonts only, so no font resources are needed
+// (the original Arial resources were dropped on 2026-10-11; see
+// PROJECT_CONTEXT.md, Rejected approaches).
 // Leco only has real letters on newer firmware (flint, emery, gabbro). On
 // aplite, basalt, chalk and diorite it draws the letters as empty boxes, so
 // those use a Gothic date instead (24 Bold on 144x168, 18 Bold on chalk).
-// DATE_Y_ADJ moves the date box so different fonts put their glyphs in the
-// same place (Gothic glyphs sit lower in their box than Leco's).
-#define USE_SYSTEM_FONTS 1
-#if USE_SYSTEM_FONTS
-  #if defined(PBL_PLATFORM_EMERY) || defined(PBL_PLATFORM_GABBRO)
-    // emery (200x228) and gabbro (260x260 round): one font size up from the
-    // small screens. emery's layout was locked on 2026-10-11.
-    #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_18_BOLD
-    #define UNIT_PX         14   // layout unit u, px
-    #define NUM_PX          14   // width of "00" in Gothic 18 Bold, px (measured in the simulator, 2026-10-14)
-    #define DATE_FONT_KEY   FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM
-    #define DATE_Y_ADJ       0
-    #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
-    #define LABEL_DY         1   // lift the digit box so the digits' centre sits on the line, px
-    #define ROUND_DATE_BOX  34   // gabbro: height reserved for the date under the bars, px
-    #define EMERY_BAR_BOT  192   // emery: y of the 00 line
-    #define EMERY_SLOT_H    15   // emery: px per slot (bars 180 px tall)
-    #define EMERY_DATE_Y   196   // emery: top of the date text box
-  #else
-    // 144x168 (aplite, basalt, diorite, flint) and chalk (180x180 round).
-    #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_14_BOLD   // or FONT_KEY_GOTHIC_14 (regular was tried on 2026-10-12 and rejected)
-    #define UNIT_PX         12   // layout unit u, px (Sterling's choice, 2026-10-14)
-    #define NUM_PX          11   // width of "00" in Gothic 14 Bold, px (measured in the simulator, 2026-10-14)
-    #define LABEL_LH        16   // digit text box height, px; 12 would clip Gothic 14
-    #define LABEL_DY         1   // measured in the simulator: digit centres land exactly on the lines
-    #define ROUND_DATE_BOX  25   // chalk: height reserved for the date under the bars, px
-    #if defined(PBL_PLATFORM_FLINT)
-      // flint: Leco 20 date. Layout locked on 2026-10-11.
-      #define DATE_FONT_KEY FONT_KEY_LECO_20_BOLD_NUMBERS
-      #define DATE_Y_ADJ     0
-    #elif defined(PBL_ROUND)
-      // chalk: Gothic 18 Bold date. The +3 is an estimate (Gothic glyphs sit
-      // about 3 px higher in their box than Leco's); Sterling found chalk
-      // "about right" on 2026-10-11.
-      #define DATE_FONT_KEY FONT_KEY_GOTHIC_18_BOLD
-      #define DATE_Y_ADJ     3
-    #else
-      // aplite / basalt / diorite: Gothic 24 Bold date, moved up 4 px in steps
-      // Sterling asked for (v2.21 -1, v2.22 -3, v2.23 -4).
-      #define DATE_FONT_KEY FONT_KEY_GOTHIC_24_BOLD
-      #define DATE_Y_ADJ    -4
-    #endif
-  #endif
+// DATE_Y_ADJ moves the date box per platform (negative = up), because each
+// font places its glyphs differently inside its text box; values were set by
+// eye from simulator screenshots.
+#if defined(PBL_PLATFORM_EMERY) || defined(PBL_PLATFORM_GABBRO)
+  // emery (200x228) and gabbro (260x260 round): one font size up from the
+  // small screens. emery's layout was locked on 2026-10-11.
+  #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_18_BOLD
+  #define UNIT_PX         14   // layout unit u, px
+  #define NUM_PX          14   // width of "00" in Gothic 18 Bold, px (measured in the simulator, 2026-10-14)
+  #define DATE_FONT_KEY   FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM
+  #define DATE_Y_ADJ       0
+  #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
+  #define LABEL_DY         1   // lift the digit box so the digits' centre sits on the line, px
+  #define ROUND_DATE_BOX  34   // gabbro: height reserved for the date under the bars, px
+  #define EMERY_BAR_BOT  192   // emery: y of the 00 line
+  #define EMERY_SLOT_H    15   // emery: px per slot (bars 180 px tall)
+  #define EMERY_DATE_Y   196   // emery: top of the date text box
 #else
-  // Old Arial path (USE_SYSTEM_FONTS 0): same unit sizes as the small screens.
-  #define UNIT_PX           12
-  #define NUM_PX            11
-  #define LABEL_LH          16
-  #define LABEL_DY           1   // Arial 11 in a 16px box (was 3 in a 12px box)
-  #define DATE_Y_ADJ         0
-  #define ROUND_DATE_BOX    25
+  // 144x168 (aplite, basalt, diorite, flint) and chalk (180x180 round).
+  #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_14_BOLD   // or FONT_KEY_GOTHIC_14 (regular was tried on 2026-10-12 and rejected)
+  #define UNIT_PX         12   // layout unit u, px (Sterling's choice, 2026-10-14)
+  #define NUM_PX          11   // width of "00" in Gothic 14 Bold, px (measured in the simulator, 2026-10-14)
+  #define LABEL_LH        16   // digit text box height, px; 12 would clip Gothic 14
+  #define LABEL_DY         1   // measured in the simulator: digit centres land exactly on the lines
+  #define ROUND_DATE_BOX  25   // chalk: height reserved for the date under the bars, px
+  #if defined(PBL_PLATFORM_FLINT)
+    // flint: Leco 20 date. Layout locked on 2026-10-11.
+    #define DATE_FONT_KEY FONT_KEY_LECO_20_BOLD_NUMBERS
+    #define DATE_Y_ADJ     0
+  #elif defined(PBL_ROUND)
+    // chalk: Gothic 18 Bold date. The +3 is an estimate (Gothic glyphs sit
+    // about 3 px higher in their box than Leco's); Sterling found chalk
+    // "about right" on 2026-10-11.
+    #define DATE_FONT_KEY FONT_KEY_GOTHIC_18_BOLD
+    #define DATE_Y_ADJ     3
+  #else
+    // aplite / basalt / diorite: Gothic 24 Bold date, moved up 4 px in steps
+    // Sterling asked for (v2.21 -1, v2.22 -3, v2.23 -4).
+    #define DATE_FONT_KEY FONT_KEY_GOTHIC_24_BOLD
+    #define DATE_Y_ADJ    -4
+  #endif
 #endif
 
 // Round layout (chalk, gabbro)
@@ -217,13 +207,21 @@ static Window  *s_window;
 static Layer   *s_canvas_layer;   // one full-screen layer; everything is drawn in draw_layer()
 static GFont    s_font_label;     // graduation digits
 static GFont    s_font_date;
-static bool     s_custom_fonts = false;   // true only on the old Arial path; then fonts must be unloaded
 static int      s_hour   = 0;     // 0-23, from the last minute tick
 static int      s_minute = 0;     // 0-59
 static char     s_date_buf[16];   // "Wed, Dec 30" is 11 characters plus the terminator
 
+// ============================================================
+// RECT DRAW — aplite, basalt, diorite, flint (144x168) and emery (200x228)
+// ============================================================
+// Digits sit outside the bars: hours right-aligned on the far left, minutes
+// left-aligned on the far right. Each graduation line crosses its bar and
+// continues outward as a nub.
+#if !defined(PBL_ROUND)
 // Draw the top (12/60) and bottom (00) border lines of one bar, plus their
 // nubs: short lines outside the bar on the side away from the other bar.
+// Rect only (round draws its borders in prv_round_line), so it sits inside the
+// guard and round builds do not warn about an unused function.
 static void draw_bar_borders(GContext *ctx,
                              int bx, int bw, int bar_top, int bar_bot,
                              bool left_nub, bool right_nub, int nub,
@@ -240,13 +238,6 @@ static void draw_bar_borders(GContext *ctx,
   if (right_nub) graphics_draw_line(ctx, GPoint(bx + bw, bar_top), GPoint(bx + bw + nub - 1, bar_top));
 }
 
-// ============================================================
-// RECT DRAW — aplite, basalt, diorite, flint (144x168) and emery (200x228)
-// ============================================================
-// Digits sit outside the bars: hours right-aligned on the far left, minutes
-// left-aligned on the far right. Each graduation line crosses its bar and
-// continues outward as a nub.
-#if !defined(PBL_ROUND)
 static void draw_rect(GContext *ctx, int w, int h) {
   bool show24 = s_settings.Show24h;
   Pal pal = prv_pal();
@@ -260,7 +251,7 @@ static void draw_rect(GContext *ctx, int w, int h) {
   int center  = u + (w - 5 * u - 2 * n - 2 * bw);   // odd leftover pixel goes to the center gap
   int hx      = 2 * u + n;                   // margin + number + space + nub
   int mx      = hx + bw + center;
-#if defined(PBL_PLATFORM_EMERY) && USE_SYSTEM_FONTS
+#if defined(PBL_PLATFORM_EMERY)
   // emery: hand-set vertical layout for the bigger fonts (locked 2026-10-11).
   int bar_bot = EMERY_BAR_BOT;
   int slot_h  = EMERY_SLOT_H;
@@ -612,19 +603,9 @@ static void window_unload(Window *window) {
 
 static void init(void) {
   prv_load_settings();
-#if USE_SYSTEM_FONTS
-  s_font_label   = fonts_get_system_font(LABEL_FONT_KEY);
-  s_font_date    = fonts_get_system_font(DATE_FONT_KEY);
-  s_custom_fonts = false;
-#elif defined(RESOURCE_ID_FONT_ARIAL_11)
-  s_font_label   = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ARIAL_11));
-  s_font_date    = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ARIAL_18));
-  s_custom_fonts = true;
-#else
-  s_font_label   = fonts_get_system_font(FONT_KEY_GOTHIC_14);
-  s_font_date    = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
-  s_custom_fonts = false;
-#endif
+  // System fonts belong to the firmware: nothing to load or unload.
+  s_font_label = fonts_get_system_font(LABEL_FONT_KEY);
+  s_font_date  = fonts_get_system_font(DATE_FONT_KEY);
   s_window = window_create();
   window_set_background_color(s_window, GColorBlack);
   window_set_window_handlers(s_window, (WindowHandlers){
@@ -645,10 +626,6 @@ static void init(void) {
 
 static void deinit(void) {
   tick_timer_service_unsubscribe();
-  if (s_custom_fonts) {
-    fonts_unload_custom_font(s_font_label);
-    fonts_unload_custom_font(s_font_date);
-  }
   window_destroy(s_window);
 }
 
