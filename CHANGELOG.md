@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### License (2026-12-03)
+- Added `LICENSE`: the code is GPL-3.0-or-later. Images and written material are CC BY-SA 4.0. Details in the README's "License" section. This replaces the README's earlier "MIT" line, which had no license file behind it.
+
 Fixes after the portfolio review, 2026-12-03. Built for all seven platforms with SDK 4.47.3.
 
 - **New app ID:** Bar Graph 2 now has its own UUID (`7877d44d-…`) instead of the 2014 Bar Graph's, so it installs as a separate app (`16bc8ce`). Test installs lose their phone-side saved settings once.

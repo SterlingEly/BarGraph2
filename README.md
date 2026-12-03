@@ -65,4 +65,11 @@ Source: `src/main.c` (the watchface), `src/pkjs/index.js` (phone side), `src/pkj
 
 ## License
 
-MIT (as stated here since March 2026; there is no separate license file yet).
+Copyright © 2026 Sterling Ely.
+
+- **Code** (the C and JavaScript source and the build files) is licensed under the GNU General Public License, version 3 or (at your option) any later version. The full text is in [`LICENSE`](LICENSE).
+- **Images and written material** (icons, screenshots and the Markdown documents) are licensed under [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/) (CC BY-SA 4.0).
+
+Both licenses let anyone share and adapt the work, as long as they credit the author and release their version under the same terms.
+
+Bar Graph 2 is a rebuild of Cameron MacFarland's 2013–2014 Bar Graph (see "History and credits"), which was published without a license. The current code is new apart from a few standard Pebble boilerplate lines, and none of the original's image or font files are in the current files (some remain in the git history from before the rebuild). The two v1 reference captures in `docs/images/` (`Bar_Graph_v1-01.jpg` and `BarGraph-Pebble-Aplite_v1.0-01.png`) show Cameron's original face; they are kept for reference and are not covered by the CC BY-SA grant above.

@@ -37,7 +37,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | Gray unfilled track on black-and-white watches (`ShowTrack`) | Implemented, labelled experimental; `GColorDarkGray`/`GColorLightGray` on 1-bit screens has not been seen on a real watch | Emulator screenshot, then a real aplite/diorite/flint |
 | `health` capability in `appinfo.json` | Declared since March 2026 but unused (the ring was removed) | Sterling: removing it changes the manifest and what users are asked to allow |
 | Timeline Quick View | Not handled: the peek covers the bottom of both bars and the date (emulator, 2026-12-03). Sterling (2026-12-03): covering the bars is a decent fallback; worth trying a squished layout to see whether it gets too ugly | Try the squish, emulator screenshots, Sterling's review |
-| License | No license file yet; undecided | Sterling's call |
+| License | GPL-3.0-or-later for code (`LICENSE`), CC BY-SA 4.0 for images and docs (README, "License"); added 2026-12-03 | — |
 | Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; probably stale. Its settings-parser fix was rewritten fresh on `master` (`0854ca6`); not merged | Check anything else against current `master` before using it |
 | `pebble-autoconfig` submodule | Leftover from the 2014 build (dead `http://code.google.com` URL); nothing uses it | Remove or repoint it when convenient (not done in a cleanup pass) |
 | `CONTEXT_SEED.md` | Deprecated March 2026 snapshot, kept for history | Keep or delete; nothing depends on it |
