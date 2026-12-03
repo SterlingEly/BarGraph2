@@ -1,324 +1,400 @@
 # Bar Graph 2 — Project Context
 
-> **AI collaborators and technical contributors: read this file before touching any code.**
-> It is the authoritative technical reference for this repository.
+> **Read this file before changing code.** It is the technical record for this repository: enough to continue the work, or to rebuild the face from a clean checkout, without any other source. The human overview is [`README.md`](README.md); the store copy is [`STORE_LISTING.md`](STORE_LISTING.md); changes are logged in [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
 ## Purpose
 
-Bar Graph 2 is a Pebble watchface displaying time as two vertical bar graphs. Left bar = hours (fills upward, bottom = 00, top = 12 or 24). Right bar = minutes (bottom = 00, top = 60).
+Bar Graph 2 is a Pebble watchface that shows the time as two vertical bar graphs. The left bar is the hour: it fills bottom-up, one slot per hour (12 slots, or 24 half-slots in 24-hour mode). The right bar is the minute: one slot per five minutes. Each bar has thirteen graduation lines (00 at the bottom, 12 or 60 at the top) labelled with zero-padded digits, and the date sits below.
 
-The original Bar Graph v1 was designed by Sterling Ely and implemented by Cameron MacFarland (distantcam) in 2013–2014. Bar Graph 2 is a from-scratch rebuild by Sterling Ely + Claude (2026), targeting all modern Pebble platforms with color, round-screen support, and a settings page — while faithfully replicating the v1 layout aesthetic and geometry.
-
-**Core design tenet:** The v1 pixel geometry on 144×168 aplite is the canonical reference. All other platforms scale from it proportionally. Bars are symmetric and near-center, with labeled tick lines and nubs extending outward into the gutters on each side.
+The original Bar Graph was designed by Sterling Ely in 2013 and implemented by Cameron MacFarland (`distantcam`) in 2013–2014 for the original Pebble. Bar Graph 2 is a rebuild by Sterling Ely and Claude (2026) for all seven Pebble platforms, with color, round-screen layouts and a settings page. This repository is a GitHub fork of `distantcam/Watchface-BarGraph`; the 2014 code is in the history before March 2026, but none of it is used.
 
 ---
 
-## Current Status
+## Current state and next steps (2026-12-03)
 
-> **Live state — update this section as work progresses.**
+> **Live.** Start here when continuing the face.
 
-- **NOT YET SUBMITTED to app store**
-- **Internal version v2.27** (2026-10-16). The public release will be numbered 2.0; internal numbers are separate from public releases, and `appinfo.json` still says `versionLabel 2.0`.
-- `aplite / diorite / flint` (144×168, B&W) layout was first locked at v2.12 (2026-04-01).
-- **2026-10-12 (v2.18–v2.22):** per-platform date fonts and margins tuned, a round layout with center-column labels added, flint and emery locked, and **all platforms approved for layout** at v2.22.
-- **2026-10-12 (v2.23):** hierarchical color model — palette struct, unfilled track, per-bar colors, B&W invert — with a config page offering presets and a palette picker.
-- **2026-10-13 (v2.24):** the hour bar is full at 12 o'clock (hour % 12 == 0 now maps to 12). A TEST commit the same night put regular-weight minute digits next to bold hour digits for comparison.
-- **2026-10-16 (v2.27):** all-bold digits restored; unit-based horizontal layout (u=12 on low-res, 14 on emery/gabbro); round top tick setting.
-- Not yet compiled-and-device-checked by the assistant on every platform; Sterling's visual checks drove the layout approvals above.
-- **Store listing:** `STORE_LISTING.md` is current through v2.27 and, while the face is unpublished, *is* the listing (no "draft" label; Sterling, 2026-10-24). Once published, edits to it become update drafts. New listings and update drafts start from the live Radium 2 repebble listing (https://apps.repebble.com/radium-2_69a6531826cc4f0009c65926).
-- Branch: `master`
+**Where the work stopped.** The last design work was the unit-based horizontal layout (internal v2.25–v2.27, 2026-10-14) and the decision to keep all digits bold (2026-10-16). Internal v2.27 was committed on 2026-10-16 (`fbfc237`). Sterling confirmed the all-bold digits but has **not yet reviewed screenshots of the v2.27 layout** on any platform: the unit system changed every bar position and width, and `ROUND_TOP_TICK_HALVES 0` was chosen from the numbers, not from a screenshot. Since then (2026-12-02/03) the repo got a build fix for current SDKs (`96ada87`), restored menu icons (`4fde4fb`), development captures in `docs/images/` and this handoff pass (comments, cleanup, documentation; no behavior change).
 
-### Development plan (in order)
+**Verified so far** (see "Verification record" for details): v2.12–v2.22 layouts were approved by Sterling from CloudPebble emulator screenshots; the tree at `96ada87` built for all seven platforms on 2026-12-03; nothing has been checked on a phone or a physical watch.
 
-Status as recorded in the commit history; the 2026-10-12 "all platforms approved for layout" (v2.22) supersedes the earlier "not started" rows. Commits v2.13–v2.17 are not itemized here.
+**Next steps, in order:**
 
-| Step | Platform | Resolution | State |
-|------|----------|------------|-------|
-| 1 | aplite / diorite / flint | 144×168, B&W | ✅ Locked at v2.12; flint locked again at v2.21 |
-| 2 | emery | 200×228, color, hi-res | ✅ Locked at v2.21; unit width 14 at v2.27 |
-| 3 | basalt | 144×168, color | ✅ Layout approved at v2.22 |
-| 4 | chalk / gabbro | 180×180 / 260×260, round | ✅ Layout approved at v2.22 (center-column labels, v2.20); gabbro unit width 14 at v2.27 |
-| 5 | Config page | — | 🟨 Color config implemented at v2.23; needs end-to-end verification on device |
-| 6 | Store submission | — | ⬜ Not started (the listing in `STORE_LISTING.md` is written; screenshots and banner are not) |
+1. Build the current `master` and take emulator screenshots on all seven platforms: a normal time, 12:xx (full hour bar), 00:00 in 24-hour mode, a 24-hour afternoon, and a wide date such as "Wed, Dec 30" (`DEBUG_FIXED_DATE 1`, then back to 0). Compare with the v2.22 captures in `docs/images/`.
+2. Sterling reviews the v2.27 layout. Watch for: emery bars (now 51 px wide, were 41); chalk bars (27 px) and the top-tick choice; the 144×168 bars (31 px, centre gap 12, nubs 6).
+3. Check the settings page end to end on a phone: presets, the color tree and cascade, Invert and the gray track on a black-and-white watch, 24-hour mode, and that settings reach the watch and survive a restart.
+4. Decide the open design questions below (ring or side-gutter bars; the gray track on 1-bit screens).
+5. Store assets: screenshots per platform and a banner. Then submission (public number 2.0).
+
+**Open questions and decisions:**
+
+| Question | State | What would settle it |
+|---|---|---|
+| Does the v2.27 unit layout look right on every platform? | Untested by eye | Emulator screenshots, then Sterling's review |
+| Battery/step ring? | Sterling leaning **no ring** (2026-10-12); he floated two small vertical bars in the side gutters, or widening the graph into the gutters instead. The v2.27 unit layout already widened the bars a little. | Sterling's call |
+| Gray unfilled track on black-and-white watches (`ShowTrack`) | Implemented, labelled experimental; `GColorDarkGray`/`GColorLightGray` on 1-bit screens has not been seen on a real watch | Emulator screenshot, then a real aplite/diorite/flint |
+| `health` capability in `appinfo.json` | Declared since March 2026 but unused (the ring was removed) | Sterling: removing it changes the manifest and what users are asked to allow |
+| Lumen's review branch `lumen/pebble-audit-2026-12-02` | Holds a more defensive settings parser in `index.js`, a JS test, an HTTPS URL for the old submodule and doc edits; not merged | Sterling decides; take only what still applies to current `master` |
+| `pebble-autoconfig` submodule | Leftover from the 2014 build (dead `http://code.google.com` URL); nothing uses it | Remove or repoint it when convenient (not done in a cleanup pass) |
+| `CONTEXT_SEED.md` | Deprecated March 2026 snapshot, kept for history | Keep or delete; nothing depends on it |
+
+**Bugs and risks found but not fixed** (see also "Known bugs and traps"):
+
+- `index.js` `load()` trusts the stored JSON: a stored `null` or array would make the `ready` handler throw and skip the resend. Low risk (only this page writes the key); Lumen's branch has a fix.
+- If the phone cannot report the platform, the settings page shows the color section, even on a black-and-white watch.
+- The label `snprintf` into `char buf[4]` draws a `-Wformat-truncation` note from GCC; the values never exceed 60, so it is safe.
+- Not tested anywhere: 24-hour mode since the unit layout, the config page on a real phone, settings surviving an app upgrade from a pre-v2.23 build (the new `SETTINGS_KEY` 2 means old settings are dropped by design).
+
+**Pending device checks:** every platform on a physical watch; config page and AppMessage on a phone; the gray track on 1-bit screens.
 
 ---
 
-## Human / AI Role Split
+## Current status
+
+- **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
+- **Internal version v2.27** (2026-10-16). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
+- Branch: `master`.
+
+## Design intent
+
+Bar Graph is Sterling's oldest watchface design (2013). It reads the time as data visualization: two bars fill like a chart, and the digits are axis labels, not the time itself. It sits at the **artful** end of the balance between easy to read and artful that runs through his watchfaces: the time is exact but slow to read, there is no extra information riding along, and there is no way to switch to a precise view. In Sterling's design notes the bar graph makes the time deliberately "artfully vague" (2026-09-28), and he judges the result as looking good but somewhat obtuse, the least successful of his faces on that balance (2026-12-03); he already called it not very glanceable in a 2015 Pebble design talk. Bar Graph 2 keeps that position on purpose; adding a precision path or ambient data would make it a different face.
+
+What the rebuild preserves and why:
+
+- **Two bars near the centre with symmetric gutters**, labels outside, nubs pointing outward. The 2013 face (its 144×168 background bitmap is `resources/images/face.png`) is the reference composition. Pushing the bars to the screen edges, or filling the whole screen, was tried in March 2026 and rejected as wrong.
+- **Graduation lines that read through the fill.** Lines show on the empty part; background-colored cuts show them inside the fill. The fill stops exactly at a line until it has passed it.
+- **Digits aligned to the lines, not to the bar volume.** Sterling, 2026-10-11: "the LINES separating the hours/minutes should line up vertically with the hour/minute digits. (not the bar volume)".
+- **Blocky, data-like type.** The Leco date "fits really well. good n blocky for a bar graph" (2026-10-11). Digits are bold Gothic: a regular-weight comparison was tried on 2026-10-12 and Sterling chose "all bold for hours and minutes" (2026-10-14, confirmed 2026-10-16).
+- **Tuned by eye, then made systematic.** The October 2026 tuning went past a faithful copy: "better than the original, actually" and "It's now better than the original... looks really well balanced" (2026-10-11). On 2026-10-14 Sterling asked for the widths to be "a smidge wider and more mathematically harmonious", "formalizing it and locking in a system instead of making it close eyeballed": the unit system below.
+- **Color as an option, classic by default.** The default is white on black with no visible unfilled track, as in 2013. Color, presets and per-element control follow the Radium 2 settings design ("we pretty much want to replicate how radium did color options", 2026-10-11).
+
+Sterling's reactions by platform during the October tuning: flint and emery "perfect, lock it in!"; chalk and gabbro "about right!"; aplite/basalt/diorite date "font size good, but could nudge up about 2px" (all 2026-10-11).
+
+---
+
+## Human / AI role split
 
 | Role | Responsibility |
-|------|----------------|
-| **Sterling Ely** | Design direction, v1 layout fidelity decisions, pixel-level review, device testing, store submission |
-| **AI collaborator (Claude)** | C implementation, JS config page, GitHub commits, documentation |
+|---|---|
+| **Sterling Ely** | Design and product decisions, visual review (simulator and devices), store submission, public version numbers |
+| **AI collaborator (Claude)** | C and JavaScript implementation, measurement from screenshots, commits, documentation |
 
-Sterling makes all product and design decisions. AI proposes and implements; Sterling approves.
+Sterling makes every design call. Layout, geometry and look changes go to him as emulator screenshots before they are treated as done.
 
 ---
 
-## Repository Structure
+## Repository structure and code map
 
 ```
 SterlingEly/BarGraph2 (master)
-├── PROJECT_CONTEXT.md     ← authoritative technical reference (this file)
-├── README.md              ← human-facing overview
-├── STORE_LISTING.md       ← store listing (unpublished: the file is the listing); current through v2.27
-├── appinfo.json           ← message keys as appKeys{} object
+├── PROJECT_CONTEXT.md   ← this file (technical record)
+├── README.md            ← human overview
+├── STORE_LISTING.md     ← store listing (unpublished: the file is the listing)
+├── CHANGELOG.md         ← changes, newest first
+├── CONTEXT_SEED.md      ← deprecated March 2026 snapshot, history only
+├── appinfo.json         ← manifest: UUID, platforms, appKeys (message keys)
+├── wscript              ← local SDK build script (CloudPebble uses its own)
+├── pebble-autoconfig    ← unused submodule left from the 2014 build
+├── resources/images/    ← face.png (2013 reference bitmap, not built), menu icons
+├── docs/images/         ← development captures with an index README
+├── docs/wip/            ← unfinished or diagnostic code, never built from here
 └── src/
-    ├── main.c             ← entire watchface C source
+    ├── main.c           ← the whole watch side (see below)
     └── pkjs/
-        ├── config.js      ← self-contained HTML config page (no pebble-clay)
-        └── index.js       ← PebbleKit JS: settings relay + localStorage persistence
+        ├── index.js     ← phone side: settings storage and AppMessage relay
+        └── config.js    ← the settings page, as a self-contained data: URL
 ```
 
-(The repo may also hold `docs/VERSIONING.md`; check the live tree if it matters.)
+| File | What it does |
+|---|---|
+| `src/main.c` | Settings struct and persistence; palette resolution (`prv_pal`); `draw_rect()` for 144×168 and emery; `draw_round()` and `prv_round_line()` for chalk and gabbro; minute tick handler and date string; `inbox_received()` for settings from the phone; window and app lifecycle. Every per-platform constant is at the top with its unit and reason. |
+| `src/pkjs/index.js` | Opens the settings page with the saved settings and the screen type; on close, saves the result in `localStorage` and sends it to the watch; resends the saved set when the face starts. |
+| `src/pkjs/config.js` | The settings page (HTML, CSS and script stored one string per line), and `buildUrl(platform, current)`. |
+| `wscript` | Standard `pbl_program` + `pbl_bundle` build for current SDKs (taken from Lumen's review commit `da89fc4` on 2026-12-03). |
 
-**Critical path rule:** Source must live at `src/main.c` (flat). Do not use `src/c/main.c`. CloudPebble import fails if two `main.c` files exist at different paths.
+**Critical path rule:** the C source must be `src/main.c` (flat). A second copy at `src/c/main.c` breaks CloudPebble imports.
 
 ---
 
-## Build / Deployment Rules
+## Build and run
 
-> **Stable — these rules do not change between sessions.**
+> **Stable.**
 
-### CloudPebble
+**CloudPebble** (how the face has been built and tested so far): import from GitHub `master`; CloudPebble generates its own build script. No font or image resources need registering: the face uses only system fonts, and `appinfo.json` has no `resources` block. Menu icons, if wanted in the CloudPebble project, are added in its UI.
 
-- `appinfo.json` must use `"appKeys": { "Key": N }` (key/value object). Do NOT use `"messageKeys": [...]` (array). The array form does not generate `MESSAGE_KEY_*` constants and causes undeclared identifier errors at compile time.
-- Do NOT add a `"resources"` / `"media"` block to `appinfo.json` — causes "Unsupported published resource type" build error.
-- Custom fonts must be added via the CloudPebble UI ("Another Font" button on the font resource), NOT via `appinfo.json` or GitHub import.
-- Menu icons must be added via CloudPebble UI, not GitHub.
-- Tilde (`~`) in resource filenames breaks CloudPebble GitHub import.
-- CloudPebble re-import fails if duplicate source files exist at different paths (e.g. `src/main.c` and `src/c/main.c` both present).
+**Local SDK:** `pebble build`, then for example `pebble install --emulator basalt`. The tree at `96ada87` built for all seven platforms on 2026-12-03 with SDK 4.47.3 (built from PebbleOS source) and for five platforms with the older SDK 4.3 (aplite, basalt, chalk, diorite, emery). Lumen built a review branch with the official SDK 4.44 on 2026-12-02.
 
-### GitHub MCP
+**`appinfo.json` rules (CloudPebble):**
 
-- `push_files` silently empties file content — **never use it**. Use `create_or_update_file` with full inline content.
-- Always fetch a fresh SHA via `get_file_contents` before any `create_or_update_file` call — SHAs from prior sessions are stale after any intervening commit. Pass the full 40-character SHA (a truncated one is rejected).
-- `get_file_contents` times out on files above ~15KB in some sessions; larger files work in others, so retry before falling back.
-- "Deleting" a file via MCP produces a zero-byte blob. Actual deletion requires the GitHub web UI trash icon.
-- Release tags cannot be created via MCP — manual web UI step only.
-- Pushing images through the connector stored base64 text instead of image data (found 2026-12-03: `resources/images/menu_icon_bw.png` and `menu_icon_color.png`, since restored from the decoded text). Commit images with git, and check them with `file` afterwards.
-- Claude's commit subjects start with the Codex provenance prefix `[claude]`.
+- Message keys are an `"appKeys": { "Name": number }` object. The array form `"messageKeys": [...]` generated no `MESSAGE_KEY_*` constants in CloudPebble (build failure, March/April 2026).
+- No `"resources"` / `"media"` block: it caused "Unsupported published resource type" errors.
+- No tilde (`~`) in resource file names: it broke CloudPebble's GitHub import (menu icons renamed 2026-03-08).
+- Current SDKs accept this old manifest format for this face as of 2026-12-03 (with `capabilities: ["configurable", "health"]`). If a future SDK requires manifest v2, a health app must declare `"usesPermissions": ["Health"]`; a `data:` settings page needs no permission.
 
-### JS config
-
-- No `pebble-clay` dependency. `config.js` generates a self-contained `data:text/html` URI.
-- Settings persisted via `localStorage` with the `BG2_` key prefix.
-- `index.js` parses the JSON response in `webviewclosed` directly (no Clay intermediary).
+**Committing:** binary files (images) go in with git and are checked with `file` afterwards; a GitHub connector once stored two icons as base64 text (fixed in `4fde4fb`). Claude's commit subjects start with `[claude]`.
 
 ---
 
 ## Architecture
 
-> **Stable for the geometry — reflects the v2.12 locked implementation.** Later versions (v2.18–v2.27) add per-platform fonts and margins, a round layout, a unit-based horizontal layout and the v2.23 color model; read `src/main.c` for current values.
+### Frame drawing
 
-### V1 Reference Geometry (canonical — 144×168 aplite)
+One full-screen layer; `draw_layer()` clears to the background color and calls `draw_rect()` or `draw_round()`. The time is read once a minute (`MINUTE_UNIT`); every redraw is complete. Draw order inside each layout:
 
-All rect layout derives from these v1 values, scaled to the current screen:
+1. **Unfilled track** for each bar, only when its color differs from the background.
+2. **Graduation lines** across each bar, plus the outward nubs (rect) or the outer ticks to the rim (round). No line in the gap between the bars or in the round centre column.
+3. **Top (12/60) and bottom (00) borders** with nubs (rect; round draws all thirteen lines in step 2).
+4. **Fills**: hour then minute.
+5. **Separator cuts**: 1 px background-colored lines across the fill at each interior graduation, only where `ty > fill_top` (strictly inside the fill). At `ty == fill_top` the line stays as the fill's top edge. Using `>=` makes a separator appear one slot early.
+6. **24-hour mode:** extra half-slot cuts in the hour fill, so each of the 24 hours shows as its own block.
+7. **Digits**, then **the date**.
 
-```
-V1_HX      = 38    // hour bar left x
-V1_BAR_W   = 30    // bar width (both bars, matching v1 exactly)
-V1_MX      = 76    // minute bar left x  →  inter-bar gap = 76 - 38 - 30 = 8px
-V1_BAR_TOP = 12    // bar area top y
-V1_BAR_BOT = 132   // bar area bottom y
-V1_SLOT_H  = 10    // px per slot on aplite (1 hour = 1 slot)
-V1_DATE_Y  = 138   // date text top y
-V1_BAR_H   = 120   // 12 slots × 10px
-```
-
-Scaling formula: `value = (V1_VALUE * screen_dim) / reference_dim`
-Example: `hx = (38 * w) / 144`
-
-(v2.18 moved the aplite date to y=143; v2.27 introduced a unit-based horizontal layout with unit width u=12 on low-res and 14 on emery/gabbro. The v1 values above remain the design reference.)
-
-**Bar positioning:** Both bars sit near screen center with symmetric 38px gutters on each side. This is not edge-hugging; it is the exact v1 geometry which places bars centrally, not at the edges.
-
-### Tick Line Rendering (draw order matters)
-
-Per slot boundary `ty = bar_bot - slot_h * i` (i = 1 to 11):
-
-1. **Lit-color line across full bar width** — drawn first, visible on unfilled (black) background
-2. **Nub lines** — 8px lit-color lines outside each bar edge (left nub for hour bar, right nub for minute bar; no line in inter-bar gap)
-3. **Bar fill rect** — drawn over tick lines; covers lit line in filled region
-4. **Bg-color 1px separator cut** — applied only when `ty > h_fill_top` (strictly inside fill). When `ty == h_fill_top`, the line stays lit — fill has not yet fully passed it.
-5. **Labels** — drawn last, on top of everything
-
-**Border lines:** Lit-color lines at `bar_top` (12/60 boundary) and `bar_bot` (00 boundary), with nubs.
-
-### Fill Math
+### Fill math
 
 ```c
-hfill = show24 ? (bar_h * dh / 24) : (slot_h * dh);   // hour fill in px
-mfill = (slot_h * s_minute) / 5;                        // minute fill in px
+dh    = show24 ? hour : (hour % 12 == 0 ? 12 : hour % 12);   // 12 o'clock = full bar (v2.24)
+hfill = show24 ? (bar_h * dh / 24) : (slot_h * dh);
+mfill = (slot_h * minute) / 5;                                // grows a pixel or two per minute
 ```
 
-Since v2.24 the 12 o'clock hour maps to a full bar (hour % 12 == 0 → 12), not an empty one.
+In 12-hour mode noon and midnight both show a full hour bar; in 24-hour mode midnight is empty.
 
-### Round Layout
+### Horizontal layout: the unit system (v2.25–v2.27, 2026-10-14)
 
-`draw_round()` uses `prv_isqrt()` to compute the horizontal chord at each tick's Y, extending lines cleanly to the circle boundary. Since v2.20 the round layout puts the labels in a center column (hour label left of center, minute label right of center); v2.21 widened the round bars to 28 px with 5 px of label-to-bar space; gabbro uses the large-screen fonts; v2.27 added a round top tick setting. Per the 2026-10-12 commit, round layouts are approved, but they have not been verified on a real Round 2 by the assistant.
+`u` = `UNIT_PX` (layout unit), `n` = `NUM_PX` (ink width of "00", measured by Sterling from simulator screenshots on 2026-10-14).
 
-### Date Format
+| Screens | Font | u | n | Source of u |
+|---|---|---|---|---|
+| aplite, basalt, diorite, flint, chalk | Gothic 14 Bold | 12 | 11 | Sterling: "probably best to just use 12 px as the unit for low res" |
+| emery, gabbro | Gothic 18 Bold | 14 | 14 | equal to the digit width |
 
-`strftime(buf, "%a, %b %e", t)` → e.g. `"Tue, Apr  7"` (`%e` = space-padded day).
+**Rectangular screens** (Sterling's rule, 2026-10-14):
 
----
-
-## Critical Constants / Message Keys
-
-> The tables below are the **v2.12 baseline**. v2.23 added keys for the new color model (palette, per-bar colors, unfilled track); `appinfo.json` and `src/main.c` hold the current list and struct.
-
-### appinfo.json appKeys (11 at the v2.12 baseline)
-
-```json
-"appKeys": {
-  "BackgroundColor": 0,
-  "BarLitColor":     1,
-  "BarDimColor":     2,
-  "DateTextColor":   3,
-  "RingBattColor":   4,
-  "RingStepsColor":  5,
-  "RingDimColor":    6,
-  "StepGoal":        7,
-  "ShowRing":        8,
-  "InvertBW":        9,
-  "Show24h":         10
-}
+```
+margin u | number n | space u/2 | nub u/2 | BAR | gap u | BAR | nub u/2 | space u/2 | number n | margin u
+bar = (w - 5u - 2n) / 2      (an odd leftover pixel is added to the centre gap)
 ```
 
-### Settings Struct (v2.12 baseline)
+| | aplite / basalt / diorite / flint (144 px) | emery (200 px) |
+|---|---|---|
+| hour digits, right edge | x 23 | x 28 |
+| hour nub | 6 px, x 29–34 | 7 px |
+| hour bar | x 35, 31 px wide | x 42, 51 px wide |
+| centre gap | 12 | 14 |
+| minute bar | x 78, 31 px wide | x 107, 51 px wide |
+| minute digits, left edge | x 121 | x 172 |
 
-```c
-typedef struct {
-  GColor BackgroundColor;
-  GColor BarLitColor;
-  GColor BarDimColor;
-  GColor DateTextColor;
-  GColor RingBattColor;
-  GColor RingStepsColor;
-  GColor RingDimColor;
-  int    StepGoal;
-  bool   ShowRing;
-  bool   InvertBW;
-  bool   Show24h;
-} BarSettings;  // SETTINGS_KEY = 1
+Before v2.25 the 144 px layout was the 2013 geometry (hour bar x 38, bars 30 px, minute bar x 76, nubs 8, label gap 8, hour digits ending at x 22, minute digits from x 122) and emery scaled it by 200/144 (bars 41 px at x 52 and 105).
+
+**Round screens** (Sterling's rule, 2026-10-14, as adjusted the same night): the digits sit in a centre column between the bars.
+
+```
+rim | top tick | BAR | u/2 | number n | u | number n | u/2 | BAR | top tick | rim
 ```
 
-### Font Resources
+The bar's inner edge is fixed by the centre column (`cx ± (u + n)`). Its outer edge is fixed by the **top** graduation line: its outer tick, from the rim (inset 2 px) to the bar, is `ROUND_TOP_TICK_HALVES × u/2` long. The lower lines run from the bar to the rim, so their ticks get longer as the circle widens. Sterling first asked for a one-unit top tick, then half a unit, then "maybe even zero units for the top bar"; zero is the current value.
 
-Bar labels use `arial.ttf` (sourced from distantcam/Watchface-BarGraph), registered in CloudPebble UI via the "Another Font" button on the resource, not via appinfo.json.
+| `ROUND_TOP_TICK_HALVES` | chalk bar width | gabbro bar width |
+|---|---|---|
+| **0 (current)** | **27 px** (x 40 and 113) | **50 px** (x 52 and 158) |
+| 1 (u/2) | 21 px | 43 px |
+| 2 (u) | 15 px | 36 px |
 
-| CloudPebble Identifier | Size | Use |
-|------------------------|------|-----|
-| `FONT_ARIAL_10` | 10px | Bar labels (hours + minutes) |
-| `FONT_ARIAL_18` | 18px | Date line at the v2.12 baseline |
+Before v2.26 the round bars were 28 px on chalk (scaled by width on gabbro) with 5 px from label to bar and a 3 px half-gap between the label columns (`ROUND_BAR_W_REF`, `ROUND_PAD_REF`, `ROUND_C_REF`).
 
-Code uses `#ifdef RESOURCE_ID_FONT_ARIAL_10` to fall back to system fonts if Arial is not registered. This allows building without the font registered, but the fallback (GOTHIC_14 / GOTHIC_18_BOLD) is visually different.
+### Vertical layout
 
-**Date and digit fonts since v2.18–v2.27** (from the commit messages; confirm in `src/main.c`): the date uses a Leco font on flint/emery/gabbro and Gothic 18 Bold on aplite/basalt/chalk/diorite (v2.19); aplite/basalt/diorite moved to Gothic 24 Bold, 1 px higher, at v2.21 and up 2 px at v2.22; emery went one size up (Gothic 18 Bold / Leco 26) at v2.18; gabbro uses large-screen fonts (v2.20). Digits are all bold again as of v2.27 (a regular-weight minute test was tried on 2026-10-13).
+| Screens | 00 line (bar bottom) | slot | 12/60 line (bar top) | date box top |
+|---|---|---|---|---|
+| 144×168 | y 140 | 11 px | y 8 | y 143 + `DATE_Y_ADJ` (aplite/basalt/diorite 139, flint 143) |
+| emery | y 192 | 15 px | y 12 | y 196 |
+| chalk | y 137 | 10 px | y 17 | y 144 |
+| gabbro | y 196 | 14 px | y 28 | y 201 |
 
-### Layout Constants (v2.12 baseline)
+144×168 values come from `V1_*` constants scaled by `h/168` (1:1 there); the October 2026 tuning made the slots 11 px (the 2013 face used 10) with margins of 4 px above the top digits, 6 px between bars and date, and 4 px below the date. Emery is hand-set. Round screens compute it: bars take two thirds of the height, bars plus date box are centred as a block, then moved down `ROUND_SHIFT_Y` (2 px); the bars-to-date gap is `4 × h / 180`.
 
-```c
-#define V1_BAR_BOT  132
-#define V1_BAR_TOP   12
-#define V1_HX        38
-#define V1_BAR_W     30
-#define V1_MX        76
-#define V1_DATE_Y   138
-#define V1_SLOT_H    10
-#define NUB_PX        8    // outer tick nub length (px, not scaled)
-#define GAP_PX        8    // gap between nub end and label (px, not scaled)
-```
+### Fonts
+
+System fonts only (no resources).
+
+| Screens | Digits | Date | `DATE_Y_ADJ` |
+|---|---|---|---|
+| aplite, basalt, diorite | Gothic 14 Bold | Gothic 24 Bold | −4 |
+| flint | Gothic 14 Bold | Leco 20 Bold Numbers | 0 |
+| chalk | Gothic 14 Bold | Gothic 18 Bold | +3 |
+| emery, gabbro | Gothic 18 Bold | Leco 26 Bold Numbers AM/PM | 0 |
+
+- **Leco has letters only on newer firmware.** On aplite, basalt, chalk and diorite it draws the weekday and month as empty boxes (seen in the simulator, 2026-10-11), so those use Gothic.
+- **Digits on the lines:** each digit's text box (`LABEL_LH` tall: 16 px for Gothic 14, 22 for Gothic 18) is centred on its line and lifted `LABEL_DY` = 1 px. Measured from simulator screenshots: digit centres land exactly on the lines (aplite, 2026-10-11).
+- **Date box height** 40 px on rect screens on purpose: Gothic 24 needs about 28 px, and a shorter box made the date vanish. Round screens reserve `ROUND_DATE_BOX` (25 px chalk, 34 gabbro).
+- **Date format:** `"%a, %b %e"`, e.g. "Wed, Dec 30"; single-digit days are space-padded ("Fri, Mar  6"), as on the 2013 face. `s_date_buf` is 16 bytes.
+
+### Colors and settings
+
+`BarSettings` (saved with `persist_write_data` under `SETTINGS_KEY` **2**; key 1 held the pre-v2.23 struct and is abandoned):
+
+| Field | Default | Notes |
+|---|---|---|
+| `Background` | black | |
+| `Date` | white | |
+| `HourDigit`, `MinuteDigit` | white | |
+| `HourLine`, `MinuteLine` | white | lines, borders, nubs and ticks of each bar |
+| `HourLit`, `MinuteLit` | white | filled part |
+| `HourDim`, `MinuteDim` | black | unfilled track; equal to `Background` = no track drawn |
+| `InvertBW` | false | black-and-white watches only: black on white |
+| `ShowTrack` | false | black-and-white watches only: gray unfilled track (dark gray, or light gray when inverted); experimental |
+| `Show24h` | false | hour bar spans 24 hours |
+
+`prv_pal()` resolves these into a `Pal` each frame. On aplite, diorite and flint (`PBL_BW`) the ten colors are ignored: foreground and background come from `InvertBW`, and the track is gray only with `ShowTrack`.
+
+### Phone ↔ watch contract
+
+`appinfo.json` `appKeys` (never rename or renumber; that loses users' settings):
+
+| Key | Number | Type sent |
+|---|---|---|
+| `BackgroundColor` | 0 | int 0xRRGGBB |
+| `DateColor` | 1 | int |
+| `HourDigitColor` | 2 | int |
+| `MinuteDigitColor` | 3 | int |
+| `HourLineColor` | 4 | int |
+| `MinuteLineColor` | 5 | int |
+| `HourLitColor` | 6 | int |
+| `MinuteLitColor` | 7 | int |
+| `HourDimColor` | 8 | int |
+| `MinuteDimColor` | 9 | int |
+| `InvertBW` | 10 | 1 / 0 |
+| `ShowTrack` | 11 | 1 / 0 |
+| `Show24h` | 12 | 1 / 0 |
+
+- The settings page returns one JSON object with all thirteen fields (colors as `"#rrggbb"`, booleans as `true`/`false`) through `pebblejs://close#<URI-encoded JSON>`.
+- `index.js` stores it as JSON under `localStorage` key `bg2_settings`, converts it (colors to integers, booleans to 1/0, malformed values dropped) and sends one AppMessage. On `ready` it resends the stored object.
+- The watch reads each key it finds (`GColorFromHEX`, `== 1`), keeps the current value for missing keys, saves the struct and redraws. Inbox buffer 256 bytes (thirteen tuples need about 150).
+
+### Settings page (`config.js`)
+
+Modeled on the Radium 2 settings page (2026-10-11). Sections by screen type: color watches get **Presets** and **Colors**; black-and-white watches get **Display** (Invert, Show unfilled track); both get **General** (24-hour bar). Save closes the page.
+
+- **Palette picker:** the 64 Pebble colors (each channel 00/55/aa/ff), grays first, then by hue, in an 8-column grid.
+- **Color tree:** Text (Date; Digits → Hours, Minutes) · Filled bars (Hours, Minutes) · Unfilled bars (Hours, Minutes) · Lines (Hours, Minutes) · Background. Group rows show a split swatch of their children; a color picked on a group is applied to every leaf below it; "+" expands a group.
+- **32 presets**, four rows of eight, all inside the palette:
+  - *Dark:* Classic (the default look), Radium, Scarlet, Ember, Cobalt, Volt, Violet, Slate — one color on black, a darker shade as the unfilled track.
+  - *Dark, two-tone:* Ocean, Aurora, Solar, Venom, Reactor, Neon, Blossom, Prism — different hour and minute colors.
+  - *Light:* Paper, Jade, Sapphire, Ruby, Mint, Rose, Lavender, Sepia — dark on white (Sepia on pale yellow) with a pale track.
+  - *Color:* Teal, Flame, Midnight, Forest, Plum, Poison, Ultraviolet, Ash — colored backgrounds.
+  Preset rule used when designing them: only palette colors, and the unfilled track never equal to the background (except Classic, where "no track" is the point).
+- Tested on 2026-10-11 only by rendering the page in a desktop browser (Chromium): presets, cascade and both sections worked, no script errors. Not tested on a phone.
 
 ---
 
-## Known Bugs / Known Traps
+## Verification record
 
-- **Separator cut off-by-one** — the separator bg cut must use `ty > h_fill_top` (strictly greater than). Using `>=` causes the separator to appear one slot early, making the transition look wrong at the fill boundary. This is a subtle but visually significant bug.
-- **`src/c/main.c` stray file** — during early development, a zero-byte `src/c/main.c` was left in the repo. CloudPebble sees both files and refuses to build. If this recurs, delete via GitHub web UI (MCP cannot truly delete files).
-- **`push_files` silently empties files** — see Build / Deployment Rules.
-- **`messageKeys` array form** — does not generate `MESSAGE_KEY_*` constants. Must use `appKeys` object form. This caused a build failure early in development.
-- **Font resources not in appinfo.json** — if `RESOURCE_ID_FONT_ARIAL_10` is undeclared, the `#ifdef` falls back gracefully, but the visual result looks wrong. Register both fonts in CloudPebble UI.
-- **Bars must not fill full screen height** — v1 bars are 120px tall (12 slots × 10px), bottom at y=132, not y=168. Filling to the screen edge is incorrect and breaks the v1 aesthetic.
-- **CloudPebble re-import fails** if duplicate source files exist at different paths. Clean up stray files via GitHub web UI before re-importing.
-- **Debug date** — a fixed test date (`DEBUG_FIXED_DATE`) has been used during layout tuning; keep it at `0` in anything committed as current (restored to 0 on 2026-10-12).
+| Date | Revision | Rung | What |
+|---|---|---|---|
+| 2026-04-01 – 04-07 | v2.2 – v2.12 | CloudPebble emulator (aplite) | Sterling compared each capture with the 2013 face; v2.12 locked the 144×168 B&W layout. Captures in `docs/images/`. |
+| 2026-10-11 | v2.13 – v2.22 | CloudPebble emulator, all 7 platforms | Sterling's visual reviews; all platforms approved at v2.22. Digit alignment measured from screenshots (`LABEL_DY`). |
+| 2026-10-11 | v2.23 | Desktop browser render of the settings page; `node --check`; GCC syntax check with a stub header | Watch code not built by the assistant; Sterling built and looked in CloudPebble. |
+| 2026-10-12 – 10-16 | v2.24 – v2.27 | Sterling's emulator checks of v2.24 and the digit-weight test; v2.25–v2.27 only checked by arithmetic and a stub-header GCC check | **v2.27 layout not yet seen in a screenshot.** |
+| 2026-12-03 | `96ada87` | SDK build | 7/7 platforms on SDK 4.47.3, 5/5 on SDK 4.3 (build only, no screenshots). |
+| 2026-12-03 | `7dc4665`, `21faaf1` | GCC with a stub `pebble.h`, all seven platform macro sets | Handoff pass: comments and cleanup only. Not built with the SDK (no SDK in that workspace); comment-only edits were proved identical with comments stripped, and the settings page produces byte-identical data: URLs. |
 
----
+No phone or physical-watch test is recorded for any version.
 
-## Current TODO
-
-> **Live state — update as work progresses.**
-
-1. ⬜ Device-check the 2026-10-12 to 2026-10-16 layout changes (v2.18–v2.27) on each platform, especially the round layouts on chalk and gabbro and the v2.27 unit-based layout.
-2. ⬜ Config page — verify the v2.23 color presets, palette picker, toggles and step goal end to end on device (the step-goal setting and the ring keys are baseline leftovers; see item 4).
-3. ⬜ Dim track — the v2.23 color model includes an unfilled track in code; confirm it matches the v1-faithful default on B&W and decide the color defaults.
-4. ⬜ Battery/step ring — decision (Sterling, 2026-10-12, leaning): probably **no ring**; he is considering two small vertical bars in the side gutters, or widening the graph into the gutters. `ShowRing` is reserved only and nothing is drawn.
-5. ⬜ Store submission — `STORE_LISTING.md` is written and current through v2.27 (modeled on Radium 2; Arlo's 2026-10-12 first pass, updated and re-framed by Claude 2026-10-24); screenshots and banner image are still to do. `appinfo.json` `versionLabel` is still `2.0`, which matches the planned public number. Collapse the internal release notes into one public launch note at submission.
+**Checklist for the next screenshot pass:** fill heights match the time; separators visible in filled and empty regions and still lit at the exact fill top; borders and nubs present; digits zero-padded, centred on their lines and not clipped; date fits ("Wed, Dec 30") and is space-padded for single-digit days; 12:xx shows a full hour bar and 1:xx one slot; 24-hour mode shows half-slot cuts and labels every second hour.
 
 ---
 
-## Verification Plan
+## Known bugs and traps
 
-Before declaring each platform locked:
-
-1. Screenshot at a known time and verify bar fill heights match expected slot count
-2. Verify separator lines are visible in both filled and unfilled bar regions
-3. Verify separator line stays lit at the exact fill boundary (does not flip one slot early)
-4. Verify top (12/60) and bottom (00) border lines are present with nubs
-5. Verify labels: leading zeroes (`%02d`), correct font, centered on tick lines, not clipped
-6. Verify date format: `"Tue, Apr  7"` style (space-padded day, no comma after day number is wrong)
-7. Verify the 12 o'clock hour bar is full (v2.24) and the 1 o'clock hour bar is one slot
+- **Separator rule:** use `ty > fill_top`, never `>=` (see Architecture).
+- **Duplicate `main.c`:** a second copy at `src/c/main.c` breaks CloudPebble (happened 2026-04-01).
+- **`messageKeys` array form** in `appinfo.json`: no `MESSAGE_KEY_*` constants in CloudPebble. Use `appKeys`.
+- **Leco on older firmware:** empty boxes for letters on aplite, basalt, chalk and diorite.
+- **Text box height:** a box shorter than the font's line height can hide the text (Gothic 14 in 12 px, Gothic 24 in a short date box).
+- **`DEBUG_FIXED_DATE`** must be 0 in anything committed.
+- **Changing `BarSettings`** requires a new `SETTINGS_KEY`; changing appKeys loses users' settings.
+- **Unfixed items** are listed under "Current state and next steps".
 
 ---
 
-## Related Projects
+## Rejected approaches
 
-Other Pebble watchface repositories by Sterling Ely:
+| Approach | When | Why it was dropped |
+|---|---|---|
+| Bars hugging the screen edges with a wide empty middle | 2026-03-08 – 04-01 | A misreading of a 2013 screenshot. The 2013 face centres the bars with symmetric 38 px gutters (`resources/images/face.png`); fixed by v2.12. |
+| Battery/steps outer ring (the Radium 2 ring design), step goal | 2026-03-08 – 04-01 | Removed on 2026-04-01 to match the 2013 face exactly; Sterling leans against bringing it back (2026-10-12). The keys `RingBattColor`, `RingStepsColor`, `RingDimColor`, `StepGoal`, `ShowRing` were dropped with `SETTINGS_KEY` 2. |
+| Visible unfilled track by default | 2026-03-08 – 04-01 | Removed for 2013 fidelity; returned at v2.23 as an option (Unfilled bars colors; gray track on B&W), off by default. |
+| Radial "spokes" on round screens | 2026-03-08 | Replaced the same evening by vertical bars with lines clipped to the circle. |
+| Round labels at the rim | 2026-03 – 10-11 | Sterling floated a ring of labels at the outer edge or a centre column; chose the centre column (v2.20). |
+| 2 px AM/PM notch in 24-hour mode | 2026-03 | Replaced by half-slot cuts in the hour fill. |
+| `pebble-clay` settings page | 2026-03-08 – 04-01 | CloudPebble could not resolve the module ("Cannot resolve module 'pebble-clay'"); replaced by the self-contained data: URL page. |
+| `messageKeys` array in `appinfo.json` | 2026-03-09 – 04-01 | No `MESSAGE_KEY_*` constants in CloudPebble; replaced by `appKeys`. |
+| Arial digits and date (the 2013 font, as CloudPebble font resources) | to 2026-10-11 | Resource-registration build failures, and the digits sat 3 px below their lines. Replaced by system fonts at v2.15; the code path was removed and the font file deleted on 2026-12-03 (it is a Monotype file marked All Rights Reserved; the 2013 repo still has it). |
+| Taller bars (12 px slots, bar top at y 4) | 2026-10-11 (v2.13) | Too much; Sterling: "let's back that off my about half". Settled at 11 px slots, top at y 8. |
+| Leco date on every platform | 2026-10-11 (v2.16–v2.18) | Empty boxes on older firmware; Leco kept on flint, emery and gabbro only. |
+| Regular-weight minute digits (beside bold hours) | 2026-10-12 | A side-by-side test; Sterling kept all bold. |
+| Unit u = 11 (the digit width) on low-res screens | 2026-10-14 (v2.25, never committed) | Sterling chose u = 12. |
+| One-unit top tick on round screens | 2026-10-14 (v2.26, never committed) | Made chalk's bars 15 px; half a unit still gave only 21; zero chosen. |
+| Glyph-width probe (logging widths from the watch) | 2026-10-14 | Not needed: Sterling measured from screenshots. Kept in `docs/wip/2026-10-14-glyph-width-probe.md`. |
 
-| Repository | URL | Relationship |
-|------------|-----|--------------|
-| **Radium 2** | https://github.com/SterlingEly/Radium2 | Sibling watchface; radial time display; most feature-complete; public v2.3.1 on the Rebble store, v2.4 in development. Bar Graph 2 shares CloudPebble build patterns and JS config architecture with Radium 2. |
-| **TallBoy** | https://github.com/SterlingEly/TallBoy | Sibling watchface; oversized vector-drawn digits; all-platform; advanced health, weather, and solar data. |
-| **Monogram** | https://github.com/SterlingEly/Monogram | Sibling watchface concept; custom monogram-style digit assets. **Deferred 2026-10-24** (TallBoy on round covers about 90% of the intent; repo kept). |
-| **Pixel Sampler** | https://github.com/SterlingEly/PixelSampler | Developer reference app; browser for Pebble system fonts, colors, and platform capabilities; released on Rebble store. |
+---
 
-**v1 original source (reference only):**
+## Version history
+
+Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were local iterations that were never committed on their own.
+
+**Original Bar Graph (Cameron MacFarland):** 2013-04-25 first implementation in `distantcam/pebble` ("From a design by Sterling B Ely on the pebble forums"); 2013-08-02 standalone `Watchface-BarGraph`; 2014-02-20 SDK 2.0 port and store listing; 2014-03-05 configurable invert (v2.1.1).
+
+**2026 rebuild:**
+
+| Version | Date | Commit | What and why |
+|---|---|---|---|
+| "v3.0" / "v2.1" | 2026-03-08 | `857b3ff`, `65a2074`, `4f3be39` | First rebuild: dynamic geometry for all platforms, color settings, dim tracks, battery/steps ring, 24h notch, round layouts, `pebble-clay` settings page; bars moved to the screen edges (`b8d56b4`). |
+| — | 2026-03-09 – 03-12 | `1534058`, `59fdfaf`, `78bda96`, `3f95639` | README, first store listing, `messageKeys` manifest with gabbro, context seed. |
+| v2.1 | 2026-04-01 | `8b205fe`, `fb9dbdb`, `a498633`, `d39c03a`, `77449b6` | CloudPebble fixes (appKeys, no Clay, `src/main.c`); rewritten to match the 2013 face: no ring, no dim track. |
+| v2.2 | 2026-04-01 | `c665729` | Label rendering fixed (no negative numbers, spacing), Gothic 14 Bold digits. |
+| v2.12 | 2026-04-07 | `1099451` | 144×168 black-and-white layout locked to the 2013 geometry: bar x 38/76, 30 px bars, 10 px slots from y 12 to 132, date at y 138, 8 px nubs; separator rule; top and bottom borders. |
+| v2.13 | 2026-10-11 | `8197cf6` | 12 px slots, bar top y 4, Arial 11 digits. |
+| v2.15 | 2026-10-11 | `7cbef22` | 11 px slots, bar top y 8, digits centred on their lines, switchable system fonts. |
+| v2.16 | 2026-10-11 | `129e3c0` | Gothic 14 Bold digits, Leco 20 date. |
+| v2.17 | 2026-10-11 | `586c21f` | Date up 2 px (y 144); digit alignment measured on aplite. |
+| v2.18 | 2026-10-11 | `926bf33` | Date y 143 (margins 4/6/4); emery one size up (Gothic 18 Bold, Leco 26) with hand-set geometry; fixed test date. |
+| v2.19 | 2026-10-11 | `b14551e` | Leco date only on flint, emery and gabbro; Gothic 18 Bold elsewhere. |
+| v2.20 | 2026-10-11 | `ad63f0d` | Round layout with centre-column labels; gabbro uses the large-screen fonts. |
+| v2.21 | 2026-10-11 | `65bb558` | flint and emery locked; aplite/basalt/diorite date in Gothic 24 Bold, 1 px up; round bars 28 px with 5 px label-to-bar space. |
+| v2.22 | 2026-10-11 | `c8b90b6` | aplite/basalt/diorite date 2 more px up. **All platforms approved for layout.** |
+| v2.23 | 2026-10-11 | `71d40a2`, `f96bb21`, `5345a1b`, `0418493`, `d1f2f05` | Color model (ten colors, Invert, gray track, `SETTINGS_KEY` 2, new appKeys); Radium-style settings page with 32 presets and the palette picker; date 1 more px up; test date turned off. |
+| v2.24 | 2026-10-12 | `633db63` | 12 o'clock shows a full hour bar (Sterling: "when the hour is 12, the hour bars are empty: they should all be full"). |
+| test | 2026-10-12 | `551378d` | Regular-weight minute digits for comparison; reverted in v2.27. |
+| v2.27 | 2026-10-14 (committed 10-16) | `fbfc237` | All-bold digits; unit-based horizontal layout (u 12 / 14, number width 11 / 14); round top tick setting at 0. Includes the uncommitted steps v2.25 (u = 11) and v2.26 (u = 12, one-unit top tick). |
+| — | 2026-12-03 | `96ada87`, `4fde4fb`, `0732b7e` | Build script for current SDKs; menu icons restored from base64 text; development captures. |
+| — | 2026-12-03 | `7dc4665`, `21faaf1`, docs commits | Handoff pass: comments, cleanup (Arial path and file, unused constant, round-only warning), documentation. No behavior change. |
+
+---
+
+## Related projects
+
+| Repository | Relationship |
+|---|---|
+| [Radium 2](https://github.com/SterlingEly/Radium2) | Sibling face (radial time). Its settings page is the model for Bar Graph 2's; its live store listing is the template for this face's listing. Released. |
+| [TallBoy](https://github.com/SterlingEly/TallBoy) | Sibling face: oversized vector digits, step pace as background color. In development. |
+| [Monogram](https://github.com/SterlingEly/Monogram) | Sibling concept: monogram-style digits. Deferred (2026-10-24). |
+| [Pixel Sampler](https://github.com/SterlingEly/PixelSampler) | Reference app for Pebble fonts, colors and platforms. Released. |
+| [distantcam/Watchface-BarGraph](https://github.com/distantcam/Watchface-BarGraph) | The 2013–2014 original; this repo's fork parent. |
+
+## Source of truth and external links
 
 | Resource | URL |
-|----------|-----|
-| distantcam/Watchface-BarGraph | https://github.com/distantcam/Watchface-BarGraph |
-
-Bar Graph 2 is forked from distantcam/Watchface-BarGraph. The v1 source was the basis for reverse-engineering the exact pixel geometry used in v2.
-
----
-
-## Source of Truth / External Links
-
-| Resource | URL |
-|----------|-----|
+|---|---|
 | This repository | https://github.com/SterlingEly/BarGraph2 |
-| v1 original source | https://github.com/distantcam/Watchface-BarGraph |
-| v1 Repebble store | https://apps.repebble.com/en_US/application/5305a587b704cb4e7d0000e5 |
-| v1 Rebble store | https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5 |
+| Bar Graph 2 store listing | not yet published; see `STORE_LISTING.md` |
+| Original Bar Graph (2014) on the Rebble stores | https://apps.repebble.com/en_US/application/5305a587b704cb4e7d0000e5 · https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5 |
+| Original source | https://github.com/distantcam/Watchface-BarGraph and the earlier https://github.com/distantcam/pebble/tree/master/bargraph |
 | CloudPebble | https://cloudpebble.repebble.com |
-| Arial font source | https://github.com/distantcam/Watchface-BarGraph/blob/master/resources/fonts/arial.ttf |
-| Open-Meteo API (weather, if added) | https://open-meteo.com |
-| Live Radium 2 repebble listing (store-copy template) | https://apps.repebble.com/radium-2_69a6531826cc4f0009c65926 |
+| Radium 2 live listing (store-copy template) | https://apps.repebble.com/radium-2_69a6531826cc4f0009c65926 |
 
----
+## Last updated
 
-## Unresolved Questions
-
-- **Ring or no ring** — see TODO 4; Sterling leans toward no ring (2026-10-12).
-- **Unit-based layout on device** — v2.27's unit widths (12 low-res, 14 emery/gabbro) and the round top tick setting have not been checked on real hardware by the assistant.
-- **Digit weight** — all-bold digits were restored at v2.27 after a regular-weight minute test (2026-10-13); confirm this is the settled look.
-- **Round layout** — approved for chalk and gabbro at v2.22; confirm on a real Pebble Round 2.
-
----
-
-## Last Updated
-
-2026-10-24 (later) — Store listing is no longer called a draft (unpublished: the file is the listing); STORE_LISTING added to the repo tree and TODO 5 refreshed; Monogram row updated to deferred; "as work progress" typo fixed; GitHub MCP full-SHA and `[claude]` prefix notes added.
-2026-10-24 — Brought status, development plan, architecture notes, TODO and unresolved questions up to internal v2.27 (2026-10-16). Earlier: 2026-07-03 documentation standardization; aplite/diorite/flint locked at v2.12.
+2026-12-03 — Handoff pass: rewrote this file as the full technical record (current state and next steps, design intent, unit-system geometry with per-platform numbers, settings and message contract, settings page, verification record, rejected approaches, complete version history). Corrections to the previous version: v2.12 is dated 2026-04-07 (its commit), not 04-01; the localStorage key is `bg2_settings`, not a `BG2_` prefix; no Arial font is needed any more; the v2.12 constants and keys are now history, not current values.

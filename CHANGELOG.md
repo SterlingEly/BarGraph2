@@ -1,0 +1,55 @@
+# Changelog
+
+Internal versions, newest first. The first public release will be numbered 2.0; internal numbers (v2.27 and so on) are development checkpoints. The full history, with the reasons for each change and the approaches that were dropped, is in [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md).
+
+## Unreleased
+
+Handoff pass, 2026-12-03. No change to what the face shows or does. Checked with GCC against a stub Pebble header for all seven platforms; not built with the Pebble SDK.
+
+- **Comments:** every source file now opens with a header explaining what it does and how it fits; constants carry their units and reasons; per-platform branches say which watch they serve (`7dc4665`).
+- **Cleanup** (`21faaf1`):
+  - removed the unused Arial font code path (`USE_SYSTEM_FONTS`, custom font load and unload);
+  - removed the unused constant `V1_BAR_TOP`;
+  - moved `draw_bar_borders()` into the rectangular-only code, so round builds no longer warn that it is unused;
+  - deleted `resources/fonts/arial.ttf`, which was never used by the current build and is a commercially licensed font file.
+- **Docs:** `docs/images/` captures stored as JPEG renamed from `.png` to `.jpg`; this changelog added; `PROJECT_CONTEXT.md`, `README.md` and `STORE_LISTING.md` brought up to date; an unused glyph-width diagnostic kept in `docs/wip/`.
+
+## 2026-12-02/03 — build and assets
+
+- Build script replaced with the standard form current Pebble SDKs need (`96ada87`).
+- Menu icons restored: two icons had been stored as base64 text (`4fde4fb`).
+- Development captures added in `docs/images/` with an index (`0732b7e`).
+
+## v2.27 — 2026-10-16
+
+- Digits back to bold for both hours and minutes, after a side-by-side test with regular-weight minutes.
+- Horizontal layout derived from one unit on every screen: margin, digits, space, nub, bar and centre gap are set by the unit (12 px on 144×168 and chalk, 14 px on emery and gabbro); the bars take the rest. 144×168 bars are 31 px (were 30); emery bars 51 px (were 41).
+- Round screens: digits in a centre column sized by the same unit; bar width set by the top line's outer tick (`ROUND_TOP_TICK_HALVES`, currently 0).
+
+## v2.24 — 2026-10-12
+
+- At 12 o'clock the hour bar is full (it was empty).
+
+## v2.23 — 2026-10-11
+
+- Color model: ten colors (background, date, hour and minute digits, lines, filled and unfilled bars), Invert and a gray unfilled track on black-and-white watches, 12/24-hour setting. New message keys and a new settings storage key, so earlier settings reset to the defaults.
+- New settings page modeled on Radium 2: 32 presets, a color tree with group colors, a 64-color palette picker.
+- Date on aplite, basalt and diorite moved up 1 px.
+
+## v2.13 – v2.22 — 2026-10-11
+
+- System fonts replace Arial: Gothic 14 Bold digits (Gothic 18 Bold on emery and gabbro); Leco date on flint, emery and gabbro, Gothic elsewhere.
+- Taller bars (11 px slots) and new margins on 144×168; hand-set emery layout; round layout with centre-column digits.
+- All seven platforms approved for layout at v2.22.
+
+## v2.12 — 2026-04-07
+
+- 144×168 black-and-white layout locked to the 2013 geometry, with the separator rule and top and bottom borders.
+
+## v2.1 – v2.2 — 2026-04-01
+
+- Rewritten to match the 2013 face (no ring, no dim track); settings page made self-contained (no pebble-clay); CloudPebble fixes; label rendering fixed.
+
+## March 2026
+
+- First rebuild for all platforms (with a ring, dim tracks and edge-hugging bars, all later dropped).
