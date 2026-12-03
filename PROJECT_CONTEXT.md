@@ -65,7 +65,7 @@ Bar Graph is Sterling's oldest watchface design (2013). It reads the time as dat
 
 What the rebuild preserves and why:
 
-- **Two bars near the centre with symmetric gutters**, labels outside, nubs pointing outward. The 2013 face (its 144×168 background bitmap is `resources/images/face.png`) is the reference composition. Pushing the bars to the screen edges, or filling the whole screen, was tried in March 2026 and rejected as wrong.
+- **Two bars near the centre with symmetric gutters**, labels outside, nubs pointing outward. The 2013 face is the reference composition (see `docs/images/Bar_Graph_v1-01.jpg` and `BarGraph-Pebble-Aplite_v1.0-01.png`; its 144×168 background bitmap of labels and tick lines was `resources/images/face.png` until 2026-12-03, when it was removed because nothing built it; it is still in git history). Pushing the bars to the screen edges, or filling the whole screen, was tried in March 2026 and rejected as wrong.
 - **Graduation lines that read through the fill.** Lines show on the empty part; background-colored cuts show them inside the fill. The fill stops exactly at a line until it has passed it.
 - **Digits aligned to the lines, not to the bar volume.** Sterling, 2026-10-11: "the LINES separating the hours/minutes should line up vertically with the hour/minute digits. (not the bar volume)".
 - **Blocky, data-like type.** The Leco date "fits really well. good n blocky for a bar graph" (2026-10-11). Digits are bold Gothic: a regular-weight comparison was tried on 2026-10-12 and Sterling chose "all bold for hours and minutes" (2026-10-14, confirmed 2026-10-16).
@@ -99,7 +99,7 @@ SterlingEly/BarGraph2 (master)
 ├── appinfo.json         ← manifest: UUID, platforms, appKeys (message keys)
 ├── wscript              ← local SDK build script (CloudPebble uses its own)
 ├── pebble-autoconfig    ← unused submodule left from the 2014 build
-├── resources/images/    ← face.png (2014 reference bitmap from the original, not built); menu_icon_bw.png and menu_icon_color.png (Sterling's 2026 icons, not declared in the manifest)
+├── resources/images/    ← menu_icon_bw.png and menu_icon_color.png (Sterling's 2026 icons, not declared in the manifest)
 ├── tests/pkjs.test.js   ← phone-side settings tests: node tests/pkjs.test.js
 ├── docs/images/         ← development captures with an index README
 ├── docs/wip/            ← unfinished or diagnostic code, never built from here
@@ -330,7 +330,7 @@ No phone or physical-watch test is recorded for any version.
 
 | Approach | When | Why it was dropped |
 |---|---|---|
-| Bars hugging the screen edges with a wide empty middle | 2026-03-08 – 04-01 | A misreading of a 2013 screenshot. The 2013 face centres the bars with symmetric 38 px gutters (`resources/images/face.png`); fixed by v2.12. |
+| Bars hugging the screen edges with a wide empty middle | 2026-03-08 – 04-01 | A misreading of a 2013 screenshot. The 2013 face centres the bars with symmetric 38 px gutters (its background bitmap, `resources/images/face.png`, is in git history; the v1 reference images are in `docs/images/`); fixed by v2.12. |
 | Battery/steps outer ring (the Radium 2 ring design), step goal | 2026-03-08 – 04-01 | Removed on 2026-04-01 to match the 2013 face exactly; Sterling leans against bringing it back (2026-10-12). The keys `RingBattColor`, `RingStepsColor`, `RingDimColor`, `StepGoal`, `ShowRing` were dropped with `SETTINGS_KEY` 2. |
 | Visible unfilled track by default | 2026-03-08 – 04-01 | Removed for 2013 fidelity; returned at v2.23 as an option (Unfilled bars colors; gray track on B&W), off by default. |
 | Radial "spokes" on round screens | 2026-03-08 | Replaced the same evening by vertical bars with lines clipped to the circle. |

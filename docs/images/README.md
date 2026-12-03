@@ -1,6 +1,6 @@
 # Bar Graph 2 — images
 
-Simulator captures from the Bar Graph 2 rebuild, plus the original Bar Graph v1 reference.
+Simulator captures from the Bar Graph 2 rebuild, plus the original Bar Graph v1 reference. The newest set, one per platform, is under "Current build, all platforms" at the end.
 They are development and test captures, not store screenshots.
 
 **About the dates.** Each date below is the day the image was uploaded during development. For the April files it comes from the upload record. The October files have no upload record, so their date comes from the date shown on the watch screen:
@@ -61,4 +61,18 @@ They are development and test captures, not store screenshots.
 | `BarGraph-Pebble-Gabbro_v2.0-03.png` | Oct 2026 | Gabbro with center-column labels and a Leco 26 date. |
 | `BarGraph-Pebble-Gabbro_v2.0-04.png` | Oct 2026 | Gabbro with wider bars and more space around the labels. |
 
-There are no captures yet of the later unit-based layout (v2.25–v2.27) or of the color presets.
+## Current build, all platforms (2026-12-03)
+
+Emulator captures of the current code (after the v2.27 unit-based layout and the 2026-12-03 fixes), one per platform, with the default settings and the emulator's real clock: "Thu, Dec 3", a little after 10:00. The minute bar is short because the minutes are 1–3. Basalt skips number 04 because that name was already used for an upload of the aplite v2.0-22 picture.
+
+| File | Size | What it shows |
+|---|---|---|
+| `BarGraph-Pebble-Aplite_v2.0-23.png` | 144×168 | Aplite, black and white, Gothic date. |
+| `BarGraph-Pebble-Basalt_v2.0-05.png` | 144×168 | Basalt, Gothic date. |
+| `BarGraph-Pebble-Chalk_v2.0-04.png` | 180×180 round | Chalk, labels in a center column between the bars, Gothic date. |
+| `BarGraph-Pebble-Diorite_v2.0-05.png` | 144×168 | Diorite, black and white, Gothic date. |
+| `BarGraph-Pebble-Emery_v2.0-05.png` | 200×228 | Emery, larger digits and the Leco date. |
+| `BarGraph-Pebble-Flint_v2.0-06.png` | 144×168 | Flint, Leco date. |
+| `BarGraph-Pebble-Gabbro_v2.0-05.png` | 260×260 round | Gabbro, center-column labels and the Leco date. |
+
+There are no captures yet of the color presets.
