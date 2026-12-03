@@ -12,7 +12,7 @@ Fixes after the portfolio review, 2026-12-03. Built for all seven platforms with
 - **New app ID:** Bar Graph 2 now has its own UUID (`7877d44d-…`) instead of the 2014 Bar Graph's, so it installs as a separate app (`16bc8ce`). Test installs lose their phone-side saved settings once.
 - **Fix:** a damaged saved-settings value on the phone no longer stops settings being resent at launch; added `tests/pkjs.test.js` (`0854ca6`).
 - **Assets:** removed the 2014 menu icon (`resources/images/menu_icon.png`), which nothing used; Sterling's 2026 icons stay.
-- **Assets:** removed the 2013 background bitmap (`resources/images/face.png`: the original face's labels and tick lines, drawn under the bars by the 2013 app). Nothing in the current build used it; it stays in git history.
+- **Assets:** removed the 2013 background bitmap (`resources/images/face.png`: the original face's labels and tick lines, which Sterling drew and the 2013 app drew its bars over). Nothing in the current build used it; it stays in git history.
 - **Docs:** fresh emulator captures of the current build, one per platform, in `docs/images/` (indexed in its README).
 
 Handoff pass, 2026-12-03. No change to what the face shows or does. Checked with GCC against a stub Pebble header for all seven platforms at the time; built with the Pebble SDK (7/7, SDK 4.47.3) later the same day.

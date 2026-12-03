@@ -50,7 +50,7 @@ Source: `src/main.c` (the watchface), `src/pkjs/index.js` (phone side), `src/pkj
 
 ## History and credits
 
-- **2013 — design:** Sterling Ely designed Bar Graph for the original Pebble and posted the concept on the Pebble forums.
+- **2013 — design:** Sterling Ely designed Bar Graph for the original Pebble, posted the concept on the Pebble forums, and drew the face's background image (the hour and minute labels and tick lines) that the original app drew its bars over.
 - **2013–2014 — original implementation:** Cameron MacFarland (distantcam) built the first version in April 2013 ([distantcam/pebble](https://github.com/distantcam/pebble)) and released it as [distantcam/Watchface-BarGraph](https://github.com/distantcam/Watchface-BarGraph). Its store listing dates from the SDK 2.0 port (February 2014), followed by a configurable-invert update (v2.1.1) in March 2014. It is still listed: [apps.repebble.com](https://apps.repebble.com/en_US/application/5305a587b704cb4e7d0000e5) · [apps.rebble.io](https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5).
 - **2026 — Bar Graph 2:** rebuilt and expanded by Sterling Ely and Claude (Anthropic): Sterling designed and directed; Claude implemented. This repository is a fork of the original; the code is new.
 
@@ -72,4 +72,4 @@ Copyright © 2026 Sterling Ely.
 
 Both licenses let anyone share and adapt the work, as long as they credit the author and release their version under the same terms.
 
-Bar Graph 2 is a rebuild of Cameron MacFarland's 2013–2014 Bar Graph (see "History and credits"), which was published without a license. The current code is new apart from a few standard Pebble boilerplate lines, and none of the original's image or font files are in the current files (some remain in the git history from before the rebuild). The two v1 reference captures in `docs/images/` (`Bar_Graph_v1-01.jpg` and `BarGraph-Pebble-Aplite_v1.0-01.png`) show Cameron's original face; they are kept for reference and are not covered by the CC BY-SA grant above.
+Bar Graph 2 is a rebuild of the 2013–2014 Bar Graph, designed by Sterling Ely and implemented by Cameron MacFarland (see "History and credits"); Cameron's code was published without a license. The current code is new apart from a few standard Pebble boilerplate lines. The original's background image was Sterling's own drawing; it and the original's font file are no longer in the current files (they remain in the git history from before the rebuild).
