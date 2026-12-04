@@ -448,23 +448,28 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   int bar_bot = bar_top + bar_h;
   int date_y  = bar_bot + dgap + DATE_Y_ADJ;
 
-  // Quick View: the same squish as draw_rect(). The bar tops stay put, so the bar widths (set by
-  // the circle's chord at the top line, below) do not change; the 12 slots shrink to fit between
-  // the top and the peek, with the same margin below the bars as above them; the date is hidden
-  // and the labels thin to every other line. Before 2026-12-04 the peek covered the round face.
+  // Quick View: the same squish as draw_rect(). The 12 slots shrink to fit between the full-screen
+  // bar top and the peek, the date is hidden and the labels thin to every other line. Below the
+  // bars there is only room for the "00" labels (centred on the bottom line, so half a label hangs
+  // below it) plus the usual bars-to-date gap: a margin as tall as the top one looked too loose
+  // (Sterling, 2026-12-04). The bars sit on that gap, so the pixels lost to whole-pixel slots go
+  // above them; the bar widths still come from the full-screen top (width_top), so they do not
+  // change. Before 2026-12-04 the peek covered the round face.
+  int width_top = bar_top;
   bool quick_view = ub_h < h - 6;   // a few pixels of slack so a 1 px change never triggers it
   if (quick_view) {
-    slot_h  = (ub_h - 2 * bar_top) / 12;
+    slot_h  = (ub_h - dgap - lh / 2 - bar_top) / 12;
     if (slot_h < 2) slot_h = 2;
     bar_h   = slot_h * 12;
-    bar_bot = bar_top + bar_h;
+    bar_bot = ub_h - dgap - lh / 2;
+    bar_top = bar_bot - bar_h;
     date_y  = h + 100;                 // below the screen, so the date is clipped away
   }
   int label_step = quick_view ? 2 : 1;
 
   // Horizontal system: the top line's outer tick (rim -> bar) is ROUND_TOP_TICK_HALVES * u/2 long, which fixes the bar's outer edge.
   // Centre column (bar | u/2 | n | u | n | u/2 | bar) fixes the inner edge.
-  int dy_top   = bar_top - cy;
+  int dy_top   = width_top - cy;
   int chord_top = (dy_top*dy_top < r*r) ? prv_isqrt(r*r - dy_top*dy_top) : 0;
   int rim_l    = cx - chord_top + 2;               // same 2px rim inset as prv_round_line
   int hx       = rim_l + (u * ROUND_TOP_TICK_HALVES) / 2;
