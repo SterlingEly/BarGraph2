@@ -1,6 +1,6 @@
 # Bar Graph 2 — Store Listing
 
-> **Not yet published; store submission is pending, so there is no store URL yet.** While Bar Graph 2 is unpublished, this file *is* the listing (current through v2.27). Once it is published, the live store URL goes at the top of this file and edits become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
+> **Not yet published; store submission is pending, so there is no store URL yet.** While Bar Graph 2 is unpublished, this file *is* the listing (current through v2.28). Once it is published, the live store URL goes at the top of this file and edits become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
 
 ## Name
 Bar Graph 2
@@ -25,9 +25,10 @@ FEATURES:
 - Numeric labels along the outer edges (a center column on round watches); date displayed below the bars
 - 12h and 24h display modes
 - Full color model: 10 independent color slots (background, date, hour/minute digits, hour/minute tick lines, hour/minute lit and dim fills)
-- 32 color presets in four rows: Dark, Dark two-tone, Light, Color — two-tone presets give the hour and minute bars different colors
+- 32 color presets in four rows (Dark, Light, Color, Special), the same set as Radium 2 and TallBoy
+- Optional Track and tip style: the empty part of each bar in a dim color, the current hour and five minutes in a tip color
 - Hierarchical settings page: pick a preset, or open the palette picker and customize element by element
-- Unfilled track option on B&W models: draws the empty portion of each bar in gray (off = the original 2013 blank-track look)
+- On B&W models, the same switch draws the empty part of each bar in gray (off = the original 2013 blank-track look)
 - Round layouts with the digits in a column between the bars
 - B&W invert mode for Pebble Classic, Pebble 2, and Pebble 2 Duo
 - Layouts tuned for each platform, including Pebble Time 2 and Pebble Round 2

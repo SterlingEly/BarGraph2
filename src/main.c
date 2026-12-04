@@ -425,7 +425,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   // line and lifted LABEL_DY px. 24h mode labels every second hour (00..24).
   graphics_context_set_text_color(ctx, pal.hdig);
   {
-    char buf[4];
+    char buf[12];  // two digits; sized for any int so the compiler can't flag a truncation
     int step = show24 ? 2 * label_step : label_step;
     for (int i = 0; i <= max_h; i += step) {
       int ty = bar_bot - (show24 ? (bar_h * i / 24) : (slot_h * i));
@@ -439,7 +439,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   }
   graphics_context_set_text_color(ctx, pal.mdig);
   {
-    char buf[4];
+    char buf[12];  // two digits; sized for any int so the compiler can't flag a truncation
     for (int i = 0; i <= 12; i += label_step) {
       int ty = bar_bot - slot_h * i;
       int ly = ty - lh / 2 - LABEL_DY;
@@ -592,7 +592,7 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   // 4. Center-column labels: hour right-aligned on the left of center, minute left-aligned on the right
   // (the +4 px of box width is slack so a slightly wider glyph is not clipped).
   {
-    char buf[4];
+    char buf[12];  // two digits; sized for any int so the compiler can't flag a truncation
     int step = (show24 ? 2 : 1) * label_step;
     graphics_context_set_text_color(ctx, pal.hdig);
     for (int i = 0; i <= max_h; i += step) {
@@ -689,9 +689,11 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   layer_mark_dirty(s_canvas_layer);
 }
 
+#if !defined(PBL_PLATFORM_APLITE)
 static void prv_unobstructed_change(AnimationProgress progress, void *context) {
   layer_mark_dirty(s_canvas_layer);
 }
+#endif
 
 static void window_load(Window *window) {
   Layer *root = window_get_root_layer(window);
@@ -700,7 +702,9 @@ static void window_load(Window *window) {
   layer_add_child(root, s_canvas_layer);
   // Redraw on every frame of the Quick View slide, so the bars squish along with the peek.
   // Round screens squish the same way (2026-12-04).
+#if !defined(PBL_PLATFORM_APLITE)  // aplite has no Quick View (the SDK compiles the call to nothing)
   unobstructed_area_service_subscribe((UnobstructedAreaHandlers){ .change = prv_unobstructed_change }, NULL);
+#endif
 }
 
 static void window_unload(Window *window) {
