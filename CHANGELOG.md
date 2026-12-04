@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Sibling settings page (2026-12-04)
+- The settings page is built on `src/pkjs/settings_kit.js`, the kit Radium 2 and TallBoy share, so the three pages have the same layout, controls and color picker, each in its own theme. Same sections and presets as before; "General" is now "Time", and the black & white Invert switch reads "Black on white".
+- Saved settings and what the page sends are unchanged (checked against the old page over 24 cases). Built for all seven platforms with SDK 4.47.3; `node tests/pkjs.test.js` passes. Not yet opened on a phone.
+
 ### Timeline Quick View (2026-12-03)
 - On rectangular screens the bars now squish into the space above the Quick View peek instead of being covered: the bar tops stay put, the slots shrink, the labels thin to every other line and the date is hidden while the peek is up. Round screens are unchanged (the peek covers the face). Built for all seven platforms with SDK 4.47.3.
 

@@ -1,275 +1,144 @@
 // ============================================================
-// Bar Graph 2 — config.js
+// Bar Graph 2 -- settings page (built on the phone, shown as a data: URL)
 //
-// The settings page, shipped inside the app as one self-contained HTML page
-// (no pebble-clay, no web server). index.js calls buildUrl() and opens the
-// result as a data: URL in the phone's settings view.
-//
-// How the page is stored: one JavaScript string per line of HTML, joined with
-// newlines. This keeps the file ES5-safe for older phone JS engines (no
-// template literals) and lets the page be edited directly in this file; there
-// is no separate template to regenerate from. Comments added inside the
-// strings would end up in the page itself, so the page's own notes are the
-// "//" lines inside its <script>.
-//
-// What the page does (modeled on the Radium 2 settings page, 2026-10-11):
-// - PLATFORM ("bw" or "color") picks which section shows. Color watches get
-//   Presets and a Colors tree; black-and-white watches (aplite, diorite,
-//   flint) get Invert and "Show unfilled track" instead. 24-hour mode shows
-//   on both.
-// - CURRENT is the last saved settings object (from index.js); missing keys
-//   fall back to DEFAULTS, the "Classic" white-on-black look.
-// - PALETTE is the 64-color Pebble palette (each channel 00/55/aa/ff), grays
-//   first, then sorted by hue.
-// - PRESET_ROWS: 32 presets in four rows of eight (Dark, Dark two-tone, Light,
-//   Color). Colors are 3-digit shorthand using the palette nibbles 0/5/a/f,
-//   so every preset stays inside the palette. Helpers: S() = one color for
-//   both bars, D() = dark background with separate hour and minute colors,
-//   P() = every field explicit. Field order: background, date, hour digits,
-//   minute digits, hour lines, minute lines, hour filled, minute filled,
-//   hour unfilled, minute unfilled (KEYS_ORDER).
-// - TREE: the hierarchical color picker. A group row (Text, Digits, Filled
-//   bars, Unfilled bars, Lines) shows a split swatch of its children, and a
-//   color picked on a group is applied to every leaf under it ("cascade").
-//   "+" expands a group to set its leaves one by one.
-// - Save sends the whole settings object back through
-//   pebblejs://close#<URI-encoded JSON>; index.js turns it into an
-//   AppMessage.
+// buildUrl(platform, current) returns the whole page (HTML, CSS and script) as a data: URL.
+//   platform: the SDK platform name ('basalt', 'diorite', ...), or '' when the phone can't say (the page then
+//             shows the color settings, as before).
+//   current:  the saved settings object from index.js (may be empty; missing keys fall back to DEFAULTS).
+// The layout, controls and color picker come from settings_kit.js, which Radium 2, TallBoy and Monogram share, so
+// the faces' settings pages look and work alike. This file holds what is Bar Graph's own: its presets, its color
+// tree, the black & white options, the 24-hour bar and its theme.
+// On Save the page returns one settings object: the ten colors as '#rrggbb' strings and three booleans, the same
+// shape as before 2026-12-04. index.js turns it into the AppMessage keys in appinfo.json.
 // ============================================================
-var HTML = [
-  "<!DOCTYPE html>",
-  "<html><head><meta charset=\"utf-8\">",
-  "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, user-scalable=no\">",
-  "<title>Bar Graph 2</title>",
-  "<style>",
-  "*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}",
-  "body{margin:0;padding:14px 14px 90px;background:#111;color:#eee;font:15px -apple-system,Roboto,Helvetica,Arial,sans-serif}",
-  "h1{font-size:20px;margin:4px 0 2px}",
-  ".sub{color:#888;font-size:12px;margin-bottom:14px}",
-  ".card{background:#1d1d1d;border-radius:12px;padding:12px;margin-bottom:14px}",
-  ".card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#999;margin:0 0 10px}",
-  ".prow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}",
-  ".rowlabel{font-size:11px;color:#777;margin:6px 0 4px}",
-  ".pill{width:calc(25% - 5px);padding:6px 2px;border-radius:8px;border:1px solid #333;text-align:center;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-  ".pill:active{opacity:.6}",
-  ".row{display:flex;align-items:center;min-height:44px;border-bottom:1px solid #2a2a2a}",
-  ".row:last-child{border-bottom:0}",
-  ".row .name{flex:1}",
-  ".row .tog{width:32px;height:32px;margin-right:6px;border-radius:8px;border:1px solid #444;text-align:center;line-height:30px;font-size:18px;color:#aaa;flex:none}",
-  ".row .tog.empty{border:0}",
-  ".sw{width:44px;height:28px;border-radius:8px;border:2px solid #666;flex:none}",
-  ".sub-rows{margin-left:20px;border-left:2px solid #2a2a2a;padding-left:8px}",
-  ".sub-rows.hidden{display:none}",
-  ".switch{display:flex;align-items:center;justify-content:space-between;min-height:44px}",
-  ".switch small{display:block;color:#888;font-size:11px}",
-  "input[type=checkbox]{width:44px;height:26px;appearance:none;-webkit-appearance:none;background:#444;border-radius:13px;position:relative;flex:none}",
-  "input[type=checkbox]::after{content:\"\";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .15s}",
-  "input[type=checkbox]:checked{background:#2a8}",
-  "input[type=checkbox]:checked::after{left:21px}",
-  ".save{position:fixed;left:0;right:0;bottom:0;padding:12px 14px;background:#111;border-top:1px solid #2a2a2a}",
-  ".save button{width:100%;height:48px;border:0;border-radius:12px;background:#2a8;color:#fff;font-size:17px;font-weight:600}",
-  "#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:5}",
-  "#modal.on{display:flex}",
-  "#mbox{background:#222;border-radius:14px;padding:12px;width:92%;max-width:380px}",
-  "#mtitle{font-size:13px;color:#aaa;margin-bottom:8px}",
-  "#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}",
-  "#grid div{aspect-ratio:1;border-radius:6px;border:2px solid transparent}",
-  "#grid div.sel{border-color:#fff}",
-  ".hidden{display:none}",
-  "</style></head><body>",
-  "<h1>Bar Graph 2</h1>",
-  "<div class=\"sub\">Hours on the left, minutes on the right.</div>",
-  "",
-  "<div id=\"color-section\" class=\"hidden\">",
-  "  <div class=\"card\"><h2>Presets</h2><div id=\"presets\"></div></div>",
-  "  <div class=\"card\"><h2>Colors</h2><div id=\"tree\"></div></div>",
-  "</div>",
-  "",
-  "<div id=\"bw-section\" class=\"hidden\">",
-  "  <div class=\"card\"><h2>Display</h2>",
-  "    <label class=\"switch\"><span>Invert (black on white)</span><input type=\"checkbox\" id=\"invert\"></label>",
-  "    <label class=\"switch\"><span>Show unfilled track<small>Experimental: gray on black-and-white watches</small></span><input type=\"checkbox\" id=\"track\"></label>",
-  "  </div>",
-  "</div>",
-  "",
-  "<div class=\"card\"><h2>General</h2>",
-  "  <label class=\"switch\"><span>24-hour bar<small>Hour bar fills across 24 hours instead of 12</small></span><input type=\"checkbox\" id=\"h24\"></label>",
-  "</div>",
-  "",
-  "<div class=\"save\"><button id=\"savebtn\">Save</button></div>",
-  "<div id=\"modal\"><div id=\"mbox\"><div id=\"mtitle\"></div><div id=\"grid\"></div></div></div>",
-  "",
-  "<script>",
-  "var PLATFORM = \"__PLATFORM__\";",
-  "var CURRENT = __CURRENT__;",
-  "",
-  "var DEFAULTS = {BackgroundColor:\"#000000\",DateColor:\"#ffffff\",HourDigitColor:\"#ffffff\",MinuteDigitColor:\"#ffffff\",",
-  "  HourLineColor:\"#ffffff\",MinuteLineColor:\"#ffffff\",HourLitColor:\"#ffffff\",MinuteLitColor:\"#ffffff\",",
-  "  HourDimColor:\"#000000\",MinuteDimColor:\"#000000\",InvertBW:false,ShowTrack:false,Show24h:false};",
-  "",
-  "// Pebble 64-color palette: each channel 00/55/aa/ff. Grays first, then by hue.",
-  "var PALETTE = (function(){",
-  "  var v=[0,85,170,255], out=[], i,j,k;",
-  "  function hex(n){return (n<16?\"0\":\"\")+n.toString(16);}",
-  "  for(i=0;i<4;i++)for(j=0;j<4;j++)for(k=0;k<4;k++){",
-  "    var r=v[i],g=v[j],b=v[k], mx=Math.max(r,g,b), mn=Math.min(r,g,b), h=0;",
-  "    if(mx!==mn){",
-  "      var d=mx-mn;",
-  "      if(mx===r)h=((g-b)/d+6)%6; else if(mx===g)h=(b-r)/d+2; else h=(r-g)/d+4;",
-  "    }",
-  "    out.push({c:\"#\"+hex(r)+hex(g)+hex(b),gray:mx===mn,h:h,l:mx+mn,s:mx-mn});",
-  "  }",
-  "  out.sort(function(a,b){",
-  "    if(a.gray!==b.gray)return a.gray?-1:1;",
-  "    if(a.gray)return a.l-b.l;",
-  "    if(a.h!==b.h)return a.h-b.h;",
-  "    return a.l-b.l;",
-  "  });",
-  "  return out.map(function(o){return o.c;});",
-  "})();",
-  "",
-  "// Preset field order: label, bg, date, hourDigit, minDigit, hourLine, minLine, hourFilled, minFilled, hourUnfilled, minUnfilled",
-  "// Colors are 3-digit shorthand using the palette nibbles 0/5/a/f.",
-  "function P(l,bg,dt,hd,md,hl,ml,hf,mf,hu,mu){return {label:l,v:[bg,dt,hd,md,hl,ml,hf,mf,hu,mu]};}",
-  "function S(l,bg,text,lit,dim){return P(l,bg,text,lit,lit,lit,lit,lit,lit,dim,dim);}",
-  "function D(l,tx,hc,mc,hd,md){return P(l,\"000\",tx,hc,mc,hc,mc,hc,mc,hd,md);}",
-  "var PRESET_ROWS = [",
-  " {name:\"Dark\",items:[",
-  "  S(\"Classic\",\"000\",\"fff\",\"fff\",\"000\"),S(\"Radium\",\"000\",\"fff\",\"0f0\",\"050\"),S(\"Scarlet\",\"000\",\"fff\",\"f00\",\"500\"),S(\"Ember\",\"000\",\"fff\",\"f50\",\"500\"),",
-  "  S(\"Cobalt\",\"000\",\"fff\",\"05f\",\"005\"),S(\"Volt\",\"000\",\"fff\",\"ff0\",\"550\"),S(\"Violet\",\"000\",\"fff\",\"a5f\",\"505\"),S(\"Slate\",\"000\",\"fff\",\"aaa\",\"555\")]},",
-  " {name:\"Dark, two-tone\",items:[",
-  "  D(\"Ocean\",\"fff\",\"0af\",\"0ff\",\"005\",\"055\"),D(\"Aurora\",\"fff\",\"0f5\",\"a5f\",\"050\",\"505\"),D(\"Solar\",\"fff\",\"ff0\",\"f50\",\"550\",\"500\"),D(\"Venom\",\"fff\",\"5f0\",\"f0a\",\"050\",\"500\"),",
-  "  D(\"Reactor\",\"fff\",\"f50\",\"0ff\",\"500\",\"055\"),D(\"Neon\",\"fff\",\"f0f\",\"0f5\",\"505\",\"050\"),D(\"Blossom\",\"fff\",\"f5a\",\"faa\",\"505\",\"500\"),D(\"Prism\",\"fff\",\"f00\",\"05f\",\"500\",\"005\")]},",
-  " {name:\"Light\",items:[",
-  "  S(\"Paper\",\"fff\",\"000\",\"000\",\"aaa\"),S(\"Jade\",\"fff\",\"000\",\"0a5\",\"afa\"),S(\"Sapphire\",\"fff\",\"000\",\"05a\",\"aaf\"),S(\"Ruby\",\"fff\",\"000\",\"a00\",\"faa\"),",
-  "  S(\"Mint\",\"fff\",\"000\",\"0aa\",\"aff\"),S(\"Rose\",\"fff\",\"000\",\"f05\",\"faa\"),S(\"Lavender\",\"fff\",\"000\",\"55f\",\"aaf\"),S(\"Sepia\",\"ffa\",\"550\",\"a50\",\"fa5\")]},",
-  " {name:\"Color\",items:[",
-  "  S(\"Teal\",\"055\",\"fff\",\"fff\",\"0aa\"),S(\"Flame\",\"500\",\"fff\",\"ff0\",\"a00\"),S(\"Midnight\",\"005\",\"aff\",\"0af\",\"00a\"),S(\"Forest\",\"050\",\"fff\",\"afa\",\"0a0\"),",
-  "  S(\"Plum\",\"505\",\"fff\",\"faf\",\"a0a\"),S(\"Poison\",\"550\",\"fff\",\"ffa\",\"aa0\"),S(\"Ultraviolet\",\"50a\",\"fff\",\"0ff\",\"55f\"),S(\"Ash\",\"555\",\"fff\",\"fff\",\"aaa\")]}",
-  "];",
-  "var KEYS_ORDER = [\"BackgroundColor\",\"DateColor\",\"HourDigitColor\",\"MinuteDigitColor\",\"HourLineColor\",\"MinuteLineColor\",\"HourLitColor\",\"MinuteLitColor\",\"HourDimColor\",\"MinuteDimColor\"];",
-  "",
-  "function exp(c){return \"#\"+c.charAt(0)+c.charAt(0)+c.charAt(1)+c.charAt(1)+c.charAt(2)+c.charAt(2);}",
-  "",
-  "var TREE = [",
-  " {key:\"Text\",label:\"Text\",kids:[",
-  "   {key:\"DateColor\",label:\"Date\"},",
-  "   {key:\"Digits\",label:\"Digits\",kids:[{key:\"HourDigitColor\",label:\"Hours\"},{key:\"MinuteDigitColor\",label:\"Minutes\"}]}]},",
-  " {key:\"Filled\",label:\"Filled bars\",kids:[{key:\"HourLitColor\",label:\"Hours\"},{key:\"MinuteLitColor\",label:\"Minutes\"}]},",
-  " {key:\"Unfilled\",label:\"Unfilled bars\",kids:[{key:\"HourDimColor\",label:\"Hours\"},{key:\"MinuteDimColor\",label:\"Minutes\"}]},",
-  " {key:\"Lines\",label:\"Lines\",kids:[{key:\"HourLineColor\",label:\"Hours\"},{key:\"MinuteLineColor\",label:\"Minutes\"}]},",
-  " {key:\"BackgroundColor\",label:\"Background\"}",
-  "];",
-  "",
-  "function leaves(n){",
-  "  if(!n.kids)return [n.key];",
-  "  var o=[],i;",
-  "  for(i=0;i<n.kids.length;i++)o=o.concat(leaves(n.kids[i]));",
-  "  return o;",
-  "}",
-  "",
-  "var s = {}, open = {}, target = null, k;",
-  "for(k in DEFAULTS)s[k]=DEFAULTS[k];",
-  "for(k in CURRENT)if(DEFAULTS.hasOwnProperty(k))s[k]=CURRENT[k];",
-  "",
-  "function swatchStyle(n){",
-  "  var ls=leaves(n), cols=[], i;",
-  "  for(i=0;i<ls.length;i++)cols.push(s[ls[i]]);",
-  "  var same=true;",
-  "  for(i=1;i<cols.length;i++)if(cols[i]!==cols[0])same=false;",
-  "  if(same)return \"background:\"+cols[0];",
-  "  var st=[],step=100/cols.length;",
-  "  for(i=0;i<cols.length;i++)st.push(cols[i]+\" \"+(i*step)+\"% \"+((i+1)*step)+\"%\");",
-  "  return \"background:linear-gradient(90deg,\"+st.join(\",\")+\")\";",
-  "}",
-  "",
-  "function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;}",
-  "",
-  "function renderNode(n,parent){",
-  "  var row=el(\"div\",\"row\"), tog=el(\"div\",\"tog\"+(n.kids?\"\":\" empty\"),n.kids?(open[n.key]?\"&minus;\":\"+\"):\"\");",
-  "  var name=el(\"div\",\"name\",n.label), sw=el(\"div\",\"sw\");",
-  "  sw.setAttribute(\"style\",swatchStyle(n));",
-  "  row.appendChild(tog);row.appendChild(name);row.appendChild(sw);",
-  "  parent.appendChild(row);",
-  "  sw.onclick=function(){openPicker(n);};",
-  "  if(n.kids){",
-  "    var sub=el(\"div\",\"sub-rows\"+(open[n.key]?\"\":\" hidden\"));",
-  "    parent.appendChild(sub);",
-  "    var i;for(i=0;i<n.kids.length;i++)renderNode(n.kids[i],sub);",
-  "    var t=function(){open[n.key]=!open[n.key];render();};",
-  "    tog.onclick=t;name.onclick=t;",
-  "  }",
-  "}",
-  "",
-  "function render(){",
-  "  var tree=document.getElementById(\"tree\");",
-  "  tree.innerHTML=\"\";",
-  "  var i;for(i=0;i<TREE.length;i++)renderNode(TREE[i],tree);",
-  "}",
-  "",
-  "function applyPreset(p){",
-  "  var i;for(i=0;i<KEYS_ORDER.length;i++)s[KEYS_ORDER[i]]=exp(p.v[i]);",
-  "  render();",
-  "}",
-  "",
-  "function renderPresets(){",
-  "  var box=document.getElementById(\"presets\"),r,i;",
-  "  for(r=0;r<PRESET_ROWS.length;r++){",
-  "    box.appendChild(el(\"div\",\"rowlabel\",PRESET_ROWS[r].name));",
-  "    var wrap=el(\"div\",\"prow\");",
-  "    for(i=0;i<PRESET_ROWS[r].items.length;i++){",
-  "      (function(p){",
-  "        var d=el(\"div\",\"pill\",p.label);",
-  "        d.setAttribute(\"style\",\"background:\"+exp(p.v[0])+\";color:\"+exp(p.v[6])+\";border-color:\"+exp(p.v[8]));",
-  "        d.onclick=function(){applyPreset(p);};",
-  "        wrap.appendChild(d);",
-  "      })(PRESET_ROWS[r].items[i]);",
-  "    }",
-  "    box.appendChild(wrap);",
-  "  }",
-  "}",
-  "",
-  "function openPicker(n){",
-  "  target=n;",
-  "  document.getElementById(\"mtitle\").innerHTML=n.label+(n.kids?\" (sets all)\":\"\");",
-  "  var g=document.getElementById(\"grid\");g.innerHTML=\"\";",
-  "  var cur=s[leaves(n)[0]],i;",
-  "  for(i=0;i<PALETTE.length;i++){",
-  "    (function(c){",
-  "      var d=el(\"div\",c===cur?\"sel\":\"\");",
-  "      d.setAttribute(\"style\",\"background:\"+c);",
-  "      d.onclick=function(){",
-  "        var ls=leaves(target),j;for(j=0;j<ls.length;j++)s[ls[j]]=c;",
-  "        closePicker();render();",
-  "      };",
-  "      g.appendChild(d);",
-  "    })(PALETTE[i]);",
-  "  }",
-  "  document.getElementById(\"modal\").className=\"on\";",
-  "}",
-  "function closePicker(){document.getElementById(\"modal\").className=\"\";}",
-  "document.getElementById(\"modal\").onclick=function(e){if(e.target===this)closePicker();};",
-  "",
-  "var inv=document.getElementById(\"invert\"),trk=document.getElementById(\"track\"),h24=document.getElementById(\"h24\");",
-  "inv.checked=!!s.InvertBW;trk.checked=!!s.ShowTrack;h24.checked=!!s.Show24h;",
-  "document.getElementById(PLATFORM===\"bw\"?\"bw-section\":\"color-section\").className=\"\";",
-  "renderPresets();render();",
-  "",
-  "document.getElementById(\"savebtn\").onclick=function(){",
-  "  s.InvertBW=inv.checked;s.ShowTrack=trk.checked;s.Show24h=h24.checked;",
-  "  window.location=\"pebblejs://close#\"+encodeURIComponent(JSON.stringify(s));",
-  "};",
-  "</script></body></html>",
-  ""
-].join('\n');
+var K = require('./settings_kit');
 
-// Fill in the two placeholders and wrap the page as a data: URL.
-// platform: "bw" for black-and-white watches, anything else means color.
-// current:  the saved settings object (may be empty).
+// The "Classic" white-on-black look, used for any key nothing has saved yet.
+var DEFAULTS = {
+  BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffffff', MinuteDigitColor: '#ffffff',
+  HourLineColor: '#ffffff', MinuteLineColor: '#ffffff', HourLitColor: '#ffffff', MinuteLitColor: '#ffffff',
+  HourDimColor: '#000000', MinuteDimColor: '#000000', InvertBW: false, ShowTrack: false, Show24h: false
+};
+
+// Preset fields, in this order: background, date, hour digits, minute digits, hour lines, minute lines,
+// hour filled, minute filled, hour unfilled, minute unfilled. Colors are 3-digit shorthand using the palette
+// nibbles 0/5/a/f, so every preset stays inside the Pebble palette.
+var KEYS_ORDER = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigitColor', 'HourLineColor',
+                  'MinuteLineColor', 'HourLitColor', 'MinuteLitColor', 'HourDimColor', 'MinuteDimColor'];
+// P() sets every field; S() uses one color for both bars; D() is a dark background with separate hour and
+// minute colors.
+function P(l, bg, dt, hd, md, hl, ml, hf, mf, hu, mu) { return { label: l, v: [bg, dt, hd, md, hl, ml, hf, mf, hu, mu] }; }
+function S(l, bg, text, lit, dim) { return P(l, bg, text, lit, lit, lit, lit, lit, lit, dim, dim); }
+function D(l, tx, hc, mc, hd, md) { return P(l, '000', tx, hc, mc, hc, mc, hc, mc, hd, md); }
+// 32 presets in four rows of eight. (To be narrowed with the other faces' color schemes.)
+var PRESET_ROWS = [
+  { label: 'Dark', items: [
+    S('Classic', '000', 'fff', 'fff', '000'), S('Radium', '000', 'fff', '0f0', '050'), S('Scarlet', '000', 'fff', 'f00', '500'),
+    S('Ember', '000', 'fff', 'f50', '500'), S('Cobalt', '000', 'fff', '05f', '005'), S('Volt', '000', 'fff', 'ff0', '550'),
+    S('Violet', '000', 'fff', 'a5f', '505'), S('Slate', '000', 'fff', 'aaa', '555')] },
+  { label: 'Dark, two-tone', items: [
+    D('Ocean', 'fff', '0af', '0ff', '005', '055'), D('Aurora', 'fff', '0f5', 'a5f', '050', '505'),
+    D('Solar', 'fff', 'ff0', 'f50', '550', '500'), D('Venom', 'fff', '5f0', 'f0a', '050', '500'),
+    D('Reactor', 'fff', 'f50', '0ff', '500', '055'), D('Neon', 'fff', 'f0f', '0f5', '505', '050'),
+    D('Blossom', 'fff', 'f5a', 'faa', '505', '500'), D('Prism', 'fff', 'f00', '05f', '500', '005')] },
+  { label: 'Light', items: [
+    S('Paper', 'fff', '000', '000', 'aaa'), S('Jade', 'fff', '000', '0a5', 'afa'), S('Sapphire', 'fff', '000', '05a', 'aaf'),
+    S('Ruby', 'fff', '000', 'a00', 'faa'), S('Mint', 'fff', '000', '0aa', 'aff'), S('Rose', 'fff', '000', 'f05', 'faa'),
+    S('Lavender', 'fff', '000', '55f', 'aaf'), S('Sepia', 'ffa', '550', 'a50', 'fa5')] },
+  { label: 'Color', items: [
+    S('Teal', '055', 'fff', 'fff', '0aa'), S('Flame', '500', 'fff', 'ff0', 'a00'), S('Midnight', '005', 'aff', '0af', '00a'),
+    S('Forest', '050', 'fff', 'afa', '0a0'), S('Plum', '505', 'fff', 'faf', 'a0a'), S('Poison', '550', 'fff', 'ffa', 'aa0'),
+    S('Ultraviolet', '50a', 'fff', '0ff', '55f'), S('Ash', '555', 'fff', 'fff', 'aaa')] }
+];
+
+// '#rgb' shorthand to '#rrggbb'.
+function exp(c) { return '#' + c.charAt(0) + c.charAt(0) + c.charAt(1) + c.charAt(1) + c.charAt(2) + c.charAt(2); }
+
 function buildUrl(platform, current) {
-  var html = HTML.replace('__PLATFORM__', platform === 'bw' ? 'bw' : 'color')
-                 .replace('__CURRENT__', function () { return JSON.stringify(current || {}); });
-  return 'data:text/html,' + encodeURIComponent(html);
+  var color = K.isColor(platform);
+  current = current || {};
+  var s = {}, k;
+  for (k in DEFAULTS) s[k] = Object.prototype.hasOwnProperty.call(current, k) ? current[k] : DEFAULTS[k];
+
+  // ----------------------------------------------------------------
+  // PRESETS and COLORS (color watches). Each preset button shows its background, its filled hour and minute
+  // colors as the pip, and its unfilled color as the edge. The tree mirrors the face: Text, Filled bars,
+  // Unfilled bars, Lines, Background; a row with a swatch and children sets all its children (CASCADE below).
+  // ----------------------------------------------------------------
+  var presets = [];
+  var presetRows = PRESET_ROWS.map(function(row) {
+    return { label: row.label, presets: row.items.map(function(p) {
+      presets.push(p.v.map(exp));
+      var hf = exp(p.v[6]), mf = exp(p.v[7]);
+      return { label: p.label, bg: exp(p.v[0]), edge: exp(p.v[8]), text: exp(p.v[1]),
+               pip: hf === mf ? hf : 'linear-gradient(90deg,' + hf + ' 50%,' + mf + ' 50%)' };
+    }) };
+  });
+  var colorTree = K.tree([
+    { id: 'text', label: 'Text', key: 'TextAll', kids: [
+      { label: 'Date', key: 'DateColor' },
+      { id: 'digits', label: 'Digits', key: 'DigitsAll', kids: [
+        { label: 'Hours', key: 'HourDigitColor' }, { label: 'Minutes', key: 'MinuteDigitColor' }] }] },
+    { id: 'filled', label: 'Filled bars', key: 'FilledAll', kids: [
+      { label: 'Hours', key: 'HourLitColor' }, { label: 'Minutes', key: 'MinuteLitColor' }] },
+    { id: 'unfilled', label: 'Unfilled bars', key: 'UnfilledAll', kids: [
+      { label: 'Hours', key: 'HourDimColor' }, { label: 'Minutes', key: 'MinuteDimColor' }] },
+    { id: 'lines', label: 'Lines', key: 'LinesAll', kids: [
+      { label: 'Hours', key: 'HourLineColor' }, { label: 'Minutes', key: 'MinuteLineColor' }] },
+    { label: 'Background', key: 'BackgroundColor' }
+  ]);
+
+  // ----------------------------------------------------------------
+  // DISPLAY (black & white watches: aplite, diorite, flint) and the 24-hour bar (every watch).
+  // ----------------------------------------------------------------
+  var look = color
+    ? K.section('Presets', K.presetGrid(presetRows)) + K.section('Colors', colorTree)
+    : K.section('Display',
+        K.toggle('InvertBW', 'Black on white', s.InvertBW)
+        + K.toggle('ShowTrack', 'Show unfilled track', s.ShowTrack)
+        + K.note('The unfilled track is gray on black & white watches (experimental).'));
+  var body = K.header('Bar Graph', '2')
+    + look
+    + K.section('Time', K.toggle('Show24h', '24-hour bar', s.Show24h)
+                        + K.note('The hour bar fills across 24 hours instead of 12.'));
+
+  // Page script. Values the page doesn't show (Invert and the track on a color watch) are sent back as saved.
+  var colors = {};
+  for (var i = 0; i < KEYS_ORDER.length; i++) colors[KEYS_ORDER[i]] = String(s[KEYS_ORDER[i]]).toLowerCase();
+  var script = 'var SAVED=' + JSON.stringify({ InvertBW: !!s.InvertBW, ShowTrack: !!s.ShowTrack }) + ';'
+    + 'var PRESETS=' + JSON.stringify(presets) + ',KEYS=' + JSON.stringify(KEYS_ORDER) + ';'
+    + 'COLORS=' + JSON.stringify(colors) + ';'
+    + 'CASCADE={TextAll:["DateColor","HourDigitColor","MinuteDigitColor"],DigitsAll:["HourDigitColor","MinuteDigitColor"],'
+    +   'FilledAll:["HourLitColor","MinuteLitColor"],UnfilledAll:["HourDimColor","MinuteDimColor"],'
+    +   'LinesAll:["HourLineColor","MinuteLineColor"]};'
+    + 'LABELS={TextAll:"Text",DigitsAll:"Digits",FilledAll:"Filled bars",UnfilledAll:"Unfilled bars",LinesAll:"Lines",'
+    +   'DateColor:"Date",HourDigitColor:"Hour digits",MinuteDigitColor:"Minute digits",HourLitColor:"Filled hours",'
+    +   'MinuteLitColor:"Filled minutes",HourDimColor:"Unfilled hours",MinuteDimColor:"Unfilled minutes",'
+    +   'HourLineColor:"Hour lines",MinuteLineColor:"Minute lines",BackgroundColor:"Background"};'
+    // The "set all" swatches show the colors they hold, split in two.
+    + 'function onColors(){var c=COLORS;K.split("TextAll",c.DateColor,c.HourDigitColor);'
+    +   'K.split("DigitsAll",c.HourDigitColor,c.MinuteDigitColor);K.split("FilledAll",c.HourLitColor,c.MinuteLitColor);'
+    +   'K.split("UnfilledAll",c.HourDimColor,c.MinuteDimColor);K.split("LinesAll",c.HourLineColor,c.MinuteLineColor);}'
+    + 'function applyPreset(i){for(var j=0;j<KEYS.length;j++)COLORS[KEYS[j]]=PRESETS[i][j];K.paintAll();}'
+    + 'function has(id){return !!document.getElementById(id);}'
+    + 'function save(){var o={},k;for(k in COLORS)o[k]=COLORS[k];'
+    +   'o.InvertBW=has("InvertBW")?!!tog("InvertBW"):SAVED.InvertBW;'
+    +   'o.ShowTrack=has("ShowTrack")?!!tog("ShowTrack"):SAVED.ShowTrack;'
+    +   'o.Show24h=!!tog("Show24h");K.close(o);}'
+    + 'K.paintAll();';
+
+  return K.dataUrl(K.page({
+    title: 'Bar Graph 2',
+    // Bar Graph's theme: its green-teal accent, and the title underlined by two short bars, one per column,
+    // like the face's hour and minute bars.
+    theme: { accent: '#22aa88', ink: '#ffffff',
+             css: 'h1{font-weight:800}'
+                + 'h1:after{content:"";display:block;width:64px;height:6px;margin:6px 0 8px;'
+                + 'background:linear-gradient(90deg,#22aa88 46%,transparent 46%,transparent 54%,#22aa88 54%)}' },
+    body: body,
+    script: script,
+    colors: color
+  }));
 }
 
 module.exports = { buildUrl: buildUrl };

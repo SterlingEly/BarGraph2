@@ -111,14 +111,16 @@ SterlingEly/BarGraph2 (master)
     ├── main.c           ← the whole watch side (see below)
     └── pkjs/
         ├── index.js     ← phone side: settings storage and AppMessage relay
-        └── config.js    ← the settings page, as a self-contained data: URL
+        ├── config.js    ← the settings page: presets, color tree, sections, theme
+        └── settings_kit.js ← shared with Radium 2 and TallBoy: layout, controls, color picker, page shell
 ```
 
 | File | What it does |
 |---|---|
 | `src/main.c` | Settings struct and persistence; palette resolution (`prv_pal`); `draw_rect()` for 144×168 and emery; `draw_round()` and `prv_round_line()` for chalk and gabbro; minute tick handler and date string; `inbox_received()` for settings from the phone; window and app lifecycle. Every per-platform constant is at the top with its unit and reason. |
-| `src/pkjs/index.js` | Opens the settings page with the saved settings and the screen type; on close, saves the result in `localStorage` and sends it to the watch; resends the saved set when the face starts. |
-| `src/pkjs/config.js` | The settings page (HTML, CSS and script stored one string per line), and `buildUrl(platform, current)`. |
+| `src/pkjs/index.js` | Opens the settings page with the saved settings and the watch's platform name; on close, saves the result in `localStorage` and sends it to the watch; resends the saved set when the face starts. |
+| `src/pkjs/config.js` | The settings page on the shared kit, and `buildUrl(platform, current)`. |
+| `src/pkjs/settings_kit.js` | The settings kit shared with Radium 2 and TallBoy. Change it in one face and copy it to the others. |
 | `tests/pkjs.test.js` | Loads `index.js` with a fake `Pebble` and `localStorage` and checks that damaged saved settings and odd page replies never throw, and that a normal save is sent and resent. Run with `node tests/pkjs.test.js`. |
 | `wscript` | Standard `pbl_program` + `pbl_bundle` build for current SDKs (taken from Lumen's review commit `da89fc4` on 2026-12-03). |
 
@@ -285,9 +287,10 @@ System fonts only (no resources).
 
 ### Settings page (`config.js`)
 
-Modeled on the Radium 2 settings page (2026-10-11). Sections by screen type: color watches get **Presets** and **Colors**; black-and-white watches get **Display** (Invert, Show unfilled track); both get **General** (24-hour bar). Save closes the page.
+Built since 2026-12-04 on `src/pkjs/settings_kit.js`, the settings kit Radium 2 and TallBoy share (identical copies; kit version in its header), at Sterling's request that the faces' pages be "like the siblings they are", themed per face. The kit gives the layout, the controls, the palette picker and the page shell; `config.js` holds the presets, the color tree, the sections and the theme (accent #22aa88, the title underlined by two short bars). Sections by platform (`K.isColor`): color watches get **Presets** and **Colors**; black-and-white watches (aplite, diorite, flint) get **Display** (Black on white, Show unfilled track); every watch gets **Time** (24-hour bar). An unknown platform gets the color sections. Save to Watch closes the page. Before 2026-12-04 the page was a self-contained HTML string modeled on Radium's (2026-10-11), with the same sections, presets and tree.
 
-- **Palette picker:** the 64 Pebble colors (each channel 00/55/aa/ff), grays first, then by hue, in an 8-column grid.
+- **Same reply as before:** a jsdom harness compared the old and new pages over 24 cases (8 platform values × 3 saved sets); the returned objects are identical. Values a page doesn't show (Invert and the track on a color watch) are sent back as saved.
+- **Palette picker:** the kit's 64 Pebble colors (each channel 00/55/aa/ff) in spectrum order, with the SDK's color names as tooltips.
 - **Color tree:** Text (Date; Digits → Hours, Minutes) · Filled bars (Hours, Minutes) · Unfilled bars (Hours, Minutes) · Lines (Hours, Minutes) · Background. Group rows show a split swatch of their children; a color picked on a group is applied to every leaf below it; "+" expands a group.
 - **32 presets**, four rows of eight, all inside the palette:
   - *Dark:* Classic (the default look), Radium, Scarlet, Ember, Cobalt, Volt, Violet, Slate — one color on black, a darker shade as the unfilled track.
@@ -411,6 +414,8 @@ Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were 
 | Radium 2 live listing (store-copy template) | https://apps.repebble.com/radium-2_69a6531826cc4f0009c65926 |
 
 ## Last updated
+
+2026-12-04 — Settings page moved onto the settings kit shared with Radium 2 and TallBoy (same sections and reply; regression-checked over 24 cases); `index.js` passes the platform name. Built 7/7; `node tests/pkjs.test.js` passes.
 
 2026-12-03 — Timeline Quick View on rect screens: the bars squish above the peek with every other label (Sterling's pick from emulator prototypes); open-questions row, vertical layout and verification record updated.
 

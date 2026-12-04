@@ -3,8 +3,9 @@
 //
 // Relays settings between the config page and the watch, and keeps the last
 // saved settings on the phone:
-// - showConfiguration: open the config page (config.js) with the saved
-//   settings and the watch's screen type.
+// - showConfiguration: open the config page (config.js, built on the
+//   settings kit the other faces share) with the saved settings and the
+//   watch's platform.
 // - webviewclosed: parse what the page returned, save it, send it.
 // - ready: resend the saved settings each time the face starts, so the watch
 //   matches the phone (the watch also keeps its own copy in persistent
@@ -23,15 +24,14 @@ var COLOR_KEYS = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigit
   'HourDimColor', 'MinuteDimColor'];
 var BOOL_KEYS = ['InvertBW', 'ShowTrack', 'Show24h'];
 
-// "bw" for the black-and-white watches (aplite, diorite, flint), else
-// "color". Falls back to "color" when the phone cannot say (for example in
-// some emulators), which only changes which settings section is shown.
+// The watch's SDK platform name ('basalt', 'diorite', ...), or '' when the phone
+// cannot say (for example in some emulators). The page (config.js) decides
+// from it which sections to show; '' shows the color settings.
 function getPlatform() {
   try {
-    var p = Pebble.getActiveWatchInfo().platform;
-    return (p === 'aplite' || p === 'diorite' || p === 'flint') ? 'bw' : 'color';
+    return Pebble.getActiveWatchInfo().platform || '';
   } catch (e) {
-    return 'color';
+    return '';
   }
 }
 
