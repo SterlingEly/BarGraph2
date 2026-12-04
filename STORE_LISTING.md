@@ -6,7 +6,7 @@
 Bar Graph 2
 
 ## Short Description
-Time as a bar chart. Hours left, minutes right — with tick marks, labels, and a full color model: 32 presets and per-element colors.
+Time as a bar chart. Hours left, minutes right — with tick marks, labels, and a full color model: 32 presets, per-element colors and an optional track-and-tip style.
 
 ## Full Description
 
@@ -16,7 +16,7 @@ The left bar fills to the current hour. The right bar fills to the current minut
 
 It's a watchface that looks like data visualization, because it is.
 
-Bar Graph 2 is a complete rebuild of the original Bar Graph watchface, designed by Sterling Ely in 2013 and first published in 2014. It keeps the original look — bars near the center, symmetric gutters, labeled ticks — and expands it for every Pebble platform, including the newest round and high-resolution models, with a full color model for modern Pebbles. Choose from 32 presets in four rows (Dark, Dark two-tone, Light, Color), or drill down in settings and set every element yourself: bar fill and dim colors per bar, tick lines, digits, date, and background. On black & white models, an optional gray track shows the unfilled portion of each bar, and a B&W invert mode flips the whole face.
+Bar Graph 2 is a complete rebuild of the original Bar Graph watchface, designed by Sterling Ely in 2013 and first published in 2014. It keeps the original look — bars near the center, symmetric gutters, labeled ticks — and expands it for every Pebble platform, including the newest round and high-resolution models, with a full color model for modern Pebbles. Choose from 32 presets in four rows (Dark, Light, Color, Special), or drill down in settings and set every element yourself: bar fill, tip and dim colors per bar, tick lines, digits, date, and background. Turn on Track and tip to show the empty part of each bar in a dim color and light up the current hour and five minutes. On black & white models, the same switch shows the unfilled portion of each bar in gray, and a B&W invert mode flips the whole face.
 
 ---
 FEATURES:
@@ -45,6 +45,10 @@ Feedback is appreciated: please hit me up at @sterlingely on Twitter/X with any 
 ---
 
 ## Release Notes
+
+### v2.28
+- Presets: the 32 color schemes shared with Radium 2, TallBoy and Monogram, in four rows (Dark, Light, Color, Special); Classic white on black stays the default
+- New Track and tip style: dim unfilled bars, with the current hour and five minutes picked out in a tip color
 
 ### v2.27
 - Digits are all-bold again for readability
@@ -76,6 +80,7 @@ The color update:
 - **No ring:** `main.c` has no ring, battery, or steps code, and Sterling leans toward no ring (2026-10-12). The listing makes no ring claim.
 - **Version label:** `appinfo.json` says `versionLabel: 2.0`, the planned public number. Release Notes use internal labels (v2.23, v2.24, v2.27), following the project's convention that internal numbers are separate from public release numbers. Collapse them into a single public launch note at submission.
 - **Platforms:** all 7 platform layouts were approved from emulator screenshots at v2.22 (2026-10-11); v2.24 and v2.27 changed the hour bar and the horizontal layout since, and v2.27 has not been reviewed in screenshots yet. Re-check in the emulator and on watches before submitting.
+- **Track and tip (v2.28):** emulator-checked only; look at the tip colors of the presets on a real color watch, especially e-paper (Time 2), before advertising it.
 - **Gray track on B&W:** the "unfilled track" option on black-and-white models has not been seen on a real watch yet; confirm it before advertising it.
 - **Round top tick:** earlier drafts listed a "round top tick setting". It is a build-time layout constant, not a user setting, so it is not a feature (corrected 2026-12-03).
 - **Not yet submitted** to the Rebble store; no store link exists.

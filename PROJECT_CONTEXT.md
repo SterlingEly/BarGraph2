@@ -16,7 +16,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 > **Live.** Start here when continuing the face.
 
-**Where the work stopped.** The last design work was the unit-based horizontal layout (internal v2.25–v2.27, 2026-10-14) and the decision to keep all digits bold (2026-10-16). Internal v2.27 was committed on 2026-10-16 (`fbfc237`). Sterling confirmed the all-bold digits but has **not yet reviewed screenshots of the v2.27 layout** on any platform: the unit system changed every bar position and width, and `ROUND_TOP_TICK_HALVES 0` was chosen from the numbers, not from a screenshot. Since then (2026-12-02/03) the repo got a build fix for current SDKs (`96ada87`), restored menu icons (`4fde4fb`), development captures in `docs/images/` and this handoff pass (comments, cleanup, documentation; no behavior change). Later on 2026-12-03: its own app ID (see "Current status"), a fix for damaged saved settings on the phone side with a test, and the old 2014 menu icon removed.
+**Where the work stopped.** The last design work was the unit-based horizontal layout (internal v2.25–v2.27, 2026-10-14) and the decision to keep all digits bold (2026-10-16). Internal v2.27 was committed on 2026-10-16 (`fbfc237`). Sterling confirmed the all-bold digits but has **not yet reviewed screenshots of the v2.27 layout** on any platform: the unit system changed every bar position and width, and `ROUND_TOP_TICK_HALVES 0` was chosen from the numbers, not from a screenshot. Since then (2026-12-02/03) the repo got a build fix for current SDKs (`96ada87`), restored menu icons (`4fde4fb`), development captures in `docs/images/` and this handoff pass (comments, cleanup, documentation; no behavior change). Later on 2026-12-03: its own app ID (see "Current status"), a fix for damaged saved settings on the phone side with a test, and the old 2014 menu icon removed. On 2026-12-04: Quick View squish on round screens, the shared settings kit, and internal v2.28: the 32 shared presets and the optional "Track and tip" style (classic stays the default; see CHANGELOG).
 
 **Verified so far** (see "Verification record" for details): v2.12–v2.22 layouts were approved by Sterling from CloudPebble emulator screenshots; the tree built for all seven platforms on 2026-12-03 (SDK 4.47.3), and a review that day took emulator screenshots of all seven with and without Timeline Quick View (not yet reviewed by Sterling); nothing has been checked on a phone or a physical watch.
 
@@ -153,10 +153,10 @@ SterlingEly/BarGraph2 (master)
 
 One full-screen layer; `draw_layer()` clears to the background color and calls `draw_rect()` or `draw_round()`. The time is read once a minute (`MINUTE_UNIT`); every redraw is complete. Draw order inside each layout:
 
-1. **Unfilled track** for each bar, only when its color differs from the background.
+1. **Unfilled track** for each bar, only when its color differs from the background (on color watches the track takes its dim color only with "Track and tip" on; off, it is the background).
 2. **Graduation lines** across each bar, plus the outward nubs (rect) or the outer ticks to the rim (round). No line in the gap between the bars or in the round centre column.
 3. **Top (12/60) and bottom (00) borders** with nubs (rect; round draws all thirteen lines in step 2).
-4. **Fills**: hour then minute.
+4. **Fills**: hour then minute, then the **tips** ("Track and tip" on, color watches): the top block of each fill, from the fill's top down to where it stood one block ago (the previous hour, in 12- or 24-hour mode; the last 5-minute line the minute fill has passed), drawn in the tip color. Tips go before the cuts, so the line under a tip still shows.
 5. **Separator cuts**: 1 px background-colored lines across the fill at each interior graduation, only where `ty > fill_top` (strictly inside the fill). At `ty == fill_top` the line stays as the fill's top edge. Using `>=` makes a separator appear one slot early.
 6. **24-hour mode:** extra half-slot cuts in the hour fill, so each of the 24 hours shows as its own block.
 7. **Digits**, then **the date**.
@@ -254,12 +254,15 @@ System fonts only (no resources).
 | `HourDigit`, `MinuteDigit` | white | |
 | `HourLine`, `MinuteLine` | white | lines, borders, nubs and ticks of each bar |
 | `HourLit`, `MinuteLit` | white | filled part |
-| `HourDim`, `MinuteDim` | black | unfilled track; equal to `Background` = no track drawn |
+| `HourDim`, `MinuteDim` | dark gray | unfilled track, drawn only with `ShowTrack` on (color watches) |
 | `InvertBW` | false | black-and-white watches only: black on white |
-| `ShowTrack` | false | black-and-white watches only: gray unfilled track (dark gray, or light gray when inverted); experimental |
+| `ShowTrack` | false | "Track and tip", every watch. Color: unfilled track in the dim colors and tips in the tip colors. Black and white: gray unfilled track (dark gray, or light gray when inverted; experimental), no tip. Off: the classic look |
 | `Show24h` | false | hour bar spans 24 hours |
+| `HourTip`, `MinuteTip` | light gray | the top block of each fill, with `ShowTrack` on (added at the end of the struct 2026-12-04; see below) |
 
-`prv_pal()` resolves these into a `Pal` each frame. On aplite, diorite and flint (`PBL_BW`) the ten colors are ignored: foreground and background come from `InvertBW`, and the track is gray only with `ShowTrack`.
+`prv_pal()` resolves these into a `Pal` each frame. On aplite, diorite and flint (`PBL_BW`) the twelve colors are ignored: foreground and background come from `InvertBW`, and the track is gray only with `ShowTrack`. On color watches with `ShowTrack` off, the dims resolve to the background and the tips to the fill colors, so nothing extra is drawn.
+
+`HourTip` and `MinuteTip` were appended to the end of `BarSettings` without bumping `SETTINGS_KEY`: `persist_read_data()` copies only the bytes that were saved, so an older saved struct fills every field but the two new ones, which keep their defaults. Fields may only ever be added at the end this way; reordering or removing still needs a new key.
 
 ### Phone ↔ watch contract
 
@@ -280,24 +283,21 @@ System fonts only (no resources).
 | `InvertBW` | 10 | 1 / 0 |
 | `ShowTrack` | 11 | 1 / 0 |
 | `Show24h` | 12 | 1 / 0 |
+| `HourTipColor` | 13 | int |
+| `MinuteTipColor` | 14 | int |
 
-- The settings page returns one JSON object with all thirteen fields (colors as `"#rrggbb"`, booleans as `true`/`false`) through `pebblejs://close#<URI-encoded JSON>`.
+- The settings page returns one JSON object with all fifteen fields (colors as `"#rrggbb"`, booleans as `true`/`false`) through `pebblejs://close#<URI-encoded JSON>`.
 - `index.js` stores it as JSON under `localStorage` key `bg2_settings`, converts it (colors to integers, booleans to 1/0, malformed values dropped) and sends one AppMessage. On `ready` it resends the stored object.
-- The watch reads each key it finds (`GColorFromHEX`, `== 1`), keeps the current value for missing keys, saves the struct and redraws. Inbox buffer 256 bytes (thirteen tuples need about 150).
+- The watch reads each key it finds (`GColorFromHEX`, `== 1`), keeps the current value for missing keys, saves the struct and redraws. Inbox buffer 256 bytes (fifteen tuples need about 170).
 
 ### Settings page (`config.js`)
 
-Built since 2026-12-04 on `src/pkjs/settings_kit.js`, the settings kit Radium 2 and TallBoy share (identical copies; kit version in its header), at Sterling's request that the faces' pages be "like the siblings they are", themed per face. The kit gives the layout, the controls, the palette picker and the page shell; `config.js` holds the presets, the color tree, the sections and the theme (accent #22aa88, the title underlined by two short bars). Sections by platform (`K.isColor`): color watches get **Presets** and **Colors**; black-and-white watches (aplite, diorite, flint) get **Display** (Black on white, Show unfilled track); every watch gets **Time** (24-hour bar). An unknown platform gets the color sections. Save to Watch closes the page. Before 2026-12-04 the page was a self-contained HTML string modeled on Radium's (2026-10-11), with the same sections, presets and tree.
+Built since 2026-12-04 on `src/pkjs/settings_kit.js`, the settings kit Radium 2, TallBoy and Monogram share (identical copies; kit version in its header), at Sterling's request that the faces' pages be "like the siblings they are", themed per face. The kit gives the layout, the controls, the palette picker and the page shell; `config.js` holds the presets, the color tree, the sections and the theme (accent #22aa88, the title underlined by two short bars). Sections by platform (`K.isColor`): color watches get **Style** (Track and tip), **Presets** and **Colors**; black-and-white watches (aplite, diorite, flint) get **Display** (Black on white, Show unfilled track); every watch gets **Time** (24-hour bar). An unknown platform gets the color sections. Save to Watch closes the page. Before 2026-12-04 the page was a self-contained HTML string modeled on Radium's (2026-10-11), with the same sections, presets and tree.
 
-- **Same reply as before:** a jsdom harness compared the old and new pages over 24 cases (8 platform values × 3 saved sets); the returned objects are identical. Values a page doesn't show (Invert and the track on a color watch) are sent back as saved.
+- **Same reply as before:** a jsdom harness compared the old and new pages over 24 cases (8 platform values × 3 saved sets); the returned objects are identical. Values a page doesn't show (Invert on a color watch) are sent back as saved.
 - **Palette picker:** the kit's 64 Pebble colors (each channel 00/55/aa/ff) in spectrum order, with the SDK's color names as tooltips.
-- **Color tree:** Text (Date; Digits → Hours, Minutes) · Filled bars (Hours, Minutes) · Unfilled bars (Hours, Minutes) · Lines (Hours, Minutes) · Background. Group rows show a split swatch of their children; a color picked on a group is applied to every leaf below it; "+" expands a group.
-- **32 presets**, four rows of eight, all inside the palette:
-  - *Dark:* Classic (the default look), Radium, Scarlet, Ember, Cobalt, Volt, Violet, Slate — one color on black, a darker shade as the unfilled track.
-  - *Dark, two-tone:* Ocean, Aurora, Solar, Venom, Reactor, Neon, Blossom, Prism — different hour and minute colors.
-  - *Light:* Paper, Jade, Sapphire, Ruby, Mint, Rose, Lavender, Sepia — dark on white (Sepia on pale yellow) with a pale track.
-  - *Color:* Teal, Flame, Midnight, Forest, Plum, Poison, Ultraviolet, Ash — colored backgrounds.
-  Preset rule used when designing them: only palette colors, and the unfilled track never equal to the background (except Classic, where "no track" is the point).
+- **Color tree:** Text (Date; Digits → Hours, Minutes) · Filled bars (Hours, Minutes) · Tips (Hours, Minutes) · Unfilled bars (Hours, Minutes) · Lines (Hours, Minutes) · Background. Group rows show a split swatch of their children; a color picked on a group is applied to every leaf below it; "+" expands a group.
+- **32 presets** (since 2026-12-04): the shared themes in the kit (`THEMES`, kit version 2), the same 32 every face offers, in four rows of eight in spectrum order: *Dark* (Scarlet, Ember, Volt, Classic, Radium, Cobalt, Violet, Slate), *Light* (Ruby, Amber, Sepia, Jade, Sapphire, Lavender, Rose, Paper), *Color* (Crimson, Flame, Solar, Forest, Teal, Sky, Midnight, Plum) and *Special* (Inferno, Rainbow, GoldEye, Poison, Aurora, Ocean, Neon, Prism). Index 3 is Bar Graph's own Classic (white on black, dark gray track, light gray tips). `config.js` maps each theme onto Bar Graph's slots: background; date in the time color (white or black); each bar's fill and lines in its lit color, digits too unless that is under 3:1 on the background; unfilled in the dim colors; tips chosen by `tipFor()` (white or black first, then a gray, the first that differs from the fill and stands 2:1 apart from the track). They replaced Bar Graph's own 32 presets (Dark, Dark two-tone, Light, Color; designed 2026-10-11).
 - Tested on 2026-10-11 only by rendering the page in a desktop browser (Chromium): presets, cascade and both sections worked, no script errors. Not tested on a phone.
 
 ---
@@ -389,6 +389,7 @@ Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were 
 | — | 2026-12-03 | `96ada87`, `4fde4fb`, `0732b7e` | Build script for current SDKs; menu icons restored from base64 text; development captures. |
 | — | 2026-12-03 | `7dc4665`, `21faaf1`, docs commits | Handoff pass: comments, cleanup (Arial path and file, unused constant, round-only warning), documentation. No behavior change. |
 | — | 2026-12-03 | `0854ca6`, `16bc8ce` and a docs commit | Phone side survives damaged saved settings (with a test); own app ID; Cameron's 2014 menu icon (`resources/images/menu_icon.png`, unused) removed. |
+| v2.28 | 2026-12-04 | the v2.28 commit | The 32 shared presets (kit `THEMES`); "Track and tip" (`ShowTrack` on color watches too), tip colors (appKeys 13, 14) appended to `BarSettings`. |
 
 ---
 

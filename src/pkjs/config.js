@@ -7,52 +7,70 @@
 //   current:  the saved settings object from index.js (may be empty; missing keys fall back to DEFAULTS).
 // The layout, controls and color picker come from settings_kit.js, which Radium 2, TallBoy and Monogram share, so
 // the faces' settings pages look and work alike. This file holds what is Bar Graph's own: its presets, its color
-// tree, the black & white options, the 24-hour bar and its theme.
-// On Save the page returns one settings object: the ten colors as '#rrggbb' strings and three booleans, the same
-// shape as before 2026-12-04. index.js turns it into the AppMessage keys in appinfo.json.
+// tree, the "Track and tip" style, the black & white options, the 24-hour bar and its theme. The presets are the
+// shared 32 (settings_kit.js THEMES), mapped onto Bar Graph's colors below.
+// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and three booleans.
+// index.js turns it into the AppMessage keys in appinfo.json.
 // ============================================================
 var K = require('./settings_kit');
 
-// The "Classic" white-on-black look, used for any key nothing has saved yet.
+// The "Classic" white-on-black look, used for any key nothing has saved yet: no unfilled track and no tip,
+// as in the original 2013 Bar Graph. The tips are only drawn with "Track and tip" on (ShowTrack).
 var DEFAULTS = {
   BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffffff', MinuteDigitColor: '#ffffff',
   HourLineColor: '#ffffff', MinuteLineColor: '#ffffff', HourLitColor: '#ffffff', MinuteLitColor: '#ffffff',
-  HourDimColor: '#000000', MinuteDimColor: '#000000', InvertBW: false, ShowTrack: false, Show24h: false
+  HourDimColor: '#555555', MinuteDimColor: '#555555', HourTipColor: '#aaaaaa', MinuteTipColor: '#aaaaaa',
+  InvertBW: false, ShowTrack: false, Show24h: false
 };
 
-// Preset fields, in this order: background, date, hour digits, minute digits, hour lines, minute lines,
-// hour filled, minute filled, hour unfilled, minute unfilled. Colors are 3-digit shorthand using the palette
-// nibbles 0/5/a/f, so every preset stays inside the Pebble palette.
+// The color keys, in the order each preset lists them below.
 var KEYS_ORDER = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigitColor', 'HourLineColor',
-                  'MinuteLineColor', 'HourLitColor', 'MinuteLitColor', 'HourDimColor', 'MinuteDimColor'];
-// P() sets every field; S() uses one color for both bars; D() is a dark background with separate hour and
-// minute colors.
-function P(l, bg, dt, hd, md, hl, ml, hf, mf, hu, mu) { return { label: l, v: [bg, dt, hd, md, hl, ml, hf, mf, hu, mu] }; }
-function S(l, bg, text, lit, dim) { return P(l, bg, text, lit, lit, lit, lit, lit, lit, dim, dim); }
-function D(l, tx, hc, mc, hd, md) { return P(l, '000', tx, hc, mc, hc, mc, hc, mc, hd, md); }
-// 32 presets in four rows of eight. (To be narrowed with the other faces' color schemes.)
-var PRESET_ROWS = [
-  { label: 'Dark', items: [
-    S('Classic', '000', 'fff', 'fff', '000'), S('Radium', '000', 'fff', '0f0', '050'), S('Scarlet', '000', 'fff', 'f00', '500'),
-    S('Ember', '000', 'fff', 'f50', '500'), S('Cobalt', '000', 'fff', '05f', '005'), S('Volt', '000', 'fff', 'ff0', '550'),
-    S('Violet', '000', 'fff', 'a5f', '505'), S('Slate', '000', 'fff', 'aaa', '555')] },
-  { label: 'Dark, two-tone', items: [
-    D('Ocean', 'fff', '0af', '0ff', '005', '055'), D('Aurora', 'fff', '0f5', 'a5f', '050', '505'),
-    D('Solar', 'fff', 'ff0', 'f50', '550', '500'), D('Venom', 'fff', '5f0', 'f0a', '050', '500'),
-    D('Reactor', 'fff', 'f50', '0ff', '500', '055'), D('Neon', 'fff', 'f0f', '0f5', '505', '050'),
-    D('Blossom', 'fff', 'f5a', 'faa', '505', '500'), D('Prism', 'fff', 'f00', '05f', '500', '005')] },
-  { label: 'Light', items: [
-    S('Paper', 'fff', '000', '000', 'aaa'), S('Jade', 'fff', '000', '0a5', 'afa'), S('Sapphire', 'fff', '000', '05a', 'aaf'),
-    S('Ruby', 'fff', '000', 'a00', 'faa'), S('Mint', 'fff', '000', '0aa', 'aff'), S('Rose', 'fff', '000', 'f05', 'faa'),
-    S('Lavender', 'fff', '000', '55f', 'aaf'), S('Sepia', 'ffa', '550', 'a50', 'fa5')] },
-  { label: 'Color', items: [
-    S('Teal', '055', 'fff', 'fff', '0aa'), S('Flame', '500', 'fff', 'ff0', 'a00'), S('Midnight', '005', 'aff', '0af', '00a'),
-    S('Forest', '050', 'fff', 'afa', '0a0'), S('Plum', '505', 'fff', 'faf', 'a0a'), S('Poison', '550', 'fff', 'ffa', 'aa0'),
-    S('Ultraviolet', '50a', 'fff', '0ff', '55f'), S('Ash', '555', 'fff', 'fff', 'aaa')] }
-];
+                  'MinuteLineColor', 'HourLitColor', 'MinuteLitColor', 'HourDimColor', 'MinuteDimColor',
+                  'HourTipColor', 'MinuteTipColor'];
 
-// '#rgb' shorthand to '#rrggbb'.
-function exp(c) { return '#' + c.charAt(0) + c.charAt(0) + c.charAt(1) + c.charAt(1) + c.charAt(2) + c.charAt(2); }
+// ----------------------------------------------------------------
+// PRESETS: the 32 shared themes in settings_kit.js (THEMES), the same set every face offers, mapped onto Bar
+// Graph's slots. Index 3 is Bar Graph's own Classic (white on black, the 2013 look) in place of the kit's.
+//   background = bg; date = tt (white or black)
+//   hour bar   = lH: filled slots and graduation lines; digits too, unless lH is too faint on bg (then tt)
+//   minute bar = lM, the same way
+//   unfilled   = dH / dM (the dim track, shown with "Track and tip" on)
+//   tips       = the top slot of each fill: white or black (tt) when it stands apart from both the fill and the
+//                track, else a muted gray; see tipFor()
+// ----------------------------------------------------------------
+function lum(hex) {   // relative luminance of '#rrggbb' (WCAG)
+  var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function(v) {
+    v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+function readable(bg) {   // the first color that reads on bg at 3:1 or more; the last is the fallback
+  for (var i = 1; i < arguments.length - 1; i++) if (contrast(arguments[i], bg) >= 3) return arguments[i];
+  return arguments[arguments.length - 1];
+}
+// A tip must show against the fill below it and the dim track above it. Candidates, in order: the time color
+// (white on dark themes, black on light ones), a muted gray, the opposite of the time color, the other gray. The
+// first that differs from the fill (1.3:1; white on bright green is only 1.4:1 but reads clearly, as a
+// different hue) and stands 2:1 apart from the track wins; failing that, whichever stands furthest apart.
+function tipFor(t, lit, dim) {
+  var dark = t.tt === '#ffffff';
+  var cands = [t.tt, dark ? '#aaaaaa' : '#555555', dark ? '#000000' : '#ffffff', dark ? '#555555' : '#aaaaaa'];
+  var best = cands[0], bestScore = -1;
+  for (var i = 0; i < cands.length; i++) {
+    var vsLit = contrast(cands[i], lit), vsDim = contrast(cands[i], dim);
+    if (vsLit >= 1.3 && vsDim >= 2) return cands[i];
+    var score = Math.min(vsLit / 1.3, vsDim / 2);
+    if (score > bestScore) { best = cands[i]; bestScore = score; }
+  }
+  return best;
+}
+var PRESETS = K.THEMES.map(function(t, i) {
+  if (i === 3) return { label: 'Classic', v: ['#000000', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff',
+                                              '#ffffff', '#ffffff', '#555555', '#555555', '#aaaaaa', '#aaaaaa'] };
+  return { label: t.label, v: [t.bg, t.tt, readable(t.bg, t.lH, t.tt), readable(t.bg, t.lM, t.tt), t.lH, t.lM,
+                               t.lH, t.lM, t.dH, t.dM, tipFor(t, t.lH, t.dH), tipFor(t, t.lM, t.dM)] };
+});
 
 function buildUrl(platform, current) {
   var color = K.isColor(platform);
@@ -62,15 +80,15 @@ function buildUrl(platform, current) {
 
   // ----------------------------------------------------------------
   // PRESETS and COLORS (color watches). Each preset button shows its background, its filled hour and minute
-  // colors as the pip, and its unfilled color as the edge. The tree mirrors the face: Text, Filled bars,
+  // colors as the pip, and its unfilled color as the edge. The tree mirrors the face: Text, Filled bars, Tips,
   // Unfilled bars, Lines, Background; a row with a swatch and children sets all its children (CASCADE below).
   // ----------------------------------------------------------------
   var presets = [];
-  var presetRows = PRESET_ROWS.map(function(row) {
-    return { label: row.label, presets: row.items.map(function(p) {
-      presets.push(p.v.map(exp));
-      var hf = exp(p.v[6]), mf = exp(p.v[7]);
-      return { label: p.label, bg: exp(p.v[0]), edge: exp(p.v[8]), text: exp(p.v[1]),
+  var presetRows = K.THEME_ROWS.map(function(label, r) {
+    return { label: label, presets: PRESETS.slice(r * 8, r * 8 + 8).map(function(p) {
+      presets.push(p.v);
+      var hf = p.v[6], mf = p.v[7];
+      return { label: p.label, bg: p.v[0], edge: p.v[8], text: p.v[1],
                pip: hf === mf ? hf : 'linear-gradient(90deg,' + hf + ' 50%,' + mf + ' 50%)' };
     }) };
   });
@@ -81,6 +99,8 @@ function buildUrl(platform, current) {
         { label: 'Hours', key: 'HourDigitColor' }, { label: 'Minutes', key: 'MinuteDigitColor' }] }] },
     { id: 'filled', label: 'Filled bars', key: 'FilledAll', kids: [
       { label: 'Hours', key: 'HourLitColor' }, { label: 'Minutes', key: 'MinuteLitColor' }] },
+    { id: 'tips', label: 'Tips', key: 'TipsAll', kids: [
+      { label: 'Hours', key: 'HourTipColor' }, { label: 'Minutes', key: 'MinuteTipColor' }] },
     { id: 'unfilled', label: 'Unfilled bars', key: 'UnfilledAll', kids: [
       { label: 'Hours', key: 'HourDimColor' }, { label: 'Minutes', key: 'MinuteDimColor' }] },
     { id: 'lines', label: 'Lines', key: 'LinesAll', kids: [
@@ -91,8 +111,14 @@ function buildUrl(platform, current) {
   // ----------------------------------------------------------------
   // DISPLAY (black & white watches: aplite, diorite, flint) and the 24-hour bar (every watch).
   // ----------------------------------------------------------------
+  // "Track and tip" (ShowTrack) is offered on every watch. Off is the classic look. On a color watch it draws
+  // the unfilled part of each bar in its dim color and the current hour and five minutes in the tip color; on a
+  // black & white watch it draws the unfilled part in gray (no tip: two colors can't make one).
   var look = color
-    ? K.section('Presets', K.presetGrid(presetRows)) + K.section('Colors', colorTree)
+    ? K.section('Style', K.toggle('ShowTrack', 'Track and tip', s.ShowTrack)
+        + K.note('Off is the classic look. On draws the unfilled bars in their dim color and the current hour '
+               + 'and five minutes in the tip color.'))
+      + K.section('Presets', K.presetGrid(presetRows)) + K.section('Colors', colorTree)
     : K.section('Display',
         K.toggle('InvertBW', 'Black on white', s.InvertBW)
         + K.toggle('ShowTrack', 'Show unfilled track', s.ShowTrack)
@@ -102,22 +128,23 @@ function buildUrl(platform, current) {
     + K.section('Time', K.toggle('Show24h', '24-hour bar', s.Show24h)
                         + K.note('The hour bar fills across 24 hours instead of 12.'));
 
-  // Page script. Values the page doesn't show (Invert and the track on a color watch) are sent back as saved.
+  // Page script. A value the page doesn't show (Invert on a color watch) is sent back as saved.
   var colors = {};
   for (var i = 0; i < KEYS_ORDER.length; i++) colors[KEYS_ORDER[i]] = String(s[KEYS_ORDER[i]]).toLowerCase();
   var script = 'var SAVED=' + JSON.stringify({ InvertBW: !!s.InvertBW, ShowTrack: !!s.ShowTrack }) + ';'
     + 'var PRESETS=' + JSON.stringify(presets) + ',KEYS=' + JSON.stringify(KEYS_ORDER) + ';'
     + 'COLORS=' + JSON.stringify(colors) + ';'
     + 'CASCADE={TextAll:["DateColor","HourDigitColor","MinuteDigitColor"],DigitsAll:["HourDigitColor","MinuteDigitColor"],'
-    +   'FilledAll:["HourLitColor","MinuteLitColor"],UnfilledAll:["HourDimColor","MinuteDimColor"],'
+    +   'FilledAll:["HourLitColor","MinuteLitColor"],TipsAll:["HourTipColor","MinuteTipColor"],UnfilledAll:["HourDimColor","MinuteDimColor"],'
     +   'LinesAll:["HourLineColor","MinuteLineColor"]};'
-    + 'LABELS={TextAll:"Text",DigitsAll:"Digits",FilledAll:"Filled bars",UnfilledAll:"Unfilled bars",LinesAll:"Lines",'
+    + 'LABELS={TextAll:"Text",DigitsAll:"Digits",FilledAll:"Filled bars",TipsAll:"Tips",UnfilledAll:"Unfilled bars",LinesAll:"Lines",'
     +   'DateColor:"Date",HourDigitColor:"Hour digits",MinuteDigitColor:"Minute digits",HourLitColor:"Filled hours",'
-    +   'MinuteLitColor:"Filled minutes",HourDimColor:"Unfilled hours",MinuteDimColor:"Unfilled minutes",'
+    +   'MinuteLitColor:"Filled minutes",HourTipColor:"Hour tip",MinuteTipColor:"Minute tip",HourDimColor:"Unfilled hours",MinuteDimColor:"Unfilled minutes",'
     +   'HourLineColor:"Hour lines",MinuteLineColor:"Minute lines",BackgroundColor:"Background"};'
     // The "set all" swatches show the colors they hold, split in two.
     + 'function onColors(){var c=COLORS;K.split("TextAll",c.DateColor,c.HourDigitColor);'
     +   'K.split("DigitsAll",c.HourDigitColor,c.MinuteDigitColor);K.split("FilledAll",c.HourLitColor,c.MinuteLitColor);'
+    +   'K.split("TipsAll",c.HourTipColor,c.MinuteTipColor);'
     +   'K.split("UnfilledAll",c.HourDimColor,c.MinuteDimColor);K.split("LinesAll",c.HourLineColor,c.MinuteLineColor);}'
     + 'function applyPreset(i){for(var j=0;j<KEYS.length;j++)COLORS[KEYS[j]]=PRESETS[i][j];K.paintAll();}'
     + 'function has(id){return !!document.getElementById(id);}'

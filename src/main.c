@@ -1,7 +1,7 @@
 #include <pebble.h>
 
 // ============================================================
-// Bar Graph 2 — main.c  (internal v2.27)
+// Bar Graph 2 — main.c  (internal v2.28)
 //
 // The whole watchface: settings, layout, drawing and the phone message
 // handler. Time is drawn as two vertical bar graphs that fill bottom-up:
@@ -30,9 +30,14 @@
 //            outer tick (rim to bar) is ROUND_TOP_TICK_HALVES half-units long.
 // - Vertical layout is per platform: 144x168 screens scale from the V1_*
 //   reference values, emery has hand-set values, round screens are computed.
-// - Colors: ten color settings resolve into a Pal (palette) each frame.
+// - Colors: twelve color settings resolve into a Pal (palette) each frame.
 //   Black-and-white watches ignore them and use Invert plus an optional gray
 //   unfilled track instead.
+// - Two looks share one face. Classic (the default, as in 2013): the unfilled
+//   part of each bar is background and every filled slot is one color.
+//   "Track and tip" (ShowTrack on): the unfilled part is drawn in a dim color,
+//   and on color watches the top slot of each fill (the current hour, the
+//   current five minutes) takes a pale tip color, so "now" stands out.
 // ============================================================
 
 // Persistent-storage key for BarSettings. Bumped from 1 to 2 at v2.23 when
@@ -130,7 +135,11 @@ static int prv_isqrt(int n) {
 // ------------------------------------------------------------
 // Saved with persist_write_data() under SETTINGS_KEY and filled from the
 // phone's AppMessage (see inbox_received). Field order and size are part of
-// the saved data: changing the struct means bumping SETTINGS_KEY.
+// the saved data: reordering or removing fields means bumping SETTINGS_KEY.
+// Adding fields at the END is safe without a bump: persist_read_data() copies
+// only the bytes that were saved, so a watch upgrading from an older version
+// keeps its saved fields and the new ones keep their defaults (that is how
+// HourTip and MinuteTip were added on 2026-12-04).
 typedef struct {
   GColor Background;
   GColor Date;
@@ -139,14 +148,17 @@ typedef struct {
   GColor HourLit,    MinuteLit;     // filled part of each bar
   GColor HourDim,    MinuteDim;     // unfilled track (same as Background = no track)
   bool   InvertBW;                  // B&W watches only
-  bool   ShowTrack;                 // B&W watches only: draw the unfilled track in gray
+  bool   ShowTrack;                 // "Track and tip": draw the unfilled track (dim colors, or gray
+                                    // on B&W) and, on color watches, the tip of each fill
   bool   Show24h;                   // hour bar spans 24 hours instead of 12
+  GColor HourTip,    MinuteTip;     // top slot of each fill, when ShowTrack is on (added 2026-12-04)
 } BarSettings;
 
 static BarSettings s_settings;
 
 // The "Classic" look: white on black with no visible unfilled track, as in
-// the original 2013 Bar Graph. Matches the "Classic" preset on the config page.
+// the original 2013 Bar Graph. Matches the "Classic" preset on the config page,
+// including the dark gray track and light gray tips that "Track and tip" shows.
 static void prv_default_settings(void) {
   s_settings.Background  = GColorBlack;
   s_settings.Date        = GColorWhite;
@@ -156,11 +168,13 @@ static void prv_default_settings(void) {
   s_settings.MinuteLine  = GColorWhite;
   s_settings.HourLit     = GColorWhite;
   s_settings.MinuteLit   = GColorWhite;
-  s_settings.HourDim     = GColorBlack;   // classic look: no visible track
-  s_settings.MinuteDim   = GColorBlack;
+  s_settings.HourDim     = GColorDarkGray;   // shown only with "Track and tip" on (ShowTrack)
+  s_settings.MinuteDim   = GColorDarkGray;
   s_settings.InvertBW    = false;
-  s_settings.ShowTrack   = false;
+  s_settings.ShowTrack   = false;   // classic look: no track, no tip
   s_settings.Show24h     = false;
+  s_settings.HourTip     = GColorLightGray;  // likewise; these match the page's Classic preset
+  s_settings.MinuteTip   = GColorLightGray;
 }
 
 static void prv_save_settings(void) {
@@ -176,7 +190,7 @@ static void prv_load_settings(void) {
 // Colors resolved for one frame, so the draw code never needs to know whether
 // it is on a color or a black-and-white watch.
 typedef struct {
-  GColor bg, date, hdig, mdig, hline, mline, hlit, mlit, hdim, mdim;
+  GColor bg, date, hdig, mdig, hline, mline, hlit, mlit, hdim, mdim, htip, mtip;
 } Pal;
 
 static Pal prv_pal(void) {
@@ -191,6 +205,7 @@ static Pal prv_pal(void) {
   p.bg = bg;
   p.date = p.hdig = p.mdig = p.hline = p.mline = p.hlit = p.mlit = fg;
   p.hdim = p.mdim = dim;
+  p.htip = p.hlit;  p.mtip = p.mlit;  // no tip on two-color screens: it would match the fill
 #else
   // basalt, chalk, emery, gabbro: every element takes its own setting.
   p.bg    = s_settings.Background;
@@ -198,9 +213,43 @@ static Pal prv_pal(void) {
   p.hdig  = s_settings.HourDigit;   p.mdig  = s_settings.MinuteDigit;
   p.hline = s_settings.HourLine;    p.mline = s_settings.MinuteLine;
   p.hlit  = s_settings.HourLit;     p.mlit  = s_settings.MinuteLit;
-  p.hdim  = s_settings.HourDim;     p.mdim  = s_settings.MinuteDim;
+  if (s_settings.ShowTrack) {
+    // "Track and tip": the unfilled track in its dim colors, the top slot of
+    // each fill in its tip colors.
+    p.hdim = s_settings.HourDim;    p.mdim = s_settings.MinuteDim;
+    p.htip = s_settings.HourTip;    p.mtip = s_settings.MinuteTip;
+  } else {
+    // Classic: no track (unfilled = background) and no tip (tip = fill).
+    p.hdim = p.mdim = p.bg;
+    p.htip = p.hlit;  p.mtip = p.mlit;
+  }
 #endif
   return p;
+}
+
+// Draws the tip: the top block of a fill, from the fill's top edge down to the
+// last graduation it has fully passed. x and w are the bar's column, bar_bot
+// its 00 line, fill_top the top of the fill, prev_top where the fill stood
+// one block ago (the top of everything below the tip). Nothing to draw when
+// the tip matches the fill (classic look) or the fill is empty.
+static void prv_draw_tip(GContext *ctx, GColor tip, GColor lit, int x, int w,
+                         int fill_top, int prev_top) {
+  if (gcolor_equal(tip, lit) || prev_top <= fill_top) return;
+  graphics_context_set_fill_color(ctx, tip);
+  graphics_fill_rect(ctx, GRect(x, fill_top, w, prev_top - fill_top), 0, GCornerNone);
+}
+
+// Where the fill stood one block ago, as a y. Hours: the previous hour's fill
+// (exact in 24h mode too, where an hour is half a slot). Minutes: the last
+// 5-minute graduation the fill has fully passed (fill sizes 1..slot_h give the
+// 00 line, slot_h+1..2*slot_h the 05 line, and so on).
+static int prv_hour_prev_top(int bar_bot, int bar_h, int slot_h, int dh, bool show24) {
+  if (dh <= 0) return bar_bot;
+  return bar_bot - (show24 ? (bar_h * (dh - 1) / 24) : (slot_h * (dh - 1)));
+}
+static int prv_minute_prev_top(int bar_bot, int slot_h, int mfill) {
+  if (mfill <= 0) return bar_bot;
+  return bar_bot - slot_h * ((mfill - 1) / slot_h);
 }
 
 static Window  *s_window;
@@ -340,6 +389,12 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
     graphics_context_set_fill_color(ctx, pal.mlit);
     graphics_fill_rect(ctx, GRect(mx, m_fill_top, bw, mfill), 0, GCornerNone);
   }
+  // Tips ("Track and tip" only), drawn before the cuts so the graduation
+  // under each tip still shows as a gap.
+  prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top,
+               prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24));
+  prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top,
+               prv_minute_prev_top(bar_bot, slot_h, mfill));
 
   // ---- 4. Separator cuts — only strictly inside filled region ----
   // "strictly inside" = ty > fill_top (fill has gone above the line)
@@ -511,6 +566,11 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
     graphics_context_set_fill_color(ctx, pal.mlit);
     graphics_fill_rect(ctx, GRect(mx, m_fill_top, bw, mfill), 0, GCornerNone);
   }
+  // Tips, before the cuts (same rule as draw_rect)
+  prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top,
+               prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24));
+  prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top,
+               prv_minute_prev_top(bar_bot, slot_h, mfill));
 
   // 3. Separator cuts strictly inside fill (same rule as draw_rect)
   graphics_context_set_fill_color(ctx, pal.bg);
@@ -605,7 +665,7 @@ static void prv_read_bool(DictionaryIterator *iter, uint32_t key, bool *out) {
   if (t) *out = (t->value->int32 == 1);
 }
 
-// Settings from the phone. The config page sends all 13 keys on Save, and
+// Settings from the phone. The config page sends all 15 keys on Save, and
 // index.js resends the saved set each time the face starts with the phone
 // connected. A key that is missing leaves its current value. The message keys
 // are generated from appKeys in appinfo.json; never renumber them.
@@ -620,6 +680,8 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   prv_read_color(iter, MESSAGE_KEY_MinuteLitColor,   &s_settings.MinuteLit);
   prv_read_color(iter, MESSAGE_KEY_HourDimColor,     &s_settings.HourDim);
   prv_read_color(iter, MESSAGE_KEY_MinuteDimColor,   &s_settings.MinuteDim);
+  prv_read_color(iter, MESSAGE_KEY_HourTipColor,     &s_settings.HourTip);
+  prv_read_color(iter, MESSAGE_KEY_MinuteTipColor,   &s_settings.MinuteTip);
   prv_read_bool(iter,  MESSAGE_KEY_InvertBW,         &s_settings.InvertBW);
   prv_read_bool(iter,  MESSAGE_KEY_ShowTrack,        &s_settings.ShowTrack);
   prv_read_bool(iter,  MESSAGE_KEY_Show24h,          &s_settings.Show24h);

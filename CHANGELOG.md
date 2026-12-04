@@ -4,6 +4,13 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Colors: the shared presets and a "Track and tip" style (2026-12-04, internal v2.28)
+- **Presets:** the 32 color schemes every face now shares (from the settings kit, version 2), in four rows of eight in spectrum order: Dark, Light, Color and Special. Classic (white on black, the 2013 look) is in the Dark row and stays the default. The old Bar Graph-only presets are gone.
+- **Track and tip:** a new switch on every watch, off by default (the classic look). On a color watch it draws the unfilled part of each bar in its dim color and the top block of each fill (the current hour, the current five minutes) in a tip color, so "now" stands out. On a black & white watch it is the gray unfilled track, as before. Two new colors, Hour tip and Minute tip (appKeys 13 and 14), under "Tips" in the color tree.
+- **Unfilled colors only show with the switch on.** Before, a color watch drew the unfilled track whenever its color differed from the background; saved looks with a visible track need the switch turned on once.
+- Saved watch settings carry over: the two tip colors were added at the end of the saved settings, so the watch keeps everything else.
+- Built for all seven platforms with SDK 4.47.3; `node tests/pkjs.test.js` passes; checked in the emulator (default look on all seven, the track-and-tip style in 12- and 24-hour mode, every preset on basalt). Not yet tried on a phone or a watch.
+
 ### Quick View on round screens (2026-12-04)
 - Round screens now squish the bars above the Quick View peek, the same way rectangular screens have since 2026-12-03: the bar tops and widths stay put, the slots shrink and sit just above the peek, the labels thin to every other line and the date is hidden. Checked in the emulator on gabbro (12- and 24-hour) and basalt; the chalk emulator shows no peek. Full-screen layouts are unchanged. Not yet tried on a watch.
 

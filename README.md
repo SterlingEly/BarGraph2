@@ -2,7 +2,7 @@
 
 A Pebble watchface that turns the time into a bar chart: hours on the left, minutes on the right, with labelled graduation lines and the date below.
 
-**Status:** in development (internal v2.27, 2026-10-16), not yet in a store. The first public release will be numbered 2.0. **Store listing:** not yet published; the listing text is in [`STORE_LISTING.md`](STORE_LISTING.md), and store submission is pending.
+**Status:** in development (internal v2.28, 2026-12-04), not yet in a store. The first public release will be numbered 2.0. **Store listing:** not yet published; the listing text is in [`STORE_LISTING.md`](STORE_LISTING.md), and store submission is pending.
 
 > **Contributors and AI collaborators:** read [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) before changing code. It has the architecture, every per-platform measurement, the settings contract, what has been tested, what was tried and rejected, and where the work stopped.
 
@@ -20,9 +20,10 @@ Development captures, from the 2013 original to the October 2026 layouts, are in
 
 - Hour bar (12-hour, or 24-hour with a half-slot for each hour) and minute bar, with labelled graduation lines
 - Date below the bars
-- Ten color settings on color watches (background, date, hour and minute digits, lines, filled and unfilled bars), set one by one or by group from a 64-color palette
-- 32 color presets in four rows: Dark, Dark two-tone, Light and Color; the default is the classic white on black
-- On black-and-white watches: Invert, and an optional gray unfilled track (experimental)
+- Twelve color settings on color watches (background, date, hour and minute digits, lines, filled bars, tips and unfilled bars), set one by one or by group from a 64-color palette
+- 32 color presets in four rows (Dark, Light, Color, Special), the same set Radium 2, TallBoy and Monogram offer; the default is the classic white on black
+- "Track and tip", off by default: the unfilled part of each bar in a dim color and the current hour and five minutes in a tip color (on black-and-white watches, a gray unfilled track, experimental)
+- On black-and-white watches: Invert
 - Layouts tuned for all seven Pebble platforms, including the round screens
 
 No battery or step ring: the original face had none, and the rebuild keeps it pure time. (Adding one is still an open question.)

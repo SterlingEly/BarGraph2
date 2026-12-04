@@ -26,6 +26,8 @@
     "MinuteDimColor": 9,
     "InvertBW": 10,
     "ShowTrack": 11,
-    "Show24h": 12
+    "Show24h": 12,
+    "HourTipColor": 13,
+    "MinuteTipColor": 14
   }
 }

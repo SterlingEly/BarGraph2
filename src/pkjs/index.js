@@ -21,7 +21,7 @@ var buildUrl = require('./config').buildUrl;
 var STORE = 'bg2_settings';
 var COLOR_KEYS = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigitColor',
   'HourLineColor', 'MinuteLineColor', 'HourLitColor', 'MinuteLitColor',
-  'HourDimColor', 'MinuteDimColor'];
+  'HourDimColor', 'MinuteDimColor', 'HourTipColor', 'MinuteTipColor'];
 var BOOL_KEYS = ['InvertBW', 'ShowTrack', 'Show24h'];
 
 // The watch's SDK platform name ('basalt', 'diorite', ...), or '' when the phone
