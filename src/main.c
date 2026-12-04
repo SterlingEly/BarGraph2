@@ -427,7 +427,8 @@ static void prv_round_line(GContext *ctx, int ty, int cx, int cy, int r, int hx,
   if (rx > mx + bw)      graphics_draw_line(ctx, GPoint(mx + bw, ty), GPoint(rx, ty));
 }
 
-static void draw_round(GContext *ctx, int w, int h) {
+// ub_h is the unobstructed height, as in draw_rect(): h at full screen, less while Quick View is up.
+static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   bool show24 = s_settings.Show24h;
   int cx = w / 2, cy = h / 2, r = w / 2;
   Pal pal = prv_pal();
@@ -446,6 +447,20 @@ static void draw_round(GContext *ctx, int w, int h) {
   int bar_top = (h - total) / 2 + ROUND_SHIFT_Y;
   int bar_bot = bar_top + bar_h;
   int date_y  = bar_bot + dgap + DATE_Y_ADJ;
+
+  // Quick View: the same squish as draw_rect(). The bar tops stay put, so the bar widths (set by
+  // the circle's chord at the top line, below) do not change; the 12 slots shrink to fit between
+  // the top and the peek, with the same margin below the bars as above them; the date is hidden
+  // and the labels thin to every other line. Before 2026-12-04 the peek covered the round face.
+  bool quick_view = ub_h < h - 6;   // a few pixels of slack so a 1 px change never triggers it
+  if (quick_view) {
+    slot_h  = (ub_h - 2 * bar_top) / 12;
+    if (slot_h < 2) slot_h = 2;
+    bar_h   = slot_h * 12;
+    bar_bot = bar_top + bar_h;
+    date_y  = h + 100;                 // below the screen, so the date is clipped away
+  }
+  int label_step = quick_view ? 2 : 1;
 
   // Horizontal system: the top line's outer tick (rim -> bar) is ROUND_TOP_TICK_HALVES * u/2 long, which fixes the bar's outer edge.
   // Centre column (bar | u/2 | n | u | n | u/2 | bar) fixes the inner edge.
@@ -513,7 +528,7 @@ static void draw_round(GContext *ctx, int w, int h) {
   // (the +4 px of box width is slack so a slightly wider glyph is not clipped).
   {
     char buf[4];
-    int step = show24 ? 2 : 1;
+    int step = (show24 ? 2 : 1) * label_step;
     graphics_context_set_text_color(ctx, pal.hdig);
     for (int i = 0; i <= max_h; i += step) {
       int ty = bar_bot - (show24 ? (bar_h * i / 24) : (slot_h * i));
@@ -524,7 +539,7 @@ static void draw_round(GContext *ctx, int w, int h) {
         GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
     }
     graphics_context_set_text_color(ctx, pal.mdig);
-    for (int i = 0; i <= 12; i++) {
+    for (int i = 0; i <= 12; i += label_step) {
       int ty = bar_bot - slot_h * i;
       int ly = ty - lh / 2 - LABEL_DY;
       snprintf(buf, sizeof(buf), "%02d", i * 5);
@@ -554,7 +569,7 @@ static void draw_layer(Layer *layer, GContext *ctx) {
   graphics_context_set_fill_color(ctx, pal.bg);
   graphics_fill_rect(ctx, bounds, 0, GCornerNone);
 #if defined(PBL_ROUND)
-  draw_round(ctx, w, h);
+  draw_round(ctx, w, h, layer_get_unobstructed_bounds(layer).size.h);
 #else
   draw_rect(ctx, w, h, layer_get_unobstructed_bounds(layer).size.h);
 #endif
@@ -617,7 +632,7 @@ static void window_load(Window *window) {
   layer_set_update_proc(s_canvas_layer, draw_layer);
   layer_add_child(root, s_canvas_layer);
   // Redraw on every frame of the Quick View slide, so the bars squish along with the peek.
-  // (Round screens ignore the peek and let it cover the face; redrawing there is harmless.)
+  // Round screens squish the same way (2026-12-04).
   unobstructed_area_service_subscribe((UnobstructedAreaHandlers){ .change = prv_unobstructed_change }, NULL);
 }
 
