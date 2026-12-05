@@ -1,6 +1,6 @@
 # Bar Graph 2 — Store Listing
 
-> **Not yet published; store submission is pending, so there is no store URL yet.** While Bar Graph 2 is unpublished, this file *is* the listing (current through v2.28). Once it is published, the live store URL goes at the top of this file and edits become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
+> **Not yet published; store submission is pending, so there is no store URL yet.** Predecessor: the original Bar Graph (Cameron MacFarland, 2014) is listed on the Pebble App Store (https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) and the Rebble App Store (https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5); the credits below link it. While Bar Graph 2 is unpublished, this file *is* the listing (current through v2.28). Once it is published, the live store URL goes at the top of this file and edits become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
 
 ## Name
 Bar Graph 2
@@ -41,6 +41,8 @@ Pebble Classic/Steel · Pebble Time/Steel · Pebble Time Round · Pebble 2 · Pe
 2013–2014: Implementation by Cameron MacFarland (distantcam)
 2026: Bar Graph 2 rebuilt and expanded by Sterling Ely & Claude (Anthropic)
 
+The original Bar Graph (2014) is still on the store: https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5
+
 Feedback is appreciated: please hit me up at @sterlingely on Twitter/X with any bugs or feature requests!
 
 ---
@@ -75,7 +77,7 @@ The color update:
 
 ## Notes (not part of the listing — for Sterling/Claude)
 
-- **Template:** new listings and future update drafts start from the live Radium 2 listing on repebble (https://apps.repebble.com/radium-2_69a6531826cc4f0009c65926): tagline, description, features, platforms, credits, feedback line. It is the best listing so far, not a perfect one. The repo copy at `SterlingEly/Radium2` STORE_LISTING.md mirrors it.
+- **Template:** new listings and future update drafts start from the live Radium 2 listing on repebble (https://apps.repebble.com/radium-2-radial-bar-graph_69a6531826cc4f0009c65926): tagline, description, features, platforms, credits, feedback line. It is the best listing so far, not a perfect one. The repo copy at `SterlingEly/Radium2` STORE_LISTING.md mirrors it.
 - **Status of this file:** unpublished, so no "DRAFT" label (Sterling, 2026-10-24). After publication this file holds update drafts only.
 - **Framing (decided 2026-10-24):** follows the Radium 2 pattern. Bar Graph was designed by Sterling years ago, implemented by others, and has now been fully rebuilt and expanded by Sterling & Claude. The credits timeline carries the attribution.
 - **No ring:** `main.c` has no ring, battery, or steps code, and Sterling leans toward no ring (2026-10-12). The listing makes no ring claim.

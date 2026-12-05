@@ -401,7 +401,8 @@ Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were 
 | [TallBoy](https://github.com/SterlingEly/TallBoy) | Sibling face: oversized vector digits, step pace as background color. In development. |
 | [Monogram](https://github.com/SterlingEly/Monogram) | Sibling concept: monogram-style digits. Deferred (2026-10-24). |
 | [Pixel Sampler](https://github.com/SterlingEly/PixelSampler) | Reference app for Pebble fonts, colors and platforms. Released. |
-| [distantcam/Watchface-BarGraph](https://github.com/distantcam/Watchface-BarGraph) | The 2013–2014 original; this repo's fork parent. |
+| [distantcam/Watchface-BarGraph](https://github.com/distantcam/Watchface-BarGraph) | The 2013–2014 original; this repo's fork parent. Its store listing is still live: [Pebble App Store](https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) · [Rebble App Store](https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5). |
+| [distantcam/pebble](https://github.com/distantcam/pebble/tree/master/bargraph) | Cameron's April 2013 collection repo with the first Bar Graph implementation (`bargraph/`). |
 
 ## Source of truth and external links
 
@@ -409,12 +410,14 @@ Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were 
 |---|---|
 | This repository | https://github.com/SterlingEly/BarGraph2 |
 | Bar Graph 2 store listing | not yet published; see `STORE_LISTING.md` |
-| Original Bar Graph (2014) on the Rebble stores | https://apps.repebble.com/en_US/application/5305a587b704cb4e7d0000e5 · https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5 |
+| Original Bar Graph (Cameron MacFarland, 2014) | Pebble App Store https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5 · Rebble App Store https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5 (older Pebble App Store route to the same listing: https://apps.repebble.com/en_US/application/5305a587b704cb4e7d0000e5) |
 | Original source | https://github.com/distantcam/Watchface-BarGraph and the earlier https://github.com/distantcam/pebble/tree/master/bargraph |
 | CloudPebble | https://cloudpebble.repebble.com |
-| Radium 2 live listing (store-copy template) | https://apps.repebble.com/radium-2_69a6531826cc4f0009c65926 |
+| Radium 2 live listing (store-copy template) | Pebble App Store https://apps.repebble.com/radium-2-radial-bar-graph_69a6531826cc4f0009c65926 · Rebble App Store https://apps.rebble.io/en_US/application/69a6531826cc4f0009c65926 |
 
 ## Last updated
+
+2026-12-05 (Claude) — Store links: the original Bar Graph's Pebble App Store and Rebble App Store listings are named as such and linked from Related projects, external links, README and STORE_LISTING (the listing's credits now end with a link to the original); Radium 2 links moved to its current Pebble App Store page. Docs only.
 
 2026-12-04 — Settings page moved onto the settings kit shared with Radium 2 and TallBoy (same sections and reply; regression-checked over 24 cases); `index.js` passes the platform name. Built 7/7; `node tests/pkjs.test.js` passes.
 
