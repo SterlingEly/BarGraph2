@@ -164,7 +164,7 @@ function buildUrl(platform, current) {
     title: 'Bar Graph 2',
     // Bar Graph's theme: its green-teal accent, and the title underlined by two short bars, one per column,
     // like the face's hour and minute bars.
-    theme: { accent: '#22aa88', ink: '#ffffff',
+    theme: { accent: '#22aa88', ink: '#000000',   // black ink: 7:1 on this teal (white was under 3:1)
              css: 'h1{font-weight:800}'
                 + 'h1:after{content:"";display:block;width:64px;height:6px;margin:6px 0 8px;'
                 + 'background:linear-gradient(90deg,#22aa88 46%,transparent 46%,transparent 54%,#22aa88 54%)}' },
