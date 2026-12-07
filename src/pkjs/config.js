@@ -126,7 +126,7 @@ function buildUrl(platform, current) {
                + 'and five minutes in the tip color.'))
       + K.section('Presets', K.presetGrid(presetRows)) + K.section('Colors', colorTree)
     : K.section('Display',
-        K.toggle('InvertBW', 'Black on white', s.InvertBW)
+        K.caption('Theme') + K.radios('inv', [{ label: 'White on black', value: 0 }, { label: 'Black on white', value: 1 }], s.InvertBW ? 1 : 0)
         + K.toggle('ShowTrack', 'Show unfilled track', s.ShowTrack)
         + K.note('The unfilled track is gray on black & white watches (experimental).'));
   var body = K.header('Bar Graph', '2')
@@ -155,7 +155,7 @@ function buildUrl(platform, current) {
     + 'function applyPreset(i){for(var j=0;j<KEYS.length;j++)COLORS[KEYS[j]]=PRESETS[i][j];K.paintAll();}'
     + 'function has(id){return !!document.getElementById(id);}'
     + 'function save(){var o={},k;for(k in COLORS)o[k]=COLORS[k];'
-    +   'o.InvertBW=has("InvertBW")?!!tog("InvertBW"):SAVED.InvertBW;'
+    +   'o.InvertBW=document.querySelector(\'input[name="inv"]\')?rad("inv")===1:SAVED.InvertBW;'
     +   'o.ShowTrack=has("ShowTrack")?!!tog("ShowTrack"):SAVED.ShowTrack;'
     +   'o.Show24h=!!tog("Show24h");K.close(o);}'
     + 'K.paintAll();';
