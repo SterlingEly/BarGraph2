@@ -42,13 +42,16 @@ function load(stored) {
 }
 
 // 1. Damaged or odd saved settings: 'ready' and 'showConfiguration' must not
-//    throw, must send nothing, and must open the page with empty settings.
+//    throw, must send nothing, and must open the page with empty settings, except the 24-hour bar, which shows
+//    the phone's clock style until something is saved (a boolean either way).
 [null, '', 'null', '42', '"text"', '[1,2]', '{not json'].forEach(function (stored) {
   var h = load(stored);
   h.handlers.ready();
   h.handlers.showConfiguration();
   assert.strictEqual(h.sent.length, 0, 'nothing sent for stored ' + stored);
-  assert.deepStrictEqual(h.opened[0].settings, {}, 'empty settings for stored ' + stored);
+  var opened = h.opened[0].settings;
+  assert.deepStrictEqual(Object.keys(opened), ['Show24h'], 'only the 24h guess for stored ' + stored);
+  assert.strictEqual(typeof opened.Show24h, 'boolean');
 });
 
 // 2. Odd replies from the page: cancelled, empty, non-object JSON, bad

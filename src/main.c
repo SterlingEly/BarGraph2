@@ -172,7 +172,9 @@ static void prv_default_settings(void) {
   s_settings.MinuteDim   = GColorDarkGray;
   s_settings.InvertBW    = false;
   s_settings.ShowTrack   = false;   // classic look: no track, no tip
-  s_settings.Show24h     = false;
+  // First run follows the watch's own clock setting (2026-12-07; it was always 12h). Once saved, the page's
+  // "24-hour bar" toggle wins, so a 24h watch can still keep the 12-slot bar.
+  s_settings.Show24h     = clock_is_24h_style();
   s_settings.HourTip     = GColorLightGray;  // likewise; these match the page's Classic preset
   s_settings.MinuteTip   = GColorLightGray;
 }
