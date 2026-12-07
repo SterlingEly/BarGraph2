@@ -4,6 +4,13 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Design calls (2026-12-07)
+- **Tips:** each preset's tips now share one color for both bars, and must stand 1.8:1 apart from the fill (was 1.3:1, which let white tips through on bright green and cyan, where they were hard to see). Sapphire, Ocean, Neon and Prism take the closest of the four candidates; Custom colors still sets each tip by hand.
+- **24-hour bar:** with nothing saved, the watch starts from its own 12/24-hour setting and the settings page from the phone's clock (before, always 12-hour). Once saved, the toggle wins.
+- **Black & white theme:** two radios, White on black / Black on white, as on the sibling faces. Same setting underneath.
+- **Settings page contrast:** black text on the teal accent (Save button, selected controls) and lighter helper text.
+- Built for all seven platforms with SDK 4.47.3; `node tests/pkjs.test.js` passes. Not yet checked on a phone or a watch.
+
 ### Colors: the shared presets and a "Track and tip" style (2026-12-04, internal v2.28)
 - **Presets:** the 32 color schemes every face now shares (from the settings kit, version 2), in four rows of eight in spectrum order: Dark, Light, Color and Special. Classic (white on black, the 2013 look) is in the Dark row and stays the default. The old Bar Graph-only presets are gone.
 - **Track and tip:** a new switch on every watch, off by default (the classic look). On a color watch it draws the unfilled part of each bar in its dim color and the top block of each fill (the current hour, the current five minutes) in a tip color, so "now" stands out. On a black & white watch it is the gray unfilled track, as before. Two new colors, Hour tip and Minute tip (appKeys 13 and 14), under "Tips" in the color tree.

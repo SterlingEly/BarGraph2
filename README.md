@@ -23,7 +23,8 @@ Development captures, from the 2013 original to the October 2026 layouts, are in
 - Twelve color settings on color watches (background, date, hour and minute digits, lines, filled bars, tips and unfilled bars), set one by one or by group from a 64-color palette
 - 32 color presets in four rows (Dark, Light, Color, Special), the same set Radium 2, TallBoy and Monogram offer; the default is the classic white on black
 - "Track and tip", off by default: the unfilled part of each bar in a dim color and the current hour and five minutes in a tip color (on black-and-white watches, a gray unfilled track, experimental)
-- On black-and-white watches: Invert
+- On black-and-white watches: White on black or Black on white
+- The 24-hour bar starts from the watch's own 12/24-hour setting; the toggle wins once saved
 - Layouts tuned for all seven Pebble platforms, including the round screens
 
 No battery or step ring: the original face had none, and the rebuild keeps it pure time. (Adding one is still an open question.)
