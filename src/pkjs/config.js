@@ -35,8 +35,8 @@ var KEYS_ORDER = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigit
 //   hour bar   = lH: filled slots and graduation lines; digits too, unless lH is too faint on bg (then tt)
 //   minute bar = lM, the same way
 //   unfilled   = dH / dM (the dim track, shown with "Track and tip" on)
-//   tips       = the top slot of each fill: white or black (tt) when it stands apart from both the fill and the
-//                track, else a muted gray; see tipFor()
+//   tips       = the top slot of each fill: one color for both bars, white or black (tt) when it stands apart
+//                from both fills and both tracks, else a gray or the opposite; see tipFor()
 // ----------------------------------------------------------------
 function lum(hex) {   // relative luminance of '#rrggbb' (WCAG)
   var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function(v) {
@@ -49,18 +49,24 @@ function readable(bg) {   // the first color that reads on bg at 3:1 or more; th
   for (var i = 1; i < arguments.length - 1; i++) if (contrast(arguments[i], bg) >= 3) return arguments[i];
   return arguments[arguments.length - 1];
 }
-// A tip must show against the fill below it and the dim track above it. Candidates, in order: the time color
-// (white on dark themes, black on light ones), a muted gray, the opposite of the time color, the other gray. The
-// first that differs from the fill (1.3:1; white on bright green is only 1.4:1 but reads clearly, as a
-// different hue) and stands 2:1 apart from the track wins; failing that, whichever stands furthest apart.
-function tipFor(t, lit, dim) {
+// A tip must show against the fill below it and the dim track above it, and one tip color serves both bars, so
+// the current hour and the current five minutes read as a pair. Candidates, in order: the time color (white on
+// dark themes, black on light ones), a muted gray, the opposite of the time color, the other gray. The first that
+// stands 1.8:1 apart from BOTH fills and 2:1 apart from BOTH tracks wins; failing that, whichever comes closest.
+// (Before 2026-12-07 the fill threshold was 1.3:1 and each bar picked its own tip: white on bright green or cyan
+// passed at 1.4:1 but was hard to see on the watch, and some presets got a white hour tip beside a gray minute.)
+// Four presets can't reach the threshold with any of the four (Sapphire, Ocean, Neon, Prism); they take the
+// closest, and Custom colors can always set the tips by hand.
+var TIP_VS_FILL = 1.8, TIP_VS_TRACK = 2;
+function tipFor(t) {
   var dark = t.tt === '#ffffff';
   var cands = [t.tt, dark ? '#aaaaaa' : '#555555', dark ? '#000000' : '#ffffff', dark ? '#555555' : '#aaaaaa'];
   var best = cands[0], bestScore = -1;
   for (var i = 0; i < cands.length; i++) {
-    var vsLit = contrast(cands[i], lit), vsDim = contrast(cands[i], dim);
-    if (vsLit >= 1.3 && vsDim >= 2) return cands[i];
-    var score = Math.min(vsLit / 1.3, vsDim / 2);
+    var vsLit = Math.min(contrast(cands[i], t.lH), contrast(cands[i], t.lM));
+    var vsDim = Math.min(contrast(cands[i], t.dH), contrast(cands[i], t.dM));
+    if (vsLit >= TIP_VS_FILL && vsDim >= TIP_VS_TRACK) return cands[i];
+    var score = Math.min(vsLit / TIP_VS_FILL, vsDim / TIP_VS_TRACK);
     if (score > bestScore) { best = cands[i]; bestScore = score; }
   }
   return best;
@@ -69,7 +75,7 @@ var PRESETS = K.THEMES.map(function(t, i) {
   if (i === 3) return { label: 'Classic', v: ['#000000', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff',
                                               '#ffffff', '#ffffff', '#555555', '#555555', '#aaaaaa', '#aaaaaa'] };
   return { label: t.label, v: [t.bg, t.tt, readable(t.bg, t.lH, t.tt), readable(t.bg, t.lM, t.tt), t.lH, t.lM,
-                               t.lH, t.lM, t.dH, t.dM, tipFor(t, t.lH, t.dH), tipFor(t, t.lM, t.dM)] };
+                               t.lH, t.lM, t.dH, t.dM, tipFor(t), tipFor(t)] };
 });
 
 function buildUrl(platform, current) {
