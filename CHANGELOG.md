@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Cleanups (2026-12-09; emulator only)
+- **No health permission:** `health` dropped from `appinfo.json`. Nothing has used it since the steps ring was removed in April 2026, and Sterling doesn't want the face asking for anything it doesn't need.
+- **Saved settings size check:** `prv_load_settings()` reads only the two sizes this face has ever written (the current struct, and the one before the tip colors). A record of any other size is ignored and the defaults stay, instead of being read as stray colors.
+
 ### Docs pass, settings kit v3 (2026-12-09)
 - **Docs brought current:** internal version v2.28, round Quick View squishes (since 2026-12-04), the settings kit shared by four faces, 12 color slots and the hour-bar wording in the store listing, and the known-issues list in `PROJECT_CONTEXT.md` (fixed items removed, open ones kept).
 - **Settings kit v3** (shared with Radium 2, TallBoy and Monogram): a platform the page doesn't recognize is no longer offered heart rate; it is still offered color. Bar Graph shows no heart rate, so its page is unchanged.

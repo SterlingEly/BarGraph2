@@ -9,7 +9,7 @@
   "projectType": "native",
   "enableMultiJS": true,
   "watchapp": { "watchface": true },
-  "capabilities": ["configurable", "health"],
+  "capabilities": ["configurable"],
   "targetPlatforms": [
     "aplite", "basalt", "chalk", "diorite", "emery", "flint", "gabbro"
   ],

@@ -1,4 +1,5 @@
 #include <pebble.h>
+#include <stddef.h>   // offsetof, for the stored-settings size check
 
 // ============================================================
 // Bar Graph 2 — main.c  (internal v2.28)
@@ -184,9 +185,19 @@ static void prv_save_settings(void) {
 }
 
 // Defaults first, then whatever was saved; a missing key leaves the defaults.
+//
+// Only two stored sizes are read: the current struct, and the one from before the two tip colors were
+// appended on 2026-12-04 (everything up to HourTip). The older record is a prefix of the new one, so
+// reading it fills the old fields and leaves the tip defaults in place. Any other size is not a
+// layout this face ever wrote (a corrupt or foreign record), so it is ignored and the defaults stay,
+// rather than being read as colors that might draw the face black on black.
 static void prv_load_settings(void) {
   prv_default_settings();
-  persist_read_data(SETTINGS_KEY, &s_settings, sizeof(s_settings));
+  if (!persist_exists(SETTINGS_KEY)) return;
+  int size = persist_get_size(SETTINGS_KEY);
+  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, HourTip)) {
+    persist_read_data(SETTINGS_KEY, &s_settings, size);
+  }
 }
 
 // Colors resolved for one frame, so the draw code never needs to know whether

@@ -35,7 +35,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | Does the v2.27 unit layout look right on every platform? | Untested by eye | Emulator screenshots, then Sterling's review |
 | Battery/step ring? | Sterling leaning **no ring** (2026-10-12); he floated two small vertical bars in the side gutters, or widening the graph into the gutters instead. The v2.27 unit layout already widened the bars a little. | Sterling's call |
 | Gray unfilled track on black-and-white watches (`ShowTrack`) | Implemented, labelled experimental; `GColorDarkGray`/`GColorLightGray` on 1-bit screens has not been seen on a real watch | Emulator screenshot, then a real aplite/diorite/flint |
-| `health` capability in `appinfo.json` | Declared since March 2026 but unused (the ring was removed) | Sterling: removing it changes the manifest and what users are asked to allow |
+| `health` capability in `appinfo.json` | **Removed 2026-12-09** on Sterling's word ("don't wanna ask for stuff we don't need"): nothing has used health since the steps ring went in April 2026, so the face no longer asks for it | — |
 | Timeline Quick View | **Rect screens squish (2026-12-03).** Sterling saw emulator prototypes and chose the squish that labels every other line ("looks like it works"). The bar tops stay put, the 12 slots shrink to fit above the peek, the hour and minute labels thin to every other line and the date is hidden. Round screens squish the same way since 2026-12-04 (bar tops and widths unchanged; seen in the gabbro emulator) | A look on a watch |
 | License | GPL-3.0-or-later for code (`LICENSE`), CC BY-SA 4.0 for images and docs (README, "License"); added 2026-12-03 | — |
 | Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; probably stale. Its settings-parser fix was rewritten fresh on `master` (`0854ca6`); not merged | Check anything else against current `master` before using it |
@@ -47,8 +47,6 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 - If the phone cannot report the platform, the settings page shows the color section, even on a black-and-white watch (by design in the shared settings kit: offering color costs nothing on a B&W watch; since kit v3 such a page is not offered heart rate, which Bar Graph doesn't use anyway).
 - Settings page keyboard focus (shared kit, BG2-LUM-03): presets and swatches can't be reached by keyboard yet; planned for one later kit pass.
 - Not tested anywhere: 24-hour mode since the unit layout, the config page on a real phone, settings surviving an app upgrade from a pre-v2.23 build (the new `SETTINGS_KEY` 2 means old settings are dropped by design).
-- (Arlo review, 2026-12-03) `appinfo.json` still declares the `health` capability, but nothing in the code uses health since the steps ring was removed (2026-04-01). Declaring it invites a permission the face never uses; drop it from `capabilities`.
-- (Arlo review, 2026-12-03) `prv_load_settings` ignores the return size of `persist_read_data`. Checking it against `sizeof(BarSettings)` would make a mismatched stored struct fail visibly instead of silently blending defaults with stale bytes.
 - (Arlo review, 2026-12-03) `draw_round` derives `r` from `w` but centres its chords on `h/2`. Correct for chalk and gabbro (both square); it would break quietly on a non-square round screen, if one ever ships.
 
 **Pending device checks:** every platform on a physical watch; config page and AppMessage on a phone; the gray track on 1-bit screens.
@@ -139,7 +137,7 @@ SterlingEly/BarGraph2 (master)
 - Message keys are an `"appKeys": { "Name": number }` object. The array form `"messageKeys": [...]` generated no `MESSAGE_KEY_*` constants in CloudPebble (build failure, March/April 2026).
 - No `"resources"` / `"media"` block: it caused "Unsupported published resource type" errors.
 - No tilde (`~`) in resource file names: it broke CloudPebble's GitHub import (menu icons renamed 2026-03-08).
-- Current SDKs accept this old manifest format for this face as of 2026-12-03 (with `capabilities: ["configurable", "health"]`). If a future SDK requires manifest v2, a health app must declare `"usesPermissions": ["Health"]`; a `data:` settings page needs no permission.
+- Current SDKs accept this old manifest format for this face as of 2026-12-03 (with `capabilities: ["configurable"]`; `health` was dropped 2026-12-09 as unused). The face asks for no permissions: it reads no health data, location or network, and a `data:` settings page needs none.
 
 **Committing:** binary files (images) go in with git and are checked with `file` afterwards; a GitHub connector once stored two icons as base64 text (fixed in `4fde4fb`). Claude's commit subjects start with `[claude]`.
 
@@ -260,7 +258,7 @@ System fonts only (no resources).
 
 `prv_pal()` resolves these into a `Pal` each frame. On aplite, diorite and flint (`PBL_BW`) the twelve colors are ignored: foreground and background come from `InvertBW`, and the track is gray only with `ShowTrack`. On color watches with `ShowTrack` off, the dims resolve to the background and the tips to the fill colors, so nothing extra is drawn.
 
-`HourTip` and `MinuteTip` were appended to the end of `BarSettings` without bumping `SETTINGS_KEY`: `persist_read_data()` copies only the bytes that were saved, so an older saved struct fills every field but the two new ones, which keep their defaults. Fields may only ever be added at the end this way; reordering or removing still needs a new key.
+`HourTip` and `MinuteTip` were appended to the end of `BarSettings` without bumping `SETTINGS_KEY`: `persist_read_data()` copies only the bytes that were saved, so an older saved struct fills every field but the two new ones, which keep their defaults. Since 2026-12-09 `prv_load_settings()` reads only those two known sizes (the current struct, and the 13-byte one up to `HourTip`); any other size is ignored and the defaults stay. Fields may only ever be added at the end this way, and each new size must be added to that check; reordering or removing still needs a new key.
 
 ### Phone ↔ watch contract
 
