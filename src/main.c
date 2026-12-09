@@ -671,7 +671,22 @@ static void prv_read_bool(DictionaryIterator *iter, uint32_t key, bool *out) {
 // index.js resends the saved set each time the face starts with the phone
 // connected. A key that is missing leaves its current value. The message keys
 // are generated from appKeys in appinfo.json; never renumber them.
+//
+// The resend on every start usually carries exactly what is already saved, so
+// the settings are written to flash only when something actually changed
+// (2026-12-09). Flash has a limited number of writes; there is no reason to
+// spend one per launch.
+// True if two settings blocks hold the same bytes. A plain loop because the
+// Pebble SDK doesn't export memcmp (it links, then fails at the last step).
+static bool prv_settings_equal(const BarSettings *a, const BarSettings *b) {
+  const uint8_t *pa = (const uint8_t *)a, *pb = (const uint8_t *)b;
+  for (size_t i = 0; i < sizeof(BarSettings); i++) if (pa[i] != pb[i]) return false;
+  return true;
+}
+
 static void inbox_received(DictionaryIterator *iter, void *context) {
+  BarSettings before;
+  memcpy(&before, &s_settings, sizeof(before));   // byte copy, so the compare below sees identical padding
   prv_read_color(iter, MESSAGE_KEY_BackgroundColor,  &s_settings.Background);
   prv_read_color(iter, MESSAGE_KEY_DateColor,        &s_settings.Date);
   prv_read_color(iter, MESSAGE_KEY_HourDigitColor,   &s_settings.HourDigit);
@@ -687,8 +702,18 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   prv_read_bool(iter,  MESSAGE_KEY_InvertBW,         &s_settings.InvertBW);
   prv_read_bool(iter,  MESSAGE_KEY_ShowTrack,        &s_settings.ShowTrack);
   prv_read_bool(iter,  MESSAGE_KEY_Show24h,          &s_settings.Show24h);
-  prv_save_settings();
-  layer_mark_dirty(s_canvas_layer);
+  if (!prv_settings_equal(&before, &s_settings)) {
+    prv_save_settings();
+    layer_mark_dirty(s_canvas_layer);
+  }
+}
+
+// A message the watch couldn't take (inbox full, Bluetooth hiccup during the
+// resend at start). Nothing to undo: the face keeps its current settings and
+// the phone resends them next time the face starts. Logged so a lost settings
+// message shows up in the app logs instead of vanishing.
+static void inbox_dropped(AppMessageResult reason, void *context) {
+  APP_LOG(APP_LOG_LEVEL_WARNING, "Settings message dropped (reason %d)", (int)reason);
 }
 
 #if !defined(PBL_PLATFORM_APLITE)
@@ -710,7 +735,9 @@ static void window_load(Window *window) {
 }
 
 static void window_unload(Window *window) {
+#if !defined(PBL_PLATFORM_APLITE)  // same guard as the subscribe in window_load
   unobstructed_area_service_unsubscribe();
+#endif
   layer_destroy(s_canvas_layer);
 }
 
@@ -732,7 +759,8 @@ static void init(void) {
   tick_handler(localtime(&now), MINUTE_UNIT);
   tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
   app_message_register_inbox_received(inbox_received);
-  // Inbox: 13 small integer tuples need about 150 bytes; 256 leaves room.
+  app_message_register_inbox_dropped(inbox_dropped);
+  // Inbox: the 15 small integer tuples of a full Save need about 170 bytes; 256 leaves room.
   // Outbox: the watch never sends, so it stays small.
   app_message_open(256, 64);
 }

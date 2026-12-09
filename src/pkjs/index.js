@@ -47,19 +47,44 @@ function load() {
   try { return asSettings(JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) { return {}; }
 }
 
+// The checks every value must pass before it is saved or sent: a color is
+// "#rrggbb", and a boolean is true/false (or 1/0, the form the watch uses).
+// Anything else, such as the string "false" or an array, is not a setting.
+// It used to count as "on" simply because it is truthy (2026-12-09 fix).
+function isColor(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v); }
+function isBool(v) { return v === true || v === false || v === 1 || v === 0; }
+
+// Called through Object.prototype so a settings key named "hasOwnProperty"
+// cannot break the check.
+function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+// `incoming` laid over `base`, keeping only values that pass the checks above.
+// A bad value leaves the setting as it was in `base`, so one damaged field
+// never wipes or flips a good saved one.
+function merge(base, incoming) {
+  var out = {}, i, k;
+  for (k in base) if (has(base, k)) out[k] = base[k];
+  for (i = 0; i < COLOR_KEYS.length; i++) {
+    k = COLOR_KEYS[i];
+    if (has(incoming, k) && isColor(incoming[k])) out[k] = incoming[k];
+  }
+  for (i = 0; i < BOOL_KEYS.length; i++) {
+    k = BOOL_KEYS[i];
+    if (has(incoming, k) && isBool(incoming[k])) out[k] = !!incoming[k];
+  }
+  return out;
+}
+
 // Settings object -> AppMessage dictionary. Only well-formed values are
-// sent ("#rrggbb" colors, booleans); anything else is left out, and the watch
-// keeps its current value for a missing key.
+// sent; anything else is left out, and the watch keeps its current value for
+// a missing key.
 function toMessage(s) {
   var m = {}, i;
   for (i = 0; i < COLOR_KEYS.length; i++) {
-    var c = s[COLOR_KEYS[i]];
-    if (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)) m[COLOR_KEYS[i]] = parseInt(c.slice(1), 16);
+    if (isColor(s[COLOR_KEYS[i]])) m[COLOR_KEYS[i]] = parseInt(s[COLOR_KEYS[i]].slice(1), 16);
   }
   for (i = 0; i < BOOL_KEYS.length; i++) {
-    // Called through Object.prototype so a settings key named
-    // "hasOwnProperty" cannot break the check.
-    if (Object.prototype.hasOwnProperty.call(s, BOOL_KEYS[i])) m[BOOL_KEYS[i]] = s[BOOL_KEYS[i]] ? 1 : 0;
+    if (has(s, BOOL_KEYS[i]) && isBool(s[BOOL_KEYS[i]])) m[BOOL_KEYS[i]] = s[BOOL_KEYS[i]] ? 1 : 0;
   }
   return m;
 }
@@ -92,12 +117,15 @@ Pebble.addEventListener('showConfiguration', function () {
 
 // The page closes with pebblejs://close#<URI-encoded JSON>. An empty or
 // unparseable response (for example when the page is closed without saving),
-// or JSON that is not a settings object, changes nothing.
+// or JSON that is not a settings object, changes nothing. Otherwise the good
+// values are laid over what was saved (see merge) and the result is saved and
+// sent.
 Pebble.addEventListener('webviewclosed', function (e) {
   if (!e || !e.response) return;
   var s;
   try { s = JSON.parse(decodeURIComponent(e.response)); } catch (err) { return; }
   if (asSettings(s) !== s) return;
+  s = merge(load(), s);
   try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (err2) {}
   send(s);
 });

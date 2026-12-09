@@ -75,4 +75,23 @@ var again = load(h.saved[0]);
 again.handlers.ready();
 assert.deepStrictEqual(again.sent.pop(), expected);
 
+// 4. Bad values in a reply (BG2-LUM-01): strings, arrays and malformed
+//    colors are not settings. They are neither saved nor sent, and the last
+//    good saved value for that key is kept.
+var b = load(JSON.stringify({ BackgroundColor: '#112233', ShowTrack: true, Show24h: false }));
+b.handlers.webviewclosed({ response: encodeURIComponent(JSON.stringify(
+  { ShowTrack: 'false', Show24h: '0', InvertBW: [], BackgroundColor: '#zzzzzz', DateColor: '#ABCDEF' })) });
+assert.deepStrictEqual(b.sent.pop(), { BackgroundColor: 0x112233, DateColor: 0xabcdef, ShowTrack: 1, Show24h: 0 });
+assert.deepStrictEqual(JSON.parse(b.saved.pop()),
+  { BackgroundColor: '#112233', ShowTrack: true, Show24h: false, DateColor: '#ABCDEF' });
+
+// 5. The page builder (ARLO-BAR-02): a damaged saved value can't end the
+//    page's inline script early, and a non-color value falls back to the default.
+var buildUrl = require('../src/pkjs/config.js').buildUrl;
+var url = buildUrl('basalt', { BackgroundColor: '</script><b>x', ShowTrack: true });
+var html = decodeURIComponent(url.slice(url.indexOf(',') + 1));
+assert.strictEqual(html.split('</script>').length - 1, (html.match(/<script/g) || []).length,
+  'only real script tags are closed');
+assert.ok(html.indexOf('<b>x') < 0, 'damaged value not echoed into the page');
+
 console.log('Bar Graph 2 pkjs tests passed');

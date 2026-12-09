@@ -135,11 +135,18 @@ function buildUrl(platform, current) {
                         + K.note('The hour bar fills across 24 hours instead of 12.'));
 
   // Page script. A value the page doesn't show (Invert on a color watch) is sent back as saved.
+  // Saved colors that aren't "#rrggbb" (damaged storage) fall back to the default, so nothing odd reaches the page.
   var colors = {};
-  for (var i = 0; i < KEYS_ORDER.length; i++) colors[KEYS_ORDER[i]] = String(s[KEYS_ORDER[i]]).toLowerCase();
-  var script = 'var SAVED=' + JSON.stringify({ InvertBW: !!s.InvertBW, ShowTrack: !!s.ShowTrack }) + ';'
-    + 'var PRESETS=' + JSON.stringify(presets) + ',KEYS=' + JSON.stringify(KEYS_ORDER) + ';'
-    + 'COLORS=' + JSON.stringify(colors) + ';'
+  for (var i = 0; i < KEYS_ORDER.length; i++) {
+    var c = String(s[KEYS_ORDER[i]]).toLowerCase();
+    colors[KEYS_ORDER[i]] = /^#[0-9a-f]{6}$/.test(c) ? c : String(DEFAULTS[KEYS_ORDER[i]]).toLowerCase();
+  }
+  // Data goes into the page's inline <script> as JSON. JSON doesn't escape "<", so a stored "</script>" would end
+  // the script early; writing "<" as \u003c keeps it a plain character inside the string (2026-12-09).
+  var json = function (v) { return JSON.stringify(v).replace(/</g, '\\u003c'); };
+  var script = 'var SAVED=' + json({ InvertBW: !!s.InvertBW, ShowTrack: !!s.ShowTrack }) + ';'
+    + 'var PRESETS=' + json(presets) + ',KEYS=' + json(KEYS_ORDER) + ';'
+    + 'COLORS=' + json(colors) + ';'
     + 'CASCADE={TextAll:["DateColor","HourDigitColor","MinuteDigitColor"],DigitsAll:["HourDigitColor","MinuteDigitColor"],'
     +   'FilledAll:["HourLitColor","MinuteLitColor"],TipsAll:["HourTipColor","MinuteTipColor"],UnfilledAll:["HourDimColor","MinuteDimColor"],'
     +   'LinesAll:["HourLineColor","MinuteLineColor"]};'

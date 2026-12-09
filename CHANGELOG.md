@@ -4,6 +4,12 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Settings robustness (2026-12-09; built 7/7, emulator only)
+- **Fewer flash writes:** the phone resends the saved settings every time the face starts, and the watch used to write them to flash each time. It now writes only when a value actually changed.
+- **Bad values are ignored:** a setting that isn't a real color or a true/false (damaged phone storage) is no longer read as "on" or sent; the last good value stays. A stored value can't break the settings page's script either.
+- **Dropped messages are logged** instead of vanishing silently.
+- Checked: `node tests/pkjs.test.js` covers the new cases; basalt emulator applies a new background, ignores a repeat, and switches back.
+
 ### Cleanup (2026-12-09)
 - Removed the `pebble-autoconfig` submodule. Cameron added it in March 2014 for the original build's settings page; its Google Code address died with Google Code, nothing in the 2026 code uses it, and a recursive clone stalled on it. The 2014 code stays in git history.
 
