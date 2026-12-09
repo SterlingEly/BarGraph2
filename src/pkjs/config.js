@@ -56,7 +56,7 @@ function readable(bg) {   // the first color that reads on bg at 3:1 or more; th
 // stands 1.8:1 apart from BOTH fills and 2:1 apart from BOTH tracks wins; failing that, whichever comes closest.
 // (Before 2026-12-07 the fill threshold was 1.3:1 and each bar picked its own tip: white on bright green or cyan
 // passed at 1.4:1 but was hard to see on the watch, and some presets got a white hour tip beside a gray minute.)
-// Four presets can't reach the threshold with any of the four (Sapphire, Ocean, Neon, Prism); they take the
+// Four presets can't reach the threshold with any of the four (Sapphire, Ocean, Neon, Fire & Ice); they take the
 // closest, and Custom colors can always set the tips by hand.
 var TIP_VS_FILL = 1.8, TIP_VS_TRACK = 2;
 function tipFor(t) {

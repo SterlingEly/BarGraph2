@@ -7,6 +7,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 ### Settings page keyboard use, kit 4 (2026-12-09; page script parsed, not browser-tested)
 - **Every color control works from a keyboard:** presets, row swatches, fold rows and the 64 palette cells are now focusable buttons with labels. Enter or Space picks, Escape closes the picker, and focus goes back to the swatch that opened it. Fold rows report open or closed (BG2-LUM-02, C11).
 
+### Fire & Ice preset (2026-12-09; built 7/7, page script tested)
+- **Fire & Ice replaces Prism** as the last preset in the Special row, at Sterling's request: orange hours and amber battery against cyan minutes and blue steps, white time, no purple. Prism was already red against cyan, so the two were merged into one. A preset only fills in colors, so anyone using Prism keeps their colors.
+
 ### Hour lines and "Cut lines into filled bars" (2026-12-09; built 7/7, emulator only)
 - **The fill no longer covers the line it has reached.** A finished hour used to cover its own top line, so the fill looked a pixel taller than its slot and spilled past the line (Sterling, from his emery and gabbro screenshots). The fill and the tip now take only the rows between that line and the 00 line, so the line stays lit across the top of the fill, on both bars and every platform.
 - **"Cut lines into filled bars"** (color watches, Style section, on by default): on is the classic look, lines inside a fill cut in the background color; off keeps every line in its own line color from end to end. Black & white watches always cut and don't show the switch. New appKey `CutLines` (15), appended to the saved settings, so existing settings carry over.
