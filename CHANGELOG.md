@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Colors that don't apply are hidden (2026-12-09; page script tested in jsdom)
+- **Tip colors hide while "Show tips" is off, and unfilled-bar colors while "Show unfilled bars" is off**, at Sterling's word: "options that are not relevant for a particular face should be hidden". The colors keep their values and are still saved.
+
 ### 12/24 hours from the watch (2026-12-09; built 7/7, emulator only)
 - **The hour bar follows the watch's own 12/24-hour setting**, like every face, at Sterling's word: "via watch setting (not face setting)". The "24-hour bar" switch is gone from the settings page and its appKey (`Show24h`, 12) is retired; its place in the saved settings stays, unused, so nothing else moves.
 

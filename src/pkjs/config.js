@@ -207,7 +207,15 @@ function buildUrl(platform, current) {
     +   'o.ShowTrack=has("ShowTrack")?!!tog("ShowTrack"):SAVED.ShowTrack;'
     +   'o.ShowTips=has("ShowTips")?!!tog("ShowTips"):SAVED.ShowTips;'
     +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;K.close(o);}'
-    + 'K.paintAll();';
+    // Hide what the switches make irrelevant (Sterling, 2026-12-09: "options that are not relevant ... should be
+    // hidden"): the Tips colors only with "Show tips" on, the Unfilled bars colors only with "Show unfilled bars" on.
+    // Hidden colors keep their values and are still saved; a preset still sets them.
+    + 'function vis(id,on){var e=document.getElementById(id);if(e)e.style.display=on?"":"none";}'
+    + 'function relevance(){var t=!has("ShowTips")||!!tog("ShowTips"),u=!has("ShowTrack")||!!tog("ShowTrack");'
+    +   'vis("fd-tips",t);vis("kd-tips",t);vis("fd-unfilled",u);vis("kd-unfilled",u);}'
+    + 'Array.prototype.forEach.call(document.querySelectorAll("#ShowTips,#ShowTrack"),'
+    +   'function(e){e.addEventListener("change",relevance);});'
+    + 'relevance();K.paintAll();';
 
   return K.dataUrl(K.page({
     title: 'Bar Graph 2',
