@@ -39,7 +39,6 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | Timeline Quick View | **Rect screens squish (2026-12-03).** Sterling saw emulator prototypes and chose the squish that labels every other line ("looks like it works"). The bar tops stay put, the 12 slots shrink to fit above the peek, the hour and minute labels thin to every other line and the date is hidden. Round screens squish the same way since 2026-12-04 (bar tops and widths unchanged; seen in the gabbro emulator) | A look on a watch |
 | License | GPL-3.0-or-later for code (`LICENSE`), CC BY-SA 4.0 for images and docs (README, "License"); added 2026-12-03 | — |
 | Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; probably stale. Its settings-parser fix was rewritten fresh on `master` (`0854ca6`); not merged | Check anything else against current `master` before using it |
-| `pebble-autoconfig` submodule | Leftover from the 2014 build (dead `http://code.google.com` URL); nothing uses it | Remove or repoint it when convenient (not done in a cleanup pass) |
 | `CONTEXT_SEED.md` | Deprecated March 2026 snapshot, kept for history | Keep or delete; nothing depends on it |
 
 **Bugs and risks found but not fixed** (see also "Known bugs and traps"):
@@ -102,7 +101,6 @@ SterlingEly/BarGraph2 (master)
 ├── CONTEXT_SEED.md      ← deprecated March 2026 snapshot, history only
 ├── appinfo.json         ← manifest: UUID, platforms, appKeys (message keys)
 ├── wscript              ← local SDK build script (CloudPebble uses its own)
-├── pebble-autoconfig    ← unused submodule left from the 2014 build
 ├── resources/images/    ← menu_icon_bw.png and menu_icon_color.png (Sterling's 2026 icons, not declared in the manifest)
 ├── tests/pkjs.test.js   ← phone-side settings tests: node tests/pkjs.test.js
 ├── docs/images/         ← development captures with an index README

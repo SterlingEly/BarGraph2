@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Cleanup (2026-12-09)
+- Removed the `pebble-autoconfig` submodule. Cameron added it in March 2014 for the original build's settings page; its Google Code address died with Google Code, nothing in the 2026 code uses it, and a recursive clone stalled on it. The 2014 code stays in git history.
+
 ### Design calls (2026-12-07)
 - **Tips:** each preset's tips now share one color for both bars, and must stand 1.8:1 apart from the fill (was 1.3:1, which let white tips through on bright green and cyan, where they were hard to see). Sapphire, Ocean, Neon and Prism take the closest of the four candidates; Custom colors still sets each tip by hand.
 - **24-hour bar:** with nothing saved, the watch starts from its own 12/24-hour setting and the settings page from the phone's clock (before, always 12-hour). Once saved, the toggle wins.
