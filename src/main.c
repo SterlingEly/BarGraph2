@@ -38,9 +38,10 @@
 //   unfilled part of each bar is background and every filled slot is one color.
 //   (The default colors are the Fire & Ice preset since 2026-12-09; the all-white
 //   Classic preset is one tap away.)
-//   "Track and tip" (ShowTrack on): the unfilled part is drawn in a dim color,
-//   and on color watches the top of each fill (the latest hour, the latest
-//   minute) takes a tip color, so "now" stands out.
+//   Two switches add to it, each on its own (one "Track and tip" switch until
+//   2026-12-09): "Show unfilled bars" (ShowTrack) draws the unfilled part in a
+//   dim color, and "Show tips" (ShowTips, color watches) gives the top of each
+//   fill (the latest hour, the latest minute) a tip color, so "now" stands out.
 // - Lines inside a filled bar are cut in the background color by default
 //   (the classic look, and always on two-color screens). "Cut lines into
 //   filled bars" off (CutLines, color watches) keeps every line in its own
@@ -155,20 +156,23 @@ typedef struct {
   GColor HourLit,    MinuteLit;     // filled part of each bar
   GColor HourDim,    MinuteDim;     // unfilled track (same as Background = no track)
   bool   InvertBW;                  // B&W watches only
-  bool   ShowTrack;                 // "Track and tip": draw the unfilled track (dim colors, or gray
-                                    // on B&W) and, on color watches, the tip of each fill
+  bool   ShowTrack;                 // "Show unfilled bars": draw the unfilled track (dim colors, or
+                                    // gray on B&W). Until 2026-12-09 it also drew the tips.
   bool   Show24h;                   // hour bar spans 24 hours instead of 12
-  GColor HourTip,    MinuteTip;     // top slot of each fill, when ShowTrack is on (added 2026-12-04)
+  GColor HourTip,    MinuteTip;     // top slot of each fill, when ShowTips is on (added 2026-12-04)
   bool   CutLines;                  // color watches: lines inside a filled bar are cut in the background
                                     // color (true, the classic look) or keep their line color (false).
                                     // Two-color screens always cut. Added 2026-12-09.
+  bool   ShowTips;                  // "Show tips", color watches: draw the tip of each fill in its tip
+                                    // color. Split from ShowTrack on 2026-12-09.
 } BarSettings;
 
 static BarSettings s_settings;
 
 // First-run settings. The colors are the Fire & Ice preset (red-orange hours against cyan minutes, digits and
 // tips a shade lighter than their bars), Bar Graph's color default since 2026-12-09 at Sterling's word; before,
-// it was Classic (all white on black, the 2013 look), still offered as a preset. "Track and tip" stays off, so the
+// it was Classic (all white on black, the 2013 look), still offered as a preset. "Show unfilled bars" and "Show
+// tips" stay off, so the
 // dims and tips aren't drawn until someone turns it on, and a first install shows plain filled bars like the
 // original. Black and white watches ignore all twelve colors (see prv_pal()). These must match DEFAULTS in
 // src/pkjs/config.js.
@@ -181,16 +185,17 @@ static void prv_default_settings(void) {
   s_settings.MinuteLine  = GColorCeleste;        // #aaffff
   s_settings.HourLit     = GColorOrange;
   s_settings.MinuteLit   = GColorCyan;
-  s_settings.HourDim     = GColorBulgarianRose;  // #550000, shown only with "Track and tip" on (ShowTrack)
+  s_settings.HourDim     = GColorBulgarianRose;  // #550000, shown only with "Show unfilled bars" on (ShowTrack)
   s_settings.MinuteDim   = GColorMidnightGreen;  // #005555
   s_settings.InvertBW    = false;
   s_settings.ShowTrack   = false;   // classic look: no track, no tip
   // First run follows the watch's own clock setting (2026-12-07; it was always 12h). Once saved, the page's
   // "24-hour bar" toggle wins, so a 24h watch can still keep the 12-slot bar.
   s_settings.Show24h     = clock_is_24h_style();
-  s_settings.HourTip     = GColorRajah;    // likewise only with "Track and tip"; the digits' shade of each bar
+  s_settings.HourTip     = GColorRajah;    // only with "Show tips" on (ShowTips); the digits' shade of each bar
   s_settings.MinuteTip   = GColorCeleste;
   s_settings.CutLines    = true;   // classic: lines inside a filled bar are cut in the background color
+  s_settings.ShowTips    = false;  // classic look: no tip
 }
 
 static void prv_save_settings(void) {
@@ -199,9 +204,10 @@ static void prv_save_settings(void) {
 
 // Defaults first, then whatever was saved; a missing key leaves the defaults.
 //
-// Only three stored sizes are read, one per layout this face has written: the current struct; the one
-// from before CutLines was appended on 2026-12-09 (everything up to CutLines); and the one from before
-// the two tip colors were appended on 2026-12-04 (everything up to HourTip). Each older record is a
+// Only four stored sizes are read, one per layout this face has written: the current struct; the one
+// from before ShowTips was appended on 2026-12-09 (everything up to ShowTips); the one from before
+// CutLines was appended earlier that day (everything up to CutLines); and the one from before the two
+// tip colors were appended on 2026-12-04 (everything up to HourTip). Each older record is a
 // prefix of the newer ones, so reading it fills the old fields and leaves the later defaults in place.
 // Any other size is not a layout this face ever wrote (a corrupt or foreign record), so it is ignored
 // and the defaults stay, rather than being read as colors that might draw the face black on black.
@@ -209,9 +215,11 @@ static void prv_load_settings(void) {
   prv_default_settings();
   if (!persist_exists(SETTINGS_KEY)) return;
   int size = persist_get_size(SETTINGS_KEY);
-  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, CutLines)
-      || size == (int)offsetof(BarSettings, HourTip)) {
+  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, ShowTips)
+      || size == (int)offsetof(BarSettings, CutLines) || size == (int)offsetof(BarSettings, HourTip)) {
     persist_read_data(SETTINGS_KEY, &s_settings, size);
+    // Saved before the split: one switch drew the track and the tips, so the tips follow it.
+    if (size != (int)sizeof(s_settings)) s_settings.ShowTips = s_settings.ShowTrack;
   }
 }
 
@@ -245,16 +253,12 @@ static Pal prv_pal(void) {
   p.hdig  = s_settings.HourDigit;   p.mdig  = s_settings.MinuteDigit;
   p.hline = s_settings.HourLine;    p.mline = s_settings.MinuteLine;
   p.hlit  = s_settings.HourLit;     p.mlit  = s_settings.MinuteLit;
-  if (s_settings.ShowTrack) {
-    // "Track and tip": the unfilled track in its dim colors, the top slot of
-    // each fill in its tip colors.
-    p.hdim = s_settings.HourDim;    p.mdim = s_settings.MinuteDim;
-    p.htip = s_settings.HourTip;    p.mtip = s_settings.MinuteTip;
-  } else {
-    // Classic: no track (unfilled = background) and no tip (tip = fill).
-    p.hdim = p.mdim = p.bg;
-    p.htip = p.hlit;  p.mtip = p.mlit;
-  }
+  // "Show unfilled bars": the unfilled track in its dim colors; off, unfilled = background (classic).
+  if (s_settings.ShowTrack) { p.hdim = s_settings.HourDim;  p.mdim = s_settings.MinuteDim; }
+  else                      { p.hdim = p.mdim = p.bg; }
+  // "Show tips": the top slot of each fill in its tip colors; off, tip = fill, so none is drawn (classic).
+  if (s_settings.ShowTips)  { p.htip = s_settings.HourTip;  p.mtip = s_settings.MinuteTip; }
+  else                      { p.htip = p.hlit;  p.mtip = p.mlit; }
   // Cut lines (the classic look) take the background color inside the fill; uncut ones keep their
   // own line color, so each line reads as one color from end to end. A line color that matches its
   // fill then simply disappears inside the fill, which is what that combination asks for.
@@ -435,7 +439,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   // ---- 3. Bar fills (cover the tick lines below the fill top; the line at the top stays, see prv_fill_bar) ----
   prv_fill_bar(ctx, pal.hlit, hx, bw, h_fill_top, bar_bot);
   prv_fill_bar(ctx, pal.mlit, mx, bw, m_fill_top, bar_bot);
-  // Tips ("Track and tip" only), drawn before the cuts so the graduation
+  // Tips ("Show tips" only), drawn before the cuts so the graduation
   // under each tip still shows as a gap.
   prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top,
                prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24));
@@ -751,6 +755,7 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   prv_read_bool(iter,  MESSAGE_KEY_InvertBW,         &s_settings.InvertBW);
   prv_read_bool(iter,  MESSAGE_KEY_ShowTrack,        &s_settings.ShowTrack);
   prv_read_bool(iter,  MESSAGE_KEY_CutLines,         &s_settings.CutLines);
+  prv_read_bool(iter,  MESSAGE_KEY_ShowTips,         &s_settings.ShowTips);
   prv_read_bool(iter,  MESSAGE_KEY_Show24h,          &s_settings.Show24h);
   if (!prv_settings_equal(&before, &s_settings)) {
     prv_save_settings();

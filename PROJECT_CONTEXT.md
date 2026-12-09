@@ -149,10 +149,10 @@ SterlingEly/BarGraph2 (master)
 
 One full-screen layer; `draw_layer()` clears to the background color and calls `draw_rect()` or `draw_round()`. The time is read once a minute (`MINUTE_UNIT`); every redraw is complete. Draw order inside each layout:
 
-1. **Unfilled track** for each bar, only when its color differs from the background (on color watches the track takes its dim color only with "Track and tip" on; off, it is the background).
+1. **Unfilled track** for each bar, only when its color differs from the background (on color watches the track takes its dim color only with "Show unfilled bars" on; off, it is the background).
 2. **Graduation lines** across each bar, plus the outward nubs (rect) or the outer ticks to the rim (round). No line in the gap between the bars or in the round centre column.
 3. **Top (12/60) and bottom (00) borders** with nubs (rect; round draws all thirteen lines in step 2).
-4. **Fills** (`prv_fill_bar()`): hour then minute, covering only the rows strictly between the fill's top and the 00 line, so the line the fill has reached stays visible; then the **tips** ("Track and tip" on, color watches): the top of each fill, from the fill's top down to where it stood one step ago (the previous hour, in 12- or 24-hour mode; the previous minute, so the minute tip is a one-minute sliver; until 2026-12-09 it ran down to the last 5-minute line), drawn in the tip color. Tips go before the cuts, so the line under a tip still shows.
+4. **Fills** (`prv_fill_bar()`): hour then minute, covering only the rows strictly between the fill's top and the 00 line, so the line the fill has reached stays visible; then the **tips** ("Show tips" on, color watches): the top of each fill, from the fill's top down to where it stood one step ago (the previous hour, in 12- or 24-hour mode; the previous minute, so the minute tip is a one-minute sliver; until 2026-12-09 it ran down to the last 5-minute line), drawn in the tip color. Tips go before the cuts, so the line under a tip still shows.
 5. **Lines inside the fill**: 1 px lines across the fill at each interior graduation, only where `ty > fill_top` (strictly inside the fill), in `pal.hcut` / `pal.mcut`: the background color (cut, the classic look) or, with `CutLines` off on a color watch, the line color. At `ty == fill_top` the line stays as the fill's top edge, in its line color. Using `>=` makes a separator appear one slot early.
 6. **24-hour mode:** extra half-slot lines in the hour fill (same cut color), so each of the 24 hours shows as its own block.
 7. **Digits**, then **the date**.
@@ -252,14 +252,15 @@ System fonts only (no resources).
 | `HourLit`, `MinuteLit` | #ff5500, #00ffff | filled part |
 | `HourDim`, `MinuteDim` | #550000, #005555 | unfilled track, drawn only with `ShowTrack` on (color watches) |
 | `InvertBW` | false | black-and-white watches only: black on white |
-| `ShowTrack` | false | "Track and tip", every watch. Color: unfilled track in the dim colors and tips in the tip colors. Black and white: gray unfilled track (dark gray, or light gray when inverted; experimental), no tip. Off: the classic look |
+| `ShowTrack` | false | "Show unfilled bars" (black and white: "Show unfilled track"), every watch. Color: unfilled track in the dim colors. Black and white: gray unfilled track (dark gray, or light gray when inverted; experimental). Off: the classic look. Until 2026-12-09 it was "Track and tip" and also drew the tips |
 | `Show24h` | the watch's 12/24h setting | hour bar spans 24 hours. With nothing saved the watch starts from `clock_is_24h_style()` and the settings page from the phone's clock (2026-12-07; before, always off); once saved, the toggle wins |
-| `HourTip`, `MinuteTip` | #ffaa55, #aaffff | the top of each fill (the latest hour, the latest minute), with `ShowTrack` on (added at the end of the struct 2026-12-04; see below) |
+| `HourTip`, `MinuteTip` | #ffaa55, #aaffff | the top of each fill (the latest hour, the latest minute), with `ShowTips` on (added at the end of the struct 2026-12-04; see below) |
 | `CutLines` | true | "Cut lines into filled bars", color watches only: lines inside a filled bar in the background color (on, the classic look) or in their line color (off). Black-and-white watches always cut, since their lines and fills share one color; the page hides it there (added at the end of the struct 2026-12-09) |
+| `ShowTips` | false | "Show tips", color watches only: the top of each fill in the tip colors. Split from `ShowTrack` on 2026-12-09 at Sterling's word ("two switches probably a good idea. Sorta like the pace/battery override on radium"); a two-color tip would match its fill, so the page hides it on black and white (added at the end of the struct 2026-12-09) |
 
-`prv_pal()` resolves these into a `Pal` each frame. On aplite, diorite and flint (`PBL_BW`) the twelve colors are ignored: foreground and background come from `InvertBW`, and the track is gray only with `ShowTrack`. On color watches with `ShowTrack` off, the dims resolve to the background and the tips to the fill colors, so nothing extra is drawn.
+`prv_pal()` resolves these into a `Pal` each frame. On aplite, diorite and flint (`PBL_BW`) the twelve colors are ignored: foreground and background come from `InvertBW`, and the track is gray only with `ShowTrack`. On color watches, with `ShowTrack` off the dims resolve to the background, and with `ShowTips` off the tips resolve to the fill colors, so nothing extra is drawn.
 
-`HourTip` and `MinuteTip` (2026-12-04), then `CutLines` (2026-12-09), were appended to the end of `BarSettings` without bumping `SETTINGS_KEY`: `persist_read_data()` copies only the bytes that were saved, so an older saved struct fills every field it has and the newer ones keep their defaults. `prv_load_settings()` reads only the three known sizes (the current struct, the 15-byte one up to `CutLines`, and the 13-byte one up to `HourTip`); any other size is ignored and the defaults stay. Fields may only ever be added at the end this way, and each new size must be added to that check; reordering or removing still needs a new key.
+`HourTip` and `MinuteTip` (2026-12-04), then `CutLines` and `ShowTips` (2026-12-09), were appended to the end of `BarSettings` without bumping `SETTINGS_KEY`: `persist_read_data()` copies only the bytes that were saved, so an older saved struct fills every field it has and the newer ones keep their defaults. `prv_load_settings()` reads only the four known sizes (the current struct, the 16-byte one up to `ShowTips`, the 15-byte one up to `CutLines`, and the 13-byte one up to `HourTip`); any other size is ignored and the defaults stay. A record from before `ShowTips` sets it from `ShowTrack`, so anyone who had "Track and tip" on keeps both halves; the settings page does the same for a stored object without `ShowTips`. Fields may only ever be added at the end this way, and each new size must be added to that check; reordering or removing still needs a new key.
 
 ### Phone ↔ watch contract
 
@@ -283,10 +284,11 @@ System fonts only (no resources).
 | `HourTipColor` | 13 | int |
 | `MinuteTipColor` | 14 | int |
 | `CutLines` | 15 | 1 / 0 |
+| `ShowTips` | 16 | 1 / 0 |
 
-- The settings page returns one JSON object with all sixteen fields (colors as `"#rrggbb"`, booleans as `true`/`false`) through `pebblejs://close#<URI-encoded JSON>`.
+- The settings page returns one JSON object with all seventeen fields (colors as `"#rrggbb"`, booleans as `true`/`false`) through `pebblejs://close#<URI-encoded JSON>`.
 - `index.js` stores it as JSON under `localStorage` key `bg2_settings`, converts it (colors to integers, booleans to 1/0, malformed values dropped) and sends one AppMessage. On `ready` it resends the stored object.
-- The watch reads each key it finds (`GColorFromHEX`, `== 1`), keeps the current value for missing keys, saves the struct and redraws. Inbox buffer 256 bytes (sixteen tuples need about 180).
+- The watch reads each key it finds (`GColorFromHEX`, `== 1`), keeps the current value for missing keys, saves the struct and redraws. Inbox buffer 256 bytes (seventeen tuples need about 190).
 
 ### Settings page (`config.js`)
 

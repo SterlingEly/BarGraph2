@@ -29,6 +29,7 @@
     "Show24h": 12,
     "HourTipColor": 13,
     "MinuteTipColor": 14,
-    "CutLines": 15
+    "CutLines": 15,
+    "ShowTips": 16
   }
 }

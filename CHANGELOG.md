@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Unfilled bars and tips are two switches (2026-12-09; built 7/7, emulator only)
+- **"Track and tip" is now two switches**, at Sterling's word, like Radium's separate pace and battery switches: "Show unfilled bars" draws the unfilled part of each bar in its dim color, and "Show tips" picks out the current hour and minute. Both are off by default, the classic look. Black and white watches show only the unfilled-track switch, since a tip can't show in two colors. New appKey `ShowTips` (16), appended to the saved settings; anyone who had "Track and tip" on keeps both.
+- **Tips are the digit color** in every preset, the same lighter shade as the digits and lines. The two exceptions are Classic (white digits on a white bar, so the tip is light gray) and Volt's minute bar (pale yellow on yellow barely shows, so the tip is darker).
+
 ### Lines match the digits (2026-12-09; built 7/7, emulator only)
 - **Graduation lines take each bar's lighter digit color** instead of the bar color, in every preset and the Fire & Ice default (#ffaa55 and #aaffff), at Sterling's word. The scale now reads as one with its numbers and the bar stands out against it. "Cut lines into filled bars" still cuts lines inside a fill in the background color, and black and white watches are unchanged. The line colors are still their own settings, so anyone can set them back to the bar colors.
 

@@ -7,23 +7,24 @@
 //   current:  the saved settings object from index.js (may be empty; missing keys fall back to DEFAULTS).
 // The layout, controls and color picker come from settings_kit.js, which Radium 2, TallBoy and Monogram share, so
 // the faces' settings pages look and work alike. This file holds what is Bar Graph's own: its presets, its color
-// tree, the "Track and tip" style, the black & white options, the 24-hour bar and its theme. The presets are the
-// shared 32 (settings_kit.js THEMES), mapped onto Bar Graph's colors below.
-// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and four booleans.
+// tree, the Style switches (unfilled bars, tips, cut lines), the black & white options, the 24-hour bar and its
+// theme. The presets are the shared 32 (settings_kit.js THEMES), mapped onto Bar Graph's colors below.
+// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and five booleans.
 // index.js turns it into the AppMessage keys in appinfo.json.
 // ============================================================
 var K = require('./settings_kit');
 
 // Used for any key nothing has saved yet. The colors are the Fire & Ice preset as mapped below (red-orange
 // hours against cyan minutes, lighter digits, lines and tips), Bar Graph's color default since 2026-12-09 at Sterling's
-// word; before, it was Classic (white on black, the 2013 look), still offered as a preset. With "Track and tip"
-// off (ShowTrack, the default) the dims and tips are not drawn, so a first install shows plain filled bars, as
+// word; before, it was Classic (white on black, the 2013 look), still offered as a preset. With "Show unfilled
+// bars" and "Show tips" off (ShowTrack and ShowTips, the defaults) the dims and tips are not drawn, so a first
+// install shows plain filled bars, as
 // the original did. Black & white watches ignore the colors. main.c prv_default_settings() holds the same values.
 var DEFAULTS = {
   BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffaa55', MinuteDigitColor: '#aaffff',
   HourLineColor: '#ffaa55', MinuteLineColor: '#aaffff', HourLitColor: '#ff5500', MinuteLitColor: '#00ffff',
   HourDimColor: '#550000', MinuteDimColor: '#005555', HourTipColor: '#ffaa55', MinuteTipColor: '#aaffff',
-  InvertBW: false, ShowTrack: false, Show24h: false,
+  InvertBW: false, ShowTrack: false, ShowTips: false, Show24h: false,
   CutLines: true   // lines inside a filled bar cut in the background color: the classic look
 };
 
@@ -43,9 +44,10 @@ var KEYS_ORDER = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigit
 //   lines      = the graduation lines, in each bar's digit color, so the scale reads as one with its numbers
 //                and the bar stands out against it (2026-12-09, Sterling: lines "lighter to match the numbers
 //                instead of the bars"; until then they were the bar color)
-//   unfilled   = dH / dM (the dim track, shown with "Track and tip" on)
-//   tips       = the top of each fill (the latest hour, the latest minute): the same shade of that bar's color,
-//                so the tip reads as part of its bar rather than a stray gray (see tipShade())
+//   unfilled   = dH / dM (the dim track, shown with "Show unfilled bars" on)
+//   tips       = the top of each fill (the latest hour, the latest minute): the digit color, so tips, digits
+//                and lines share one lighter shade per bar (Sterling, 2026-12-09); the shade the other way
+//                when the digit color is too close to the fill to show (see tipFor())
 // ----------------------------------------------------------------
 function lum(hex) {   // relative luminance of '#rrggbb' (WCAG)
   var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function(v) {
@@ -79,11 +81,15 @@ function shade(col, dark) {
   var dir = dark ? 1 : -1, one = shift(col, dir);
   return contrast(one, col) >= SHADE_MIN ? one : shift(one, dir);
 }
-// A tip must differ from its fill, or nothing shows (main.c draws no tip that matches the fill). A pale tip is
-// fine if it shows at all (Fire & Ice's #aaffff on #00ffff, 1.1:1, is the look Sterling picked); only when the
-// bar is already as pale as it goes (white on a dark theme) does the tip take the shade the other way.
+// A tip is its bar's digit color (Sterling, 2026-12-09: tips "pretty much the same as the lighter shade used
+// for digits and lines"). It must still differ from its fill, or nothing shows (main.c draws no tip that
+// matches the fill). A pale tip is fine if it shows at all (Fire & Ice's #aaffff on #00ffff, 1.1:1, is the look
+// Sterling picked); when the digit color is the fill itself or all but (Classic's white on white, Volt's
+// #ffffaa on #ffff00), the tip takes the shade the other way, darker on a dark theme. Those two presets are
+// the only ones of the 32 where the tip isn't the digit color.
 var TIP_MIN = 1.05;
-function tipShade(col, dark) {
+function tipFor(digit, col, dark) {
+  if (contrast(digit, col) >= TIP_MIN) return digit;
   var t = shade(col, dark);
   return contrast(t, col) >= TIP_MIN ? t : shade(col, !dark);
 }
@@ -94,7 +100,7 @@ var PRESETS = K.THEMES.map(function(t, i) {
   var hourDigit = readable(t.bg, shade(t.lH, dark), t.lH, t.tt), minuteDigit = readable(t.bg, shade(t.lM, dark), t.lM, t.tt);
   return { label: t.label, v: [t.bg, t.tt, hourDigit, minuteDigit,
                                hourDigit, minuteDigit,   // lines match the digits
-                               t.lH, t.lM, t.dH, t.dM, tipShade(t.lH, dark), tipShade(t.lM, dark)] };
+                               t.lH, t.lM, t.dH, t.dM, tipFor(hourDigit, t.lH, dark), tipFor(minuteDigit, t.lM, dark)] };
 });
 
 function buildUrl(platform, current) {
@@ -102,6 +108,11 @@ function buildUrl(platform, current) {
   current = current || {};
   var s = {}, k;
   for (k in DEFAULTS) s[k] = Object.prototype.hasOwnProperty.call(current, k) ? current[k] : DEFAULTS[k];
+  // Until 2026-12-09 one switch, "Track and tip" (ShowTrack), drew both the unfilled bars and the tips. Settings
+  // saved before the split have no ShowTips, so it follows ShowTrack and anyone who had both on keeps both.
+  if (!Object.prototype.hasOwnProperty.call(current, 'ShowTips') && Object.prototype.hasOwnProperty.call(current, 'ShowTrack')) {
+    s.ShowTips = !!current.ShowTrack;
+  }
 
   // ----------------------------------------------------------------
   // PRESETS and COLORS (color watches). Each preset button shows its background, its filled hour and minute
@@ -136,13 +147,17 @@ function buildUrl(platform, current) {
   // ----------------------------------------------------------------
   // DISPLAY (black & white watches: aplite, diorite, flint) and the 24-hour bar (every watch).
   // ----------------------------------------------------------------
-  // "Track and tip" (ShowTrack) is offered on every watch. Off is the classic look. On a color watch it draws
-  // the unfilled part of each bar in its dim color and the latest hour and minute in the tip color; on a
-  // black & white watch it draws the unfilled part in gray (no tip: two colors can't make one).
+  // Two switches, both off for the classic look (split from one "Track and tip" switch on 2026-12-09 at
+  // Sterling's word, like Radium's separate pace and battery switches):
+  //   ShowTrack, "Show unfilled bars": the unfilled part of each bar in its dim color (gray on black & white).
+  //   ShowTips, "Show tips": the latest hour and minute in the tip color. Color watches only: on two colors a
+  //   tip would match its fill, so black & white watches don't show the switch.
   var look = color
-    ? K.section('Style', K.toggle('ShowTrack', 'Track and tip', s.ShowTrack)
-        + K.note('Off is the classic look. On draws the unfilled bars in their dim color and the current hour '
-               + 'and minute in the tip colors.')
+    ? K.section('Style', K.toggle('ShowTrack', 'Show unfilled bars', s.ShowTrack)
+        + K.note('Draws the unfilled part of each bar in its dim color.')
+        + K.toggle('ShowTips', 'Show tips', s.ShowTips)
+        + K.note('Marks the current hour and minute at the top of each bar in its tip color, the same lighter '
+               + 'shade as its digits. With both off you get the classic look.')
         // CutLines (added 2026-12-09, Sterling): color watches only. Black & white watches always cut, since
         // their lines and fills share one color and uncut lines would vanish into the fill.
         + K.toggle('CutLines', 'Cut lines into filled bars', s.CutLines)
@@ -158,7 +173,7 @@ function buildUrl(platform, current) {
     + K.section('Time', K.toggle('Show24h', '24-hour bar', s.Show24h)
                         + K.note('The hour bar fills across 24 hours instead of 12.'));
 
-  // Page script. A value the page doesn't show (Invert on a color watch, CutLines on black & white) is sent back
+  // Page script. A value the page doesn't show (Invert on a color watch, ShowTips and CutLines on black & white) is sent back
   // as saved.
   // Saved colors that aren't "#rrggbb" (damaged storage) fall back to the default, so nothing odd reaches the page.
   var colors = {};
@@ -169,7 +184,8 @@ function buildUrl(platform, current) {
   // Data goes into the page's inline <script> as JSON. JSON doesn't escape "<", so a stored "</script>" would end
   // the script early; writing "<" as \u003c keeps it a plain character inside the string (2026-12-09).
   var json = function (v) { return JSON.stringify(v).replace(/</g, '\\u003c'); };
-  var script = 'var SAVED=' + json({ InvertBW: !!s.InvertBW, ShowTrack: !!s.ShowTrack, CutLines: !!s.CutLines }) + ';'
+  var script = 'var SAVED=' + json({ InvertBW: !!s.InvertBW, ShowTrack: !!s.ShowTrack, ShowTips: !!s.ShowTips,
+                                     CutLines: !!s.CutLines }) + ';'
     + 'var PRESETS=' + json(presets) + ',KEYS=' + json(KEYS_ORDER) + ';'
     + 'COLORS=' + json(colors) + ';'
     + 'CASCADE={TextAll:["DateColor","HourDigitColor","MinuteDigitColor"],DigitsAll:["HourDigitColor","MinuteDigitColor"],'
@@ -189,6 +205,7 @@ function buildUrl(platform, current) {
     + 'function save(){var o={},k;for(k in COLORS)o[k]=COLORS[k];'
     +   'o.InvertBW=document.querySelector(\'input[name="inv"]\')?rad("inv")===1:SAVED.InvertBW;'
     +   'o.ShowTrack=has("ShowTrack")?!!tog("ShowTrack"):SAVED.ShowTrack;'
+    +   'o.ShowTips=has("ShowTips")?!!tog("ShowTips"):SAVED.ShowTips;'
     +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;'
     +   'o.Show24h=!!tog("Show24h");K.close(o);}'
     + 'K.paintAll();';
