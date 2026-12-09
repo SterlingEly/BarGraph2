@@ -42,16 +42,14 @@ function load(stored) {
 }
 
 // 1. Damaged or odd saved settings: 'ready' and 'showConfiguration' must not
-//    throw, must send nothing, and must open the page with empty settings, except the 24-hour bar, which shows
-//    the phone's clock style until something is saved (a boolean either way).
+//    throw, must send nothing, and must open the page with empty settings.
 [null, '', 'null', '42', '"text"', '[1,2]', '{not json'].forEach(function (stored) {
   var h = load(stored);
   h.handlers.ready();
   h.handlers.showConfiguration();
   assert.strictEqual(h.sent.length, 0, 'nothing sent for stored ' + stored);
   var opened = h.opened[0].settings;
-  assert.deepStrictEqual(Object.keys(opened), ['Show24h'], 'only the 24h guess for stored ' + stored);
-  assert.strictEqual(typeof opened.Show24h, 'boolean');
+  assert.deepStrictEqual(Object.keys(opened), [], 'empty settings for stored ' + stored);
 });
 
 // 2. Odd replies from the page: cancelled, empty, non-object JSON, bad
@@ -67,9 +65,9 @@ assert.strictEqual(h.sent.length, 0);
 // 3. A normal save: well-formed values are saved and sent, malformed colors
 //    are left out, and 'ready' resends the same values on the next launch.
 h.handlers.webviewclosed({ response: encodeURIComponent(JSON.stringify(
-  { BackgroundColor: '#00aa55', DateColor: 'red', Show24h: true, ShowTrack: false })) });
+  { BackgroundColor: '#00aa55', DateColor: 'red', CutLines: true, ShowTrack: false })) });
 assert.strictEqual(h.saved.length, 1);
-var expected = { BackgroundColor: 0x00aa55, Show24h: 1, ShowTrack: 0 };
+var expected = { BackgroundColor: 0x00aa55, ShowTrack: 0, CutLines: 1 };
 assert.deepStrictEqual(h.sent.pop(), expected);
 var again = load(h.saved[0]);
 again.handlers.ready();
@@ -78,12 +76,12 @@ assert.deepStrictEqual(again.sent.pop(), expected);
 // 4. Bad values in a reply (BG2-LUM-01): strings, arrays and malformed
 //    colors are not settings. They are neither saved nor sent, and the last
 //    good saved value for that key is kept.
-var b = load(JSON.stringify({ BackgroundColor: '#112233', ShowTrack: true, Show24h: false }));
+var b = load(JSON.stringify({ BackgroundColor: '#112233', ShowTrack: true, CutLines: false }));
 b.handlers.webviewclosed({ response: encodeURIComponent(JSON.stringify(
-  { ShowTrack: 'false', Show24h: '0', InvertBW: [], BackgroundColor: '#zzzzzz', DateColor: '#ABCDEF' })) });
-assert.deepStrictEqual(b.sent.pop(), { BackgroundColor: 0x112233, DateColor: 0xabcdef, ShowTrack: 1, Show24h: 0 });
+  { ShowTrack: 'false', CutLines: '0', InvertBW: [], BackgroundColor: '#zzzzzz', DateColor: '#ABCDEF' })) });
+assert.deepStrictEqual(b.sent.pop(), { BackgroundColor: 0x112233, DateColor: 0xabcdef, ShowTrack: 1, CutLines: 0 });
 assert.deepStrictEqual(JSON.parse(b.saved.pop()),
-  { BackgroundColor: '#112233', ShowTrack: true, Show24h: false, DateColor: '#ABCDEF' });
+  { BackgroundColor: '#112233', ShowTrack: true, CutLines: false, DateColor: '#ABCDEF' });
 
 // 5. The page builder (ARLO-BAR-02): a damaged saved value can't end the
 //    page's inline script early, and a non-color value falls back to the default.

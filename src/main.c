@@ -158,7 +158,9 @@ typedef struct {
   bool   InvertBW;                  // B&W watches only
   bool   ShowTrack;                 // "Show unfilled bars": draw the unfilled track (dim colors, or
                                     // gray on B&W). Until 2026-12-09 it also drew the tips.
-  bool   Show24h;                   // hour bar spans 24 hours instead of 12
+  bool   Unused24h;                 // was the "24-hour bar" toggle; unused since 2026-12-09, when the hour bar
+                                    // began following the watch's own 12/24h setting. Kept so saved settings
+                                    // keep their layout.
   GColor HourTip,    MinuteTip;     // top slot of each fill, when ShowTips is on (added 2026-12-04)
   bool   CutLines;                  // color watches: lines inside a filled bar are cut in the background
                                     // color (true, the classic look) or keep their line color (false).
@@ -189,9 +191,7 @@ static void prv_default_settings(void) {
   s_settings.MinuteDim   = GColorMidnightGreen;  // #005555
   s_settings.InvertBW    = false;
   s_settings.ShowTrack   = false;   // classic look: no track, no tip
-  // First run follows the watch's own clock setting (2026-12-07; it was always 12h). Once saved, the page's
-  // "24-hour bar" toggle wins, so a 24h watch can still keep the 12-slot bar.
-  s_settings.Show24h     = clock_is_24h_style();
+  s_settings.Unused24h   = false;
   s_settings.HourTip     = GColorRajah;    // only with "Show tips" on (ShowTips); the digits' shade of each bar
   s_settings.MinuteTip   = GColorCeleste;
   s_settings.CutLines    = true;   // classic: lines inside a filled bar are cut in the background color
@@ -346,7 +346,7 @@ static void draw_bar_borders(GContext *ctx,
 // ub_h is the unobstructed height: h at full screen, less while Quick View (the timeline peek)
 // covers the bottom of the screen.
 static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
-  bool show24 = s_settings.Show24h;
+  bool show24 = clock_is_24h_style();   // the watch's own 12/24h setting, like every face (Sterling, 2026-12-09)
   Pal pal = prv_pal();
 
   // Horizontal system (see header): everything is a multiple of u; bars take the remainder.
@@ -539,7 +539,7 @@ static void prv_round_line(GContext *ctx, int ty, int cx, int cy, int r, int hx,
 
 // ub_h is the unobstructed height, as in draw_rect(): h at full screen, less while Quick View is up.
 static void draw_round(GContext *ctx, int w, int h, int ub_h) {
-  bool show24 = s_settings.Show24h;
+  bool show24 = clock_is_24h_style();   // as in draw_rect()
   int cx = w / 2, cy = h / 2, r = w / 2;
   Pal pal = prv_pal();
 
@@ -756,7 +756,6 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   prv_read_bool(iter,  MESSAGE_KEY_ShowTrack,        &s_settings.ShowTrack);
   prv_read_bool(iter,  MESSAGE_KEY_CutLines,         &s_settings.CutLines);
   prv_read_bool(iter,  MESSAGE_KEY_ShowTips,         &s_settings.ShowTips);
-  prv_read_bool(iter,  MESSAGE_KEY_Show24h,          &s_settings.Show24h);
   if (!prv_settings_equal(&before, &s_settings)) {
     prv_save_settings();
     layer_mark_dirty(s_canvas_layer);

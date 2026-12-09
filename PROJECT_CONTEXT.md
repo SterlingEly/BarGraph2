@@ -253,7 +253,7 @@ System fonts only (no resources).
 | `HourDim`, `MinuteDim` | #550000, #005555 | unfilled track, drawn only with `ShowTrack` on (color watches) |
 | `InvertBW` | false | black-and-white watches only: black on white |
 | `ShowTrack` | false | "Show unfilled bars" (black and white: "Show unfilled track"), every watch. Color: unfilled track in the dim colors. Black and white: gray unfilled track (dark gray, or light gray when inverted; experimental). Off: the classic look. Until 2026-12-09 it was "Track and tip" and also drew the tips |
-| `Show24h` | the watch's 12/24h setting | hour bar spans 24 hours. With nothing saved the watch starts from `clock_is_24h_style()` and the settings page from the phone's clock (2026-12-07; before, always off); once saved, the toggle wins |
+| `Unused24h` (was `Show24h`) | false | retired 2026-12-09: the hour bar follows `clock_is_24h_style()`, the watch's own setting, like every face (Sterling: all faces "support 24 hour time via watch setting (not face setting)"). The field stays so saved settings keep their layout. Before, a "24-hour bar" toggle that started from the watch's setting (2026-12-07) and, before that, defaulted off |
 | `HourTip`, `MinuteTip` | #ffaa55, #aaffff | the top of each fill (the latest hour, the latest minute), with `ShowTips` on (added at the end of the struct 2026-12-04; see below) |
 | `CutLines` | true | "Cut lines into filled bars", color watches only: lines inside a filled bar in the background color (on, the classic look) or in their line color (off). Black-and-white watches always cut, since their lines and fills share one color; the page hides it there (added at the end of the struct 2026-12-09) |
 | `ShowTips` | false | "Show tips", color watches only: the top of each fill in the tip colors. Split from `ShowTrack` on 2026-12-09 at Sterling's word ("two switches probably a good idea. Sorta like the pace/battery override on radium"); a two-color tip would match its fill, so the page hides it on black and white (added at the end of the struct 2026-12-09) |
@@ -280,7 +280,7 @@ System fonts only (no resources).
 | `MinuteDimColor` | 9 | int |
 | `InvertBW` | 10 | 1 / 0 |
 | `ShowTrack` | 11 | 1 / 0 |
-| `Show24h` | 12 | 1 / 0 |
+| `Show24h` | 12 | retired 2026-12-09; no longer in `appinfo.json`, not sent, not read |
 | `HourTipColor` | 13 | int |
 | `MinuteTipColor` | 14 | int |
 | `CutLines` | 15 | 1 / 0 |
@@ -292,7 +292,7 @@ System fonts only (no resources).
 
 ### Settings page (`config.js`)
 
-Built since 2026-12-04 on `src/pkjs/settings_kit.js`, the settings kit Radium 2, TallBoy and Monogram share (identical copies; kit version in its header), at Sterling's request that the faces' pages be "like the siblings they are", themed per face. The kit gives the layout, the controls, the palette picker and the page shell; `config.js` holds the presets, the color tree, the sections and the theme (accent #22aa88, the title underlined by two short bars). Sections by platform (`K.isColor`): color watches get **Style** (Track and tip; Cut lines into filled bars), **Presets** and **Colors**; black-and-white watches (aplite, diorite, flint) get **Display** (Theme: White on black / Black on white radios since 2026-12-07, as on the sibling faces; Show unfilled track); every watch gets **Time** (24-hour bar). An unknown platform gets the color sections. Save to Watch closes the page. Before 2026-12-04 the page was a self-contained HTML string modeled on Radium's (2026-10-11), with the same sections, presets and tree.
+Built since 2026-12-04 on `src/pkjs/settings_kit.js`, the settings kit Radium 2, TallBoy and Monogram share (identical copies; kit version in its header), at Sterling's request that the faces' pages be "like the siblings they are", themed per face. The kit gives the layout, the controls, the palette picker and the page shell; `config.js` holds the presets, the color tree, the sections and the theme (accent #22aa88, the title underlined by two short bars). Sections by platform (`K.isColor`): color watches get **Style** (Track and tip; Cut lines into filled bars), **Presets** and **Colors**; black-and-white watches (aplite, diorite, flint) get **Display** (Theme: White on black / Black on white radios since 2026-12-07, as on the sibling faces; Show unfilled track); the **Time** section (24-hour bar) was removed on 2026-12-09, when the bar began following the watch's setting. An unknown platform gets the color sections. Save to Watch closes the page. Before 2026-12-04 the page was a self-contained HTML string modeled on Radium's (2026-10-11), with the same sections, presets and tree.
 
 - **Same reply as before:** a jsdom harness compared the old and new pages over 24 cases (8 platform values × 3 saved sets); the returned objects are identical. Values a page doesn't show (Invert on a color watch) are sent back as saved.
 - **Palette picker:** the kit's 64 Pebble colors (each channel 00/55/aa/ff) in spectrum order, with the SDK's color names as tooltips.

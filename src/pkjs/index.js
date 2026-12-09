@@ -14,6 +14,8 @@
 // Contract with the watch (src/main.c inbox_received): the keys below are the
 // appKeys in appinfo.json. Colors go as 0xRRGGBB integers, booleans as 1 or 0.
 // Never rename or renumber the keys: that would lose users' saved settings.
+// Show24h (key 12) is retired: since 2026-12-09 the hour bar follows the watch's own 12/24h setting. An old
+// saved value may linger on the phone, but toMessage() sends only the keys below, so it never reaches the watch.
 // ============================================================
 var buildUrl = require('./config').buildUrl;
 
@@ -22,7 +24,7 @@ var STORE = 'bg2_settings';
 var COLOR_KEYS = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigitColor',
   'HourLineColor', 'MinuteLineColor', 'HourLitColor', 'MinuteLitColor',
   'HourDimColor', 'MinuteDimColor', 'HourTipColor', 'MinuteTipColor'];
-var BOOL_KEYS = ['InvertBW', 'ShowTrack', 'Show24h', 'CutLines', 'ShowTips'];
+var BOOL_KEYS = ['InvertBW', 'ShowTrack', 'CutLines', 'ShowTips'];
 
 // The watch's SDK platform name ('basalt', 'diorite', ...), or '' when the phone
 // cannot say (for example in some emulators). The page (config.js) decides
@@ -101,18 +103,8 @@ Pebble.addEventListener('ready', function () {
   if (Object.keys(s).length) send(s);
 });
 
-// True when the phone shows times on a 24-hour clock. The page can't ask the watch, and the watch's 12/24h setting
-// normally follows the phone's, so this is the best guess for what the watch seeded "24-hour bar" with (see
-// prv_default_settings in src/main.c) before anything was saved.
-function phoneUses24h() {
-  try { return !/[AP]\.?M/i.test(new Date(2000, 0, 1, 13, 0).toLocaleTimeString()); } catch (e) { return false; }
-}
-
 Pebble.addEventListener('showConfiguration', function () {
-  var s = load();
-  // Nothing saved for the 24-hour bar yet: show it as the watch drew it on first run, not as off.
-  if (!Object.prototype.hasOwnProperty.call(s, 'Show24h')) s.Show24h = phoneUses24h();
-  Pebble.openURL(buildUrl(getPlatform(), s));
+  Pebble.openURL(buildUrl(getPlatform(), load()));
 });
 
 // The page closes with pebblejs://close#<URI-encoded JSON>. An empty or

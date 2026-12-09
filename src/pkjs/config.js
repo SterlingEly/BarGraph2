@@ -7,9 +7,9 @@
 //   current:  the saved settings object from index.js (may be empty; missing keys fall back to DEFAULTS).
 // The layout, controls and color picker come from settings_kit.js, which Radium 2, TallBoy and Monogram share, so
 // the faces' settings pages look and work alike. This file holds what is Bar Graph's own: its presets, its color
-// tree, the Style switches (unfilled bars, tips, cut lines), the black & white options, the 24-hour bar and its
-// theme. The presets are the shared 32 (settings_kit.js THEMES), mapped onto Bar Graph's colors below.
-// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and five booleans.
+// tree, the Style switches (unfilled bars, tips, cut lines), the black & white options and its theme.
+// The presets are the shared 32 (settings_kit.js THEMES), mapped onto Bar Graph's colors below.
+// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and four booleans.
 // index.js turns it into the AppMessage keys in appinfo.json.
 // ============================================================
 var K = require('./settings_kit');
@@ -24,7 +24,7 @@ var DEFAULTS = {
   BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffaa55', MinuteDigitColor: '#aaffff',
   HourLineColor: '#ffaa55', MinuteLineColor: '#aaffff', HourLitColor: '#ff5500', MinuteLitColor: '#00ffff',
   HourDimColor: '#550000', MinuteDimColor: '#005555', HourTipColor: '#ffaa55', MinuteTipColor: '#aaffff',
-  InvertBW: false, ShowTrack: false, ShowTips: false, Show24h: false,
+  InvertBW: false, ShowTrack: false, ShowTips: false,
   CutLines: true   // lines inside a filled bar cut in the background color: the classic look
 };
 
@@ -145,7 +145,7 @@ function buildUrl(platform, current) {
   ]);
 
   // ----------------------------------------------------------------
-  // DISPLAY (black & white watches: aplite, diorite, flint) and the 24-hour bar (every watch).
+  // DISPLAY (black & white watches: aplite, diorite, flint).
   // ----------------------------------------------------------------
   // Two switches, both off for the classic look (split from one "Track and tip" switch on 2026-12-09 at
   // Sterling's word, like Radium's separate pace and battery switches):
@@ -169,9 +169,9 @@ function buildUrl(platform, current) {
         + K.toggle('ShowTrack', 'Show unfilled track', s.ShowTrack)
         + K.note('The unfilled track is gray on black & white watches (experimental).'));
   var body = K.header('Bar Graph', '2')
-    + look
-    + K.section('Time', K.toggle('Show24h', '24-hour bar', s.Show24h)
-                        + K.note('The hour bar fills across 24 hours instead of 12.'));
+    + look;
+  // No 12/24h switch here: the hour bar follows the watch's own setting (Settings > Date & Time), like every
+  // face (Sterling, 2026-12-09). The "24-hour bar" toggle that was here is retired.
 
   // Page script. A value the page doesn't show (Invert on a color watch, ShowTips and CutLines on black & white) is sent back
   // as saved.
@@ -206,8 +206,7 @@ function buildUrl(platform, current) {
     +   'o.InvertBW=document.querySelector(\'input[name="inv"]\')?rad("inv")===1:SAVED.InvertBW;'
     +   'o.ShowTrack=has("ShowTrack")?!!tog("ShowTrack"):SAVED.ShowTrack;'
     +   'o.ShowTips=has("ShowTips")?!!tog("ShowTips"):SAVED.ShowTips;'
-    +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;'
-    +   'o.Show24h=!!tog("Show24h");K.close(o);}'
+    +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;K.close(o);}'
     + 'K.paintAll();';
 
   return K.dataUrl(K.page({

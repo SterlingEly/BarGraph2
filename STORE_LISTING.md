@@ -23,7 +23,7 @@ FEATURES:
 - Vertical bar graph display — hours on the left, minutes on the right
 - Tick separators visible through both the filled and unfilled regions of each bar
 - Numeric labels along the outer edges (a center column on round watches); date displayed below the bars
-- 12-hour hour bar, or a 24-hour bar with a half-slot per hour (starts from the watch's own 12/24h setting)
+- 12-hour hour bar, or a 24-hour bar with a half-slot per hour (follows the watch's own 12/24h setting)
 - Full color model: 12 independent color slots (background, date, hour/minute digits, hour/minute tick lines, hour/minute lit and dim fills, hour/minute tips)
 - 32 color presets in four rows (Dark, Light, Color, Special), the same set as Radium 2, TallBoy and Monogram
 - Two optional switches: unfilled bars in a dim color, and tips that pick out the current hour and minute in a lighter shade of each bar
