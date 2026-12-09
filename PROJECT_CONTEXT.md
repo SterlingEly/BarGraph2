@@ -152,7 +152,7 @@ One full-screen layer; `draw_layer()` clears to the background color and calls `
 1. **Unfilled track** for each bar, only when its color differs from the background (on color watches the track takes its dim color only with "Track and tip" on; off, it is the background).
 2. **Graduation lines** across each bar, plus the outward nubs (rect) or the outer ticks to the rim (round). No line in the gap between the bars or in the round centre column.
 3. **Top (12/60) and bottom (00) borders** with nubs (rect; round draws all thirteen lines in step 2).
-4. **Fills** (`prv_fill_bar()`): hour then minute, covering only the rows strictly between the fill's top and the 00 line, so the line the fill has reached stays visible; then the **tips** ("Track and tip" on, color watches): the top block of each fill, from the fill's top down to where it stood one block ago (the previous hour, in 12- or 24-hour mode; the last 5-minute line the minute fill has passed), drawn in the tip color. Tips go before the cuts, so the line under a tip still shows.
+4. **Fills** (`prv_fill_bar()`): hour then minute, covering only the rows strictly between the fill's top and the 00 line, so the line the fill has reached stays visible; then the **tips** ("Track and tip" on, color watches): the top of each fill, from the fill's top down to where it stood one step ago (the previous hour, in 12- or 24-hour mode; the previous minute, so the minute tip is a one-minute sliver; until 2026-12-09 it ran down to the last 5-minute line), drawn in the tip color. Tips go before the cuts, so the line under a tip still shows.
 5. **Lines inside the fill**: 1 px lines across the fill at each interior graduation, only where `ty > fill_top` (strictly inside the fill), in `pal.hcut` / `pal.mcut`: the background color (cut, the classic look) or, with `CutLines` off on a color watch, the line color. At `ty == fill_top` the line stays as the fill's top edge, in its line color. Using `>=` makes a separator appear one slot early.
 6. **24-hour mode:** extra half-slot lines in the hour fill (same cut color), so each of the 24 hours shows as its own block.
 7. **Digits**, then **the date**.
@@ -254,7 +254,7 @@ System fonts only (no resources).
 | `InvertBW` | false | black-and-white watches only: black on white |
 | `ShowTrack` | false | "Track and tip", every watch. Color: unfilled track in the dim colors and tips in the tip colors. Black and white: gray unfilled track (dark gray, or light gray when inverted; experimental), no tip. Off: the classic look |
 | `Show24h` | the watch's 12/24h setting | hour bar spans 24 hours. With nothing saved the watch starts from `clock_is_24h_style()` and the settings page from the phone's clock (2026-12-07; before, always off); once saved, the toggle wins |
-| `HourTip`, `MinuteTip` | light gray | the top block of each fill, with `ShowTrack` on (added at the end of the struct 2026-12-04; see below) |
+| `HourTip`, `MinuteTip` | light gray | the top of each fill (the latest hour, the latest minute), with `ShowTrack` on (added at the end of the struct 2026-12-04; see below) |
 | `CutLines` | true | "Cut lines into filled bars", color watches only: lines inside a filled bar in the background color (on, the classic look) or in their line color (off). Black-and-white watches always cut, since their lines and fills share one color; the page hides it there (added at the end of the struct 2026-12-09) |
 
 `prv_pal()` resolves these into a `Pal` each frame. On aplite, diorite and flint (`PBL_BW`) the twelve colors are ignored: foreground and background come from `InvertBW`, and the track is gray only with `ShowTrack`. On color watches with `ShowTrack` off, the dims resolve to the background and the tips to the fill colors, so nothing extra is drawn.
@@ -465,7 +465,7 @@ Peer review round by Claude-Duet (Claude, working in Claude Duet), 2026-12-05, o
 
 Emulator pass on all seven platforms: 10:04, 10:05 and 10:06 (minute fill at a 5-minute boundary), Quick View, Track and tip on, 24h bar across 23:59:57 to New Year's Day 00:00, 12h at 1:00 PM, and Invert on the B&W watches. Evidence in `docs/review/Claude-Duet-2026-12-05/` (QEMU monitor captures: raw framebuffer colors, judge shapes and layout only).
 
-Not repeated here, though this round agrees with each: BG2-LUM-01 to 06, ARLO-20261205-BAR-01 to 04, and the four items from Arlo's 2026-12-03 review. Checked and withdrawn: the minute tip jumping from a full block at :05 to a one-minute sliver at :06 is what `prv_minute_prev_top` documents (the tip is the current 5-minute block), so it is not filed. Quick View squishing the bars on rect is the accepted fallback.
+Not repeated here, though this round agrees with each: BG2-LUM-01 to 06, ARLO-20261205-BAR-01 to 04, and the four items from Arlo's 2026-12-03 review. Checked and withdrawn: the minute tip jumping from a full block at :05 to a one-minute sliver at :06 is what `prv_minute_prev_top` documents (the tip is the current 5-minute block), so it is not filed. (Superseded 2026-12-09: Sterling asked for the minute tip to mark only the latest minute, and it now does.) Quick View squishing the bars on rect is the accepted fallback.
 
 Each entry: id · type · severity · platforms, then where to look, expected vs actual, evidence, and a suggested fix (not applied).
 

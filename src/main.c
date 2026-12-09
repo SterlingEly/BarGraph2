@@ -37,8 +37,8 @@
 // - Two looks share one face. Classic (the default, as in 2013): the unfilled
 //   part of each bar is background and every filled slot is one color.
 //   "Track and tip" (ShowTrack on): the unfilled part is drawn in a dim color,
-//   and on color watches the top slot of each fill (the current hour, the
-//   current five minutes) takes a pale tip color, so "now" stands out.
+//   and on color watches the top of each fill (the latest hour, the latest
+//   minute) takes a tip color, so "now" stands out.
 // - Lines inside a filled bar are cut in the background color by default
 //   (the classic look, and always on two-color screens). "Cut lines into
 //   filled bars" off (CutLines, color watches) keeps every line in its own
@@ -259,11 +259,11 @@ static Pal prv_pal(void) {
   return p;
 }
 
-// Draws the tip: the top block of a fill, from the fill's top edge down to the
-// last graduation it has fully passed. x and w are the bar's column, bar_bot
-// its 00 line, fill_top the top of the fill, prev_top where the fill stood
-// one block ago (the top of everything below the tip). Nothing to draw when
-// the tip matches the fill (classic look) or the fill is empty.
+// Draws the tip: the top of a fill, from the fill's top edge down to where the
+// fill stood one step ago (one hour ago on the hour bar, one minute ago on the
+// minute bar). x and w are the bar's column, fill_top the top of the fill,
+// prev_top where it stood one step ago. Nothing to draw when the tip matches
+// the fill (classic look) or the fill is empty.
 static void prv_draw_tip(GContext *ctx, GColor tip, GColor lit, int x, int w,
                          int fill_top, int prev_top) {
   if (gcolor_equal(tip, lit) || prev_top - fill_top <= 1) return;
@@ -285,17 +285,18 @@ static void prv_fill_bar(GContext *ctx, GColor col, int x, int w, int fill_top, 
   graphics_fill_rect(ctx, GRect(x, fill_top + 1, w, bar_bot - fill_top - 1), 0, GCornerNone);
 }
 
-// Where the fill stood one block ago, as a y. Hours: the previous hour's fill
-// (exact in 24h mode too, where an hour is half a slot). Minutes: the last
-// 5-minute graduation the fill has fully passed (fill sizes 1..slot_h give the
-// 00 line, slot_h+1..2*slot_h the 05 line, and so on).
+// Where the fill stood one step ago, as a y. Hours: the previous hour's fill
+// (exact in 24h mode too, where an hour is half a slot). Minutes: the previous
+// minute's fill, computed the same way as the fill itself, so the tip is just
+// the latest minute's sliver. (Until 2026-12-09 the minute tip ran down to the
+// last 5-minute line, so at :28 it covered three minutes; Sterling caught it.)
 static int prv_hour_prev_top(int bar_bot, int bar_h, int slot_h, int dh, bool show24) {
   if (dh <= 0) return bar_bot;
   return bar_bot - (show24 ? (bar_h * (dh - 1) / 24) : (slot_h * (dh - 1)));
 }
-static int prv_minute_prev_top(int bar_bot, int slot_h, int mfill) {
-  if (mfill <= 0) return bar_bot;
-  return bar_bot - slot_h * ((mfill - 1) / slot_h);
+static int prv_minute_prev_top(int bar_bot, int slot_h, int minute) {
+  if (minute <= 0) return bar_bot;
+  return bar_bot - (slot_h * (minute - 1)) / 5;
 }
 
 static Window  *s_window;
@@ -434,7 +435,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top,
                prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24));
   prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top,
-               prv_minute_prev_top(bar_bot, slot_h, mfill));
+               prv_minute_prev_top(bar_bot, slot_h, s_minute));
 
   // ---- 4. Lines inside the fill (cut, or kept in line color; see CutLines) — strictly inside only ----
   // "strictly inside" = ty > fill_top (fill has gone above the line)
@@ -609,7 +610,7 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top,
                prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24));
   prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top,
-               prv_minute_prev_top(bar_bot, slot_h, mfill));
+               prv_minute_prev_top(bar_bot, slot_h, s_minute));
 
   // 3. Lines inside the fill, cut or kept (same rule as draw_rect)
   // The lines are redrawn in pal.hcut / pal.mcut: the background color (cut, the classic look) or the

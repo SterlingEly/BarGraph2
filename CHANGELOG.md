@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Minute tip marks the latest minute (2026-12-09; built, emulator only)
+- **The minute tip is now one minute tall.** With "Track and tip" on, the tip on the minute bar used to run from the top of the fill down to the last 5-minute line, so at :28 it covered three minutes (Sterling spotted it). It now runs down to where the fill stood a minute ago, the same way the hour tip marks only the latest hour.
+
 ### Settings page keyboard use, kit 4 (2026-12-09; page script parsed, not browser-tested)
 - **Every color control works from a keyboard:** presets, row swatches, fold rows and the 64 palette cells are now focusable buttons with labels. Enter or Space picks, Escape closes the picker, and focus goes back to the swatch that opened it. Fold rows report open or closed (BG2-LUM-02, C11).
 
