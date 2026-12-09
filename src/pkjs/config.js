@@ -14,12 +14,15 @@
 // ============================================================
 var K = require('./settings_kit');
 
-// The "Classic" white-on-black look, used for any key nothing has saved yet: no unfilled track and no tip,
-// as in the original 2013 Bar Graph. The tips are only drawn with "Track and tip" on (ShowTrack).
+// Used for any key nothing has saved yet. The colors are the Fire & Ice preset as mapped below (red-orange
+// hours against cyan minutes, lighter digits and tips), Bar Graph's color default since 2026-12-09 at Sterling's
+// word; before, it was Classic (white on black, the 2013 look), still offered as a preset. With "Track and tip"
+// off (ShowTrack, the default) the dims and tips are not drawn, so a first install shows plain filled bars, as
+// the original did. Black & white watches ignore the colors. main.c prv_default_settings() holds the same values.
 var DEFAULTS = {
-  BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffffff', MinuteDigitColor: '#ffffff',
-  HourLineColor: '#ffffff', MinuteLineColor: '#ffffff', HourLitColor: '#ffffff', MinuteLitColor: '#ffffff',
-  HourDimColor: '#555555', MinuteDimColor: '#555555', HourTipColor: '#aaaaaa', MinuteTipColor: '#aaaaaa',
+  BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffaa55', MinuteDigitColor: '#aaffff',
+  HourLineColor: '#ff5500', MinuteLineColor: '#00ffff', HourLitColor: '#ff5500', MinuteLitColor: '#00ffff',
+  HourDimColor: '#550000', MinuteDimColor: '#005555', HourTipColor: '#ffaa55', MinuteTipColor: '#aaffff',
   InvertBW: false, ShowTrack: false, Show24h: false,
   CutLines: true   // lines inside a filled bar cut in the background color: the classic look
 };
@@ -33,11 +36,13 @@ var KEYS_ORDER = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigit
 // PRESETS: the 32 shared themes in settings_kit.js (THEMES), the same set every face offers, mapped onto Bar
 // Graph's slots. Index 3 is Bar Graph's own Classic (white on black, the 2013 look) in place of the kit's.
 //   background = bg; date = tt (white or black)
-//   hour bar   = lH: filled slots and graduation lines; digits too, unless lH is too faint on bg (then tt)
+//   hour bar   = lH: filled slots and graduation lines
 //   minute bar = lM, the same way
+//   digits     = a shade of each bar's color, one step paler against the background (see shade()); the bar
+//                color itself, or tt, when that shade is too faint on bg
 //   unfilled   = dH / dM (the dim track, shown with "Track and tip" on)
-//   tips       = the top slot of each fill: one color for both bars, white or black (tt) when it stands apart
-//                from both fills and both tracks, else a gray or the opposite; see tipFor()
+//   tips       = the top of each fill (the latest hour, the latest minute): the same shade of that bar's color,
+//                so the tip reads as part of its bar rather than a stray gray (see tipShade())
 // ----------------------------------------------------------------
 function lum(hex) {   // relative luminance of '#rrggbb' (WCAG)
   var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function(v) {
@@ -50,33 +55,42 @@ function readable(bg) {   // the first color that reads on bg at 3:1 or more; th
   for (var i = 1; i < arguments.length - 1; i++) if (contrast(arguments[i], bg) >= 3) return arguments[i];
   return arguments[arguments.length - 1];
 }
-// A tip must show against the fill below it and the dim track above it, and one tip color serves both bars, so
-// the current hour and the current five minutes read as a pair. Candidates, in order: the time color (white on
-// dark themes, black on light ones), a muted gray, the opposite of the time color, the other gray. The first that
-// stands 1.8:1 apart from BOTH fills and 2:1 apart from BOTH tracks wins; failing that, whichever comes closest.
-// (Before 2026-12-07 the fill threshold was 1.3:1 and each bar picked its own tip: white on bright green or cyan
-// passed at 1.4:1 but was hard to see on the watch, and some presets got a white hour tip beside a gray minute.)
-// Four presets can't reach the threshold with any of the four (Sapphire, Ocean, Neon, Fire & Ice); they take the
-// closest, and Custom colors can always set the tips by hand.
-var TIP_VS_FILL = 1.8, TIP_VS_TRACK = 2;
-function tipFor(t) {
-  var dark = t.tt === '#ffffff';
-  var cands = [t.tt, dark ? '#aaaaaa' : '#555555', dark ? '#000000' : '#ffffff', dark ? '#555555' : '#aaaaaa'];
-  var best = cands[0], bestScore = -1;
-  for (var i = 0; i < cands.length; i++) {
-    var vsLit = Math.min(contrast(cands[i], t.lH), contrast(cands[i], t.lM));
-    var vsDim = Math.min(contrast(cands[i], t.dH), contrast(cands[i], t.dM));
-    if (vsLit >= TIP_VS_FILL && vsDim >= TIP_VS_TRACK) return cands[i];
-    var score = Math.min(vsLit / TIP_VS_FILL, vsDim / TIP_VS_TRACK);
-    if (score > bestScore) { best = cands[i]; bestScore = score; }
-  }
-  return best;
+// Digits and tips (2026-12-09, at Sterling's word: digits "a bit lighter than bars"; tips "more subtle ... and
+// closer to the full color for each"). Both are a shade of their own bar's color, so each bar keeps one hue.
+// Until 2026-12-09 one tip color, white, black or a gray, served both bars (tipFor()), which read as a mistake.
+//
+// shift() moves every channel of a 64-color hex one level (00, 55, aa, ff) toward white (dir 1) or black (-1).
+// shade() takes one level paler against the background: lighter on dark themes, darker on light ones; or two
+// levels when one is too close to the bar to see (bright cyan barely changes in one step). Never further, so
+// it stays recognizably the bar's color. Fire & Ice: #ff5500 gives #ffaa55, #00ffff gives #aaffff.
+var SHADE_MIN = 1.15;   // contrast against the bar color below which a one-level shade doesn't show
+function shift(hex, dir) {
+  var n = parseInt(hex.slice(1), 16), out = '#';
+  [16, 8, 0].forEach(function(bits) {
+    var level = Math.max(0, Math.min(3, Math.round((n >> bits & 255) / 85) + dir));
+    out += ('0' + (level * 85).toString(16)).slice(-2);
+  });
+  return out;
+}
+function shade(col, dark) {
+  var dir = dark ? 1 : -1, one = shift(col, dir);
+  return contrast(one, col) >= SHADE_MIN ? one : shift(one, dir);
+}
+// A tip must differ from its fill, or nothing shows (main.c draws no tip that matches the fill). A pale tip is
+// fine if it shows at all (Fire & Ice's #aaffff on #00ffff, 1.1:1, is the look Sterling picked); only when the
+// bar is already as pale as it goes (white on a dark theme) does the tip take the shade the other way.
+var TIP_MIN = 1.05;
+function tipShade(col, dark) {
+  var t = shade(col, dark);
+  return contrast(t, col) >= TIP_MIN ? t : shade(col, !dark);
 }
 var PRESETS = K.THEMES.map(function(t, i) {
   if (i === 3) return { label: 'Classic', v: ['#000000', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff',
                                               '#ffffff', '#ffffff', '#555555', '#555555', '#aaaaaa', '#aaaaaa'] };
-  return { label: t.label, v: [t.bg, t.tt, readable(t.bg, t.lH, t.tt), readable(t.bg, t.lM, t.tt), t.lH, t.lM,
-                               t.lH, t.lM, t.dH, t.dM, tipFor(t), tipFor(t)] };
+  var dark = t.tt === '#ffffff';
+  return { label: t.label, v: [t.bg, t.tt,
+                               readable(t.bg, shade(t.lH, dark), t.lH, t.tt), readable(t.bg, shade(t.lM, dark), t.lM, t.tt),
+                               t.lH, t.lM, t.lH, t.lM, t.dH, t.dM, tipShade(t.lH, dark), tipShade(t.lM, dark)] };
 });
 
 function buildUrl(platform, current) {
@@ -119,12 +133,12 @@ function buildUrl(platform, current) {
   // DISPLAY (black & white watches: aplite, diorite, flint) and the 24-hour bar (every watch).
   // ----------------------------------------------------------------
   // "Track and tip" (ShowTrack) is offered on every watch. Off is the classic look. On a color watch it draws
-  // the unfilled part of each bar in its dim color and the current hour and five minutes in the tip color; on a
+  // the unfilled part of each bar in its dim color and the latest hour and minute in the tip color; on a
   // black & white watch it draws the unfilled part in gray (no tip: two colors can't make one).
   var look = color
     ? K.section('Style', K.toggle('ShowTrack', 'Track and tip', s.ShowTrack)
         + K.note('Off is the classic look. On draws the unfilled bars in their dim color and the current hour '
-               + 'and five minutes in the tip color.')
+               + 'and minute in the tip colors.')
         // CutLines (added 2026-12-09, Sterling): color watches only. Black & white watches always cut, since
         // their lines and fills share one color and uncut lines would vanish into the fill.
         + K.toggle('CutLines', 'Cut lines into filled bars', s.CutLines)

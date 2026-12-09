@@ -34,8 +34,10 @@
 // - Colors: twelve color settings resolve into a Pal (palette) each frame.
 //   Black-and-white watches ignore them and use Invert plus an optional gray
 //   unfilled track instead.
-// - Two looks share one face. Classic (the default, as in 2013): the unfilled
-//   part of each bar is background and every filled slot is one color.
+// - Two looks share one face. The classic look (the default, as in 2013): the
+//   unfilled part of each bar is background and every filled slot is one color.
+//   (The default colors are the Fire & Ice preset since 2026-12-09; the all-white
+//   Classic preset is one tap away.)
 //   "Track and tip" (ShowTrack on): the unfilled part is drawn in a dim color,
 //   and on color watches the top of each fill (the latest hour, the latest
 //   minute) takes a tip color, so "now" stands out.
@@ -164,27 +166,30 @@ typedef struct {
 
 static BarSettings s_settings;
 
-// The "Classic" look: white on black with no visible unfilled track, as in
-// the original 2013 Bar Graph. Matches the "Classic" preset on the config page,
-// including the dark gray track and light gray tips that "Track and tip" shows.
+// First-run settings. The colors are the Fire & Ice preset (red-orange hours against cyan minutes, digits and
+// tips a shade lighter than their bars), Bar Graph's color default since 2026-12-09 at Sterling's word; before,
+// it was Classic (all white on black, the 2013 look), still offered as a preset. "Track and tip" stays off, so the
+// dims and tips aren't drawn until someone turns it on, and a first install shows plain filled bars like the
+// original. Black and white watches ignore all twelve colors (see prv_pal()). These must match DEFAULTS in
+// src/pkjs/config.js.
 static void prv_default_settings(void) {
   s_settings.Background  = GColorBlack;
   s_settings.Date        = GColorWhite;
-  s_settings.HourDigit   = GColorWhite;
-  s_settings.MinuteDigit = GColorWhite;
-  s_settings.HourLine    = GColorWhite;
-  s_settings.MinuteLine  = GColorWhite;
-  s_settings.HourLit     = GColorWhite;
-  s_settings.MinuteLit   = GColorWhite;
-  s_settings.HourDim     = GColorDarkGray;   // shown only with "Track and tip" on (ShowTrack)
-  s_settings.MinuteDim   = GColorDarkGray;
+  s_settings.HourDigit   = GColorRajah;          // #ffaa55, a shade lighter than the hour bar
+  s_settings.MinuteDigit = GColorCeleste;        // #aaffff, a shade lighter than the minute bar
+  s_settings.HourLine    = GColorOrange;         // #ff5500
+  s_settings.MinuteLine  = GColorCyan;           // #00ffff
+  s_settings.HourLit     = GColorOrange;
+  s_settings.MinuteLit   = GColorCyan;
+  s_settings.HourDim     = GColorBulgarianRose;  // #550000, shown only with "Track and tip" on (ShowTrack)
+  s_settings.MinuteDim   = GColorMidnightGreen;  // #005555
   s_settings.InvertBW    = false;
   s_settings.ShowTrack   = false;   // classic look: no track, no tip
   // First run follows the watch's own clock setting (2026-12-07; it was always 12h). Once saved, the page's
   // "24-hour bar" toggle wins, so a 24h watch can still keep the 12-slot bar.
   s_settings.Show24h     = clock_is_24h_style();
-  s_settings.HourTip     = GColorLightGray;  // likewise; these match the page's Classic preset
-  s_settings.MinuteTip   = GColorLightGray;
+  s_settings.HourTip     = GColorRajah;    // likewise only with "Track and tip"; the digits' shade of each bar
+  s_settings.MinuteTip   = GColorCeleste;
   s_settings.CutLines    = true;   // classic: lines inside a filled bar are cut in the background color
 }
 

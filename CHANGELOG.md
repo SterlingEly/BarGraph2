@@ -4,6 +4,11 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Lighter digits, matched tips, Fire & Ice default (2026-12-09; built 7/7, emulator only)
+- **Digits a shade lighter than their bars** in every preset (darker on light themes), at Sterling's word. Fire & Ice: #ffaa55 over the red-orange bar, #aaffff over the cyan one.
+- **Tips match their own bar:** with "Track and tip" on, each bar's tip is that same lighter shade instead of one gray (or white or black) shared by both, which looked like an error. The hour and minute tips stay separate settings, as before.
+- **Fire & Ice is Bar Graph's default colors** on color watches, on the watch and the settings page alike. "Track and tip" stays off, so a first install shows plain red-orange and cyan bars. Classic white on black is still a preset. Black and white watches are unchanged. Saved settings carry over, so only new installs (or a reset) see the new default.
+
 ### Minute tip marks the latest minute (2026-12-09; built, emulator only)
 - **The minute tip is now one minute tall.** With "Track and tip" on, the tip on the minute bar used to run from the top of the fill down to the last 5-minute line, so at :28 it covered three minutes (Sterling spotted it). It now runs down to where the fill stood a minute ago, the same way the hour tip marks only the latest hour.
 

@@ -16,7 +16,7 @@ The left bar fills to the current hour. The right bar fills to the current minut
 
 It's a watchface that looks like data visualization, because it is.
 
-Bar Graph 2 is a complete rebuild of the original Bar Graph watchface, designed by Sterling Ely in 2013 and first published in 2014. It keeps the original look — bars near the center, symmetric gutters, labeled ticks — and expands it for every Pebble platform, including the newest round and high-resolution models, with a full color model for modern Pebbles. Choose from 32 presets in four rows (Dark, Light, Color, Special), or drill down in settings and set every element yourself: bar fill, tip and dim colors per bar, tick lines, digits, date, and background. Turn on Track and tip to show the empty part of each bar in a dim color and light up the current hour and five minutes. On black & white models, the same switch shows the unfilled portion of each bar in gray, and a B&W invert mode flips the whole face.
+Bar Graph 2 is a complete rebuild of the original Bar Graph watchface, designed by Sterling Ely in 2013 and first published in 2014. It keeps the original look — bars near the center, symmetric gutters, labeled ticks — and expands it for every Pebble platform, including the newest round and high-resolution models, with a full color model for modern Pebbles. Choose from 32 presets in four rows (Dark, Light, Color, Special), or drill down in settings and set every element yourself: bar fill, tip and dim colors per bar, tick lines, digits, date, and background. Turn on Track and tip to show the empty part of each bar in a dim color and light up the latest hour and minute. On black & white models, the same switch shows the unfilled portion of each bar in gray, and a B&W invert mode flips the whole face.
 
 ---
 FEATURES:
@@ -50,7 +50,7 @@ Feedback is appreciated: please hit me up at @sterlingely on Twitter/X with any 
 ## Release Notes
 
 ### v2.28
-- Presets: the 32 color schemes shared with Radium 2, TallBoy and Monogram, in four rows (Dark, Light, Color, Special); Classic white on black stays the default
+- Presets: the 32 color schemes shared with Radium 2, TallBoy and Monogram, in four rows (Dark, Light, Color, Special); Fire & Ice (red-orange against cyan) is the default on color watches, and Classic white on black is one tap away
 - New Track and tip style: dim unfilled bars, with the current hour and five minutes picked out in a tip color
 
 ### v2.27
