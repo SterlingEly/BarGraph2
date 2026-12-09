@@ -41,13 +41,13 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; probably stale. Its settings-parser fix was rewritten fresh on `master` (`0854ca6`); not merged | Check anything else against current `master` before using it |
 | `CONTEXT_SEED.md` | Deprecated March 2026 snapshot, kept for history | Keep or delete; nothing depends on it |
 
-**Bugs and risks found but not fixed** (see also "Known bugs and traps"):
+**Known issues (brought current 2026-12-09)** (see also "Known bugs and traps"):
 
-- If the phone cannot report the platform, the settings page shows the color section, even on a black-and-white watch.
-- The label `snprintf` into `char buf[4]` draws a `-Wformat-truncation` note from GCC; the values never exceed 60, so it is safe.
+- Nothing since the 2026-12-03 build has been tried on a phone or a watch; the wrist test is deferred until the review rounds settle.
+- If the phone cannot report the platform, the settings page shows the color section, even on a black-and-white watch (by design in the shared settings kit: offering color costs nothing on a B&W watch; since kit v3 such a page is not offered heart rate, which Bar Graph doesn't use anyway).
+- Settings page keyboard focus (shared kit, BG2-LUM-03): presets and swatches can't be reached by keyboard yet; planned for one later kit pass.
 - Not tested anywhere: 24-hour mode since the unit layout, the config page on a real phone, settings surviving an app upgrade from a pre-v2.23 build (the new `SETTINGS_KEY` 2 means old settings are dropped by design).
 - (Arlo review, 2026-12-03) `appinfo.json` still declares the `health` capability, but nothing in the code uses health since the steps ring was removed (2026-04-01). Declaring it invites a permission the face never uses; drop it from `capabilities`.
-- (Arlo review, 2026-12-03) `inbox_received` persists settings and marks the layer dirty on every message, and `index.js` resends the full saved set on every `ready`, so every face launch with the phone connected rewrites flash even when nothing changed. A compare-before-save in `inbox_received` would skip no-op writes and redraws.
 - (Arlo review, 2026-12-03) `prv_load_settings` ignores the return size of `persist_read_data`. Checking it against `sizeof(BarSettings)` would make a mismatched stored struct fail visibly instead of silently blending defaults with stale bytes.
 - (Arlo review, 2026-12-03) `draw_round` derives `r` from `w` but centres its chords on `h/2`. Correct for chalk and gabbro (both square); it would break quietly on a non-square round screen, if one ever ships.
 
@@ -59,7 +59,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.27** (2026-10-16). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
+- **Internal version v2.28** (2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
 - Branch: `master`.
 
 ## Design intent
@@ -110,7 +110,7 @@ SterlingEly/BarGraph2 (master)
     └── pkjs/
         ├── index.js     ← phone side: settings storage and AppMessage relay
         ├── config.js    ← the settings page: presets, color tree, sections, theme
-        └── settings_kit.js ← shared with Radium 2 and TallBoy: layout, controls, color picker, page shell
+        └── settings_kit.js ← shared with Radium 2, TallBoy and Monogram: layout, controls, color picker, page shell
 ```
 
 | File | What it does |
@@ -118,7 +118,7 @@ SterlingEly/BarGraph2 (master)
 | `src/main.c` | Settings struct and persistence; palette resolution (`prv_pal`); `draw_rect()` for 144×168 and emery; `draw_round()` and `prv_round_line()` for chalk and gabbro; minute tick handler and date string; `inbox_received()` for settings from the phone; window and app lifecycle. Every per-platform constant is at the top with its unit and reason. |
 | `src/pkjs/index.js` | Opens the settings page with the saved settings and the watch's platform name; on close, saves the result in `localStorage` and sends it to the watch; resends the saved set when the face starts. |
 | `src/pkjs/config.js` | The settings page on the shared kit, and `buildUrl(platform, current)`. |
-| `src/pkjs/settings_kit.js` | The settings kit shared with Radium 2 and TallBoy. Change it in one face and copy it to the others. |
+| `src/pkjs/settings_kit.js` | The settings kit shared with Radium 2, TallBoy and Monogram. Change it in one face and copy it to the others. |
 | `tests/pkjs.test.js` | Loads `index.js` with a fake `Pebble` and `localStorage` and checks that damaged saved settings and odd page replies never throw, and that a normal save is sent and resent. Run with `node tests/pkjs.test.js`. |
 | `wscript` | Standard `pbl_program` + `pbl_bundle` build for current SDKs (taken from Lumen's review commit `da89fc4` on 2026-12-03). |
 
@@ -221,7 +221,7 @@ Before v2.26 the round bars were 28 px on chalk (scaled by width on gabbro) with
 | chalk | y 137 | 10 px | y 17 | y 144 |
 | gabbro | y 196 | 14 px | y 28 | y 201 |
 
-**Quick View (rect only, 2026-12-03):** `draw_rect` gets the unobstructed height. While the peek is up, the bar top stays where it is and `slot_h` becomes `(ub_h - 2 × bar_top) / 12`, so the gap under the bars equals the gap above them; labels go to every other line (`label_step` 2: 0, 2, 4 … 12 for hours, 00, 10, 20 … 60 for minutes; every fourth hour in 24-hour mode); the date is moved off screen. A `unobstructed_area_service` `.change` handler redraws on every frame of the slide, so the labels halve as the peek starts and the bars shorten with it. Round screens ignore the peek.
+**Quick View (rect 2026-12-03; round screens squish the same way since 2026-12-04):** `draw_rect` gets the unobstructed height. While the peek is up, the bar top stays where it is and `slot_h` becomes `(ub_h - 2 × bar_top) / 12`, so the gap under the bars equals the gap above them; labels go to every other line (`label_step` 2: 0, 2, 4 … 12 for hours, 00, 10, 20 … 60 for minutes; every fourth hour in 24-hour mode); the date is moved off screen. A `unobstructed_area_service` `.change` handler redraws on every frame of the slide, so the labels halve as the peek starts and the bars shorten with it.
 
 144×168 values come from `V1_*` constants scaled by `h/168` (1:1 there); the October 2026 tuning made the slots 11 px (the 2013 face used 10) with margins of 4 px above the top digits, 6 px between bars and date, and 4 px below the date. Emery is hand-set. Round screens compute it: bars take two thirds of the height, bars plus date box are centred as a block, then moved down `ROUND_SHIFT_Y` (2 px); the bars-to-date gap is `4 × h / 180`.
 

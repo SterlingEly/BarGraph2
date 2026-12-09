@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Docs pass, settings kit v3 (2026-12-09)
+- **Docs brought current:** internal version v2.28, round Quick View squishes (since 2026-12-04), the settings kit shared by four faces, 12 color slots and the hour-bar wording in the store listing, and the known-issues list in `PROJECT_CONTEXT.md` (fixed items removed, open ones kept).
+- **Settings kit v3** (shared with Radium 2, TallBoy and Monogram): a platform the page doesn't recognize is no longer offered heart rate; it is still offered color. Bar Graph shows no heart rate, so its page is unchanged.
+
 ### Settings robustness (2026-12-09; built 7/7, emulator only)
 - **Fewer flash writes:** the phone resends the saved settings every time the face starts, and the watch used to write them to flash each time. It now writes only when a value actually changed.
 - **Bad values are ignored:** a setting that isn't a real color or a true/false (damaged phone storage) is no longer read as "on" or sent; the last good value stays. A stored value can't break the settings page's script either.
