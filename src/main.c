@@ -177,8 +177,8 @@ static void prv_default_settings(void) {
   s_settings.Date        = GColorWhite;
   s_settings.HourDigit   = GColorRajah;          // #ffaa55, a shade lighter than the hour bar
   s_settings.MinuteDigit = GColorCeleste;        // #aaffff, a shade lighter than the minute bar
-  s_settings.HourLine    = GColorOrange;         // #ff5500
-  s_settings.MinuteLine  = GColorCyan;           // #00ffff
+  s_settings.HourLine    = GColorRajah;          // #ffaa55, lines match the digits, not the bars
+  s_settings.MinuteLine  = GColorCeleste;        // #aaffff
   s_settings.HourLit     = GColorOrange;
   s_settings.MinuteLit   = GColorCyan;
   s_settings.HourDim     = GColorBulgarianRose;  // #550000, shown only with "Track and tip" on (ShowTrack)

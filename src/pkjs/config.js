@@ -15,13 +15,13 @@
 var K = require('./settings_kit');
 
 // Used for any key nothing has saved yet. The colors are the Fire & Ice preset as mapped below (red-orange
-// hours against cyan minutes, lighter digits and tips), Bar Graph's color default since 2026-12-09 at Sterling's
+// hours against cyan minutes, lighter digits, lines and tips), Bar Graph's color default since 2026-12-09 at Sterling's
 // word; before, it was Classic (white on black, the 2013 look), still offered as a preset. With "Track and tip"
 // off (ShowTrack, the default) the dims and tips are not drawn, so a first install shows plain filled bars, as
 // the original did. Black & white watches ignore the colors. main.c prv_default_settings() holds the same values.
 var DEFAULTS = {
   BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffaa55', MinuteDigitColor: '#aaffff',
-  HourLineColor: '#ff5500', MinuteLineColor: '#00ffff', HourLitColor: '#ff5500', MinuteLitColor: '#00ffff',
+  HourLineColor: '#ffaa55', MinuteLineColor: '#aaffff', HourLitColor: '#ff5500', MinuteLitColor: '#00ffff',
   HourDimColor: '#550000', MinuteDimColor: '#005555', HourTipColor: '#ffaa55', MinuteTipColor: '#aaffff',
   InvertBW: false, ShowTrack: false, Show24h: false,
   CutLines: true   // lines inside a filled bar cut in the background color: the classic look
@@ -36,10 +36,13 @@ var KEYS_ORDER = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigit
 // PRESETS: the 32 shared themes in settings_kit.js (THEMES), the same set every face offers, mapped onto Bar
 // Graph's slots. Index 3 is Bar Graph's own Classic (white on black, the 2013 look) in place of the kit's.
 //   background = bg; date = tt (white or black)
-//   hour bar   = lH: filled slots and graduation lines
+//   hour bar   = lH: the filled slots
 //   minute bar = lM, the same way
 //   digits     = a shade of each bar's color, one step paler against the background (see shade()); the bar
 //                color itself, or tt, when that shade is too faint on bg
+//   lines      = the graduation lines, in each bar's digit color, so the scale reads as one with its numbers
+//                and the bar stands out against it (2026-12-09, Sterling: lines "lighter to match the numbers
+//                instead of the bars"; until then they were the bar color)
 //   unfilled   = dH / dM (the dim track, shown with "Track and tip" on)
 //   tips       = the top of each fill (the latest hour, the latest minute): the same shade of that bar's color,
 //                so the tip reads as part of its bar rather than a stray gray (see tipShade())
@@ -88,9 +91,10 @@ var PRESETS = K.THEMES.map(function(t, i) {
   if (i === 3) return { label: 'Classic', v: ['#000000', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff',
                                               '#ffffff', '#ffffff', '#555555', '#555555', '#aaaaaa', '#aaaaaa'] };
   var dark = t.tt === '#ffffff';
-  return { label: t.label, v: [t.bg, t.tt,
-                               readable(t.bg, shade(t.lH, dark), t.lH, t.tt), readable(t.bg, shade(t.lM, dark), t.lM, t.tt),
-                               t.lH, t.lM, t.lH, t.lM, t.dH, t.dM, tipShade(t.lH, dark), tipShade(t.lM, dark)] };
+  var hourDigit = readable(t.bg, shade(t.lH, dark), t.lH, t.tt), minuteDigit = readable(t.bg, shade(t.lM, dark), t.lM, t.tt);
+  return { label: t.label, v: [t.bg, t.tt, hourDigit, minuteDigit,
+                               hourDigit, minuteDigit,   // lines match the digits
+                               t.lH, t.lM, t.dH, t.dM, tipShade(t.lH, dark), tipShade(t.lM, dark)] };
 });
 
 function buildUrl(platform, current) {

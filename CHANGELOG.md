@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Lines match the digits (2026-12-09; built 7/7, emulator only)
+- **Graduation lines take each bar's lighter digit color** instead of the bar color, in every preset and the Fire & Ice default (#ffaa55 and #aaffff), at Sterling's word. The scale now reads as one with its numbers and the bar stands out against it. "Cut lines into filled bars" still cuts lines inside a fill in the background color, and black and white watches are unchanged. The line colors are still their own settings, so anyone can set them back to the bar colors.
+
 ### Lighter digits, matched tips, Fire & Ice default (2026-12-09; built 7/7, emulator only)
 - **Digits a shade lighter than their bars** in every preset (darker on light themes), at Sterling's word. Fire & Ice: #ffaa55 over the red-orange bar, #aaffff over the cyan one.
 - **Tips match their own bar:** with "Track and tip" on, each bar's tip is that same lighter shade instead of one gray (or white or black) shared by both, which looked like an error. The hour and minute tips stay separate settings, as before.
