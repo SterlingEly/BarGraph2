@@ -9,7 +9,7 @@
 // the faces' settings pages look and work alike. This file holds what is Bar Graph's own: its presets, its color
 // tree, the "Track and tip" style, the black & white options, the 24-hour bar and its theme. The presets are the
 // shared 32 (settings_kit.js THEMES), mapped onto Bar Graph's colors below.
-// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and three booleans.
+// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and four booleans.
 // index.js turns it into the AppMessage keys in appinfo.json.
 // ============================================================
 var K = require('./settings_kit');
@@ -20,7 +20,8 @@ var DEFAULTS = {
   BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffffff', MinuteDigitColor: '#ffffff',
   HourLineColor: '#ffffff', MinuteLineColor: '#ffffff', HourLitColor: '#ffffff', MinuteLitColor: '#ffffff',
   HourDimColor: '#555555', MinuteDimColor: '#555555', HourTipColor: '#aaaaaa', MinuteTipColor: '#aaaaaa',
-  InvertBW: false, ShowTrack: false, Show24h: false
+  InvertBW: false, ShowTrack: false, Show24h: false,
+  CutLines: true   // lines inside a filled bar cut in the background color: the classic look
 };
 
 // The color keys, in the order each preset lists them below.
@@ -123,7 +124,12 @@ function buildUrl(platform, current) {
   var look = color
     ? K.section('Style', K.toggle('ShowTrack', 'Track and tip', s.ShowTrack)
         + K.note('Off is the classic look. On draws the unfilled bars in their dim color and the current hour '
-               + 'and five minutes in the tip color.'))
+               + 'and five minutes in the tip color.')
+        // CutLines (added 2026-12-09, Sterling): color watches only. Black & white watches always cut, since
+        // their lines and fills share one color and uncut lines would vanish into the fill.
+        + K.toggle('CutLines', 'Cut lines into filled bars', s.CutLines)
+        + K.note('On is the classic look: inside a filled bar the lines are cut in the background color. '
+               + 'Off keeps every line in its own line color from end to end.'))
       + K.section('Presets', K.presetGrid(presetRows)) + K.section('Colors', colorTree)
     : K.section('Display',
         K.caption('Theme') + K.radios('inv', [{ label: 'White on black', value: 0 }, { label: 'Black on white', value: 1 }], s.InvertBW ? 1 : 0)
@@ -134,7 +140,8 @@ function buildUrl(platform, current) {
     + K.section('Time', K.toggle('Show24h', '24-hour bar', s.Show24h)
                         + K.note('The hour bar fills across 24 hours instead of 12.'));
 
-  // Page script. A value the page doesn't show (Invert on a color watch) is sent back as saved.
+  // Page script. A value the page doesn't show (Invert on a color watch, CutLines on black & white) is sent back
+  // as saved.
   // Saved colors that aren't "#rrggbb" (damaged storage) fall back to the default, so nothing odd reaches the page.
   var colors = {};
   for (var i = 0; i < KEYS_ORDER.length; i++) {
@@ -144,7 +151,7 @@ function buildUrl(platform, current) {
   // Data goes into the page's inline <script> as JSON. JSON doesn't escape "<", so a stored "</script>" would end
   // the script early; writing "<" as \u003c keeps it a plain character inside the string (2026-12-09).
   var json = function (v) { return JSON.stringify(v).replace(/</g, '\\u003c'); };
-  var script = 'var SAVED=' + json({ InvertBW: !!s.InvertBW, ShowTrack: !!s.ShowTrack }) + ';'
+  var script = 'var SAVED=' + json({ InvertBW: !!s.InvertBW, ShowTrack: !!s.ShowTrack, CutLines: !!s.CutLines }) + ';'
     + 'var PRESETS=' + json(presets) + ',KEYS=' + json(KEYS_ORDER) + ';'
     + 'COLORS=' + json(colors) + ';'
     + 'CASCADE={TextAll:["DateColor","HourDigitColor","MinuteDigitColor"],DigitsAll:["HourDigitColor","MinuteDigitColor"],'
@@ -164,6 +171,7 @@ function buildUrl(platform, current) {
     + 'function save(){var o={},k;for(k in COLORS)o[k]=COLORS[k];'
     +   'o.InvertBW=document.querySelector(\'input[name="inv"]\')?rad("inv")===1:SAVED.InvertBW;'
     +   'o.ShowTrack=has("ShowTrack")?!!tog("ShowTrack"):SAVED.ShowTrack;'
+    +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;'
     +   'o.Show24h=!!tog("Show24h");K.close(o);}'
     + 'K.paintAll();';
 

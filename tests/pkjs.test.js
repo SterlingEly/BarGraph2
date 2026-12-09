@@ -94,4 +94,14 @@ assert.strictEqual(html.split('</script>').length - 1, (html.match(/<script/g) |
   'only real script tags are closed');
 assert.ok(html.indexOf('<b>x') < 0, 'damaged value not echoed into the page');
 
+// 6. "Cut lines into filled bars" (CutLines, 2026-12-09): on by default and shown on color watches only;
+//    black & white watches always cut, so the toggle is left off their page. Off is sent to the watch as 0.
+function page(platform, saved) { var u = buildUrl(platform, saved); return decodeURIComponent(u.slice(u.indexOf(',') + 1)); }
+assert.ok(page('basalt', {}).indexOf('id="CutLines" checked') >= 0, 'on by default on color watches');
+assert.ok(page('basalt', { CutLines: false }).indexOf('id="CutLines">') >= 0, 'a saved off shows as off');
+assert.ok(page('diorite', {}).indexOf('id="CutLines"') < 0, 'not offered on black & white watches');
+var c = load('{}');
+c.handlers.webviewclosed({ response: encodeURIComponent(JSON.stringify({ CutLines: false })) });
+assert.deepStrictEqual(c.sent.pop(), { CutLines: 0 });
+
 console.log('Bar Graph 2 pkjs tests passed');

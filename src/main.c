@@ -39,6 +39,10 @@
 //   "Track and tip" (ShowTrack on): the unfilled part is drawn in a dim color,
 //   and on color watches the top slot of each fill (the current hour, the
 //   current five minutes) takes a pale tip color, so "now" stands out.
+// - Lines inside a filled bar are cut in the background color by default
+//   (the classic look, and always on two-color screens). "Cut lines into
+//   filled bars" off (CutLines, color watches) keeps every line in its own
+//   line color across the fill instead.
 // ============================================================
 
 // Persistent-storage key for BarSettings. Bumped from 1 to 2 at v2.23 when
@@ -153,6 +157,9 @@ typedef struct {
                                     // on B&W) and, on color watches, the tip of each fill
   bool   Show24h;                   // hour bar spans 24 hours instead of 12
   GColor HourTip,    MinuteTip;     // top slot of each fill, when ShowTrack is on (added 2026-12-04)
+  bool   CutLines;                  // color watches: lines inside a filled bar are cut in the background
+                                    // color (true, the classic look) or keep their line color (false).
+                                    // Two-color screens always cut. Added 2026-12-09.
 } BarSettings;
 
 static BarSettings s_settings;
@@ -178,6 +185,7 @@ static void prv_default_settings(void) {
   s_settings.Show24h     = clock_is_24h_style();
   s_settings.HourTip     = GColorLightGray;  // likewise; these match the page's Classic preset
   s_settings.MinuteTip   = GColorLightGray;
+  s_settings.CutLines    = true;   // classic: lines inside a filled bar are cut in the background color
 }
 
 static void prv_save_settings(void) {
@@ -186,16 +194,18 @@ static void prv_save_settings(void) {
 
 // Defaults first, then whatever was saved; a missing key leaves the defaults.
 //
-// Only two stored sizes are read: the current struct, and the one from before the two tip colors were
-// appended on 2026-12-04 (everything up to HourTip). The older record is a prefix of the new one, so
-// reading it fills the old fields and leaves the tip defaults in place. Any other size is not a
-// layout this face ever wrote (a corrupt or foreign record), so it is ignored and the defaults stay,
-// rather than being read as colors that might draw the face black on black.
+// Only three stored sizes are read, one per layout this face has written: the current struct; the one
+// from before CutLines was appended on 2026-12-09 (everything up to CutLines); and the one from before
+// the two tip colors were appended on 2026-12-04 (everything up to HourTip). Each older record is a
+// prefix of the newer ones, so reading it fills the old fields and leaves the later defaults in place.
+// Any other size is not a layout this face ever wrote (a corrupt or foreign record), so it is ignored
+// and the defaults stay, rather than being read as colors that might draw the face black on black.
 static void prv_load_settings(void) {
   prv_default_settings();
   if (!persist_exists(SETTINGS_KEY)) return;
   int size = persist_get_size(SETTINGS_KEY);
-  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, HourTip)) {
+  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, CutLines)
+      || size == (int)offsetof(BarSettings, HourTip)) {
     persist_read_data(SETTINGS_KEY, &s_settings, size);
   }
 }
@@ -204,6 +214,7 @@ static void prv_load_settings(void) {
 // it is on a color or a black-and-white watch.
 typedef struct {
   GColor bg, date, hdig, mdig, hline, mline, hlit, mlit, hdim, mdim, htip, mtip;
+  GColor hcut, mcut;   // color of the lines inside each filled bar (see CutLines)
 } Pal;
 
 static Pal prv_pal(void) {
@@ -219,6 +230,9 @@ static Pal prv_pal(void) {
   p.date = p.hdig = p.mdig = p.hline = p.mline = p.hlit = p.mlit = fg;
   p.hdim = p.mdim = dim;
   p.htip = p.hlit;  p.mtip = p.mlit;  // no tip on two-color screens: it would match the fill
+  // Lines always cut into the fill here: lines and fill share the one foreground color, so uncut
+  // lines would vanish into the fill. (The page hides the CutLines toggle on these watches.)
+  p.hcut = p.mcut = bg;
 #else
   // basalt, chalk, emery, gabbro: every element takes its own setting.
   p.bg    = s_settings.Background;
@@ -236,6 +250,11 @@ static Pal prv_pal(void) {
     p.hdim = p.mdim = p.bg;
     p.htip = p.hlit;  p.mtip = p.mlit;
   }
+  // Cut lines (the classic look) take the background color inside the fill; uncut ones keep their
+  // own line color, so each line reads as one color from end to end. A line color that matches its
+  // fill then simply disappears inside the fill, which is what that combination asks for.
+  p.hcut = s_settings.CutLines ? p.bg : p.hline;
+  p.mcut = s_settings.CutLines ? p.bg : p.mline;
 #endif
   return p;
 }
@@ -247,9 +266,23 @@ static Pal prv_pal(void) {
 // the tip matches the fill (classic look) or the fill is empty.
 static void prv_draw_tip(GContext *ctx, GColor tip, GColor lit, int x, int w,
                          int fill_top, int prev_top) {
-  if (gcolor_equal(tip, lit) || prev_top <= fill_top) return;
+  if (gcolor_equal(tip, lit) || prev_top - fill_top <= 1) return;
   graphics_context_set_fill_color(ctx, tip);
-  graphics_fill_rect(ctx, GRect(x, fill_top, w, prev_top - fill_top), 0, GCornerNone);
+  // Rows strictly below fill_top, for the same reason as prv_fill_bar() below.
+  graphics_fill_rect(ctx, GRect(x, fill_top + 1, w, prev_top - fill_top - 1), 0, GCornerNone);
+}
+
+// Fills one bar from its fill's top edge down to the 00 line, covering neither of those two rows.
+// Whenever the fill has just reached a graduation (on the hour for the hour bar, every five minutes
+// for the minute bar), fill_top is that graduation's own row, and the line should still run across
+// the bar in its line color, just as the 00 line still shows below the fill. So the fill takes only
+// the rows between them: fill_top + 1 to bar_bot - 1. Until 2026-12-09 the fill started on fill_top
+// itself and hid the line it had reached, so a finished hour looked a pixel taller than its slot,
+// spilling past its line at the top (Sterling, from his emery and gabbro screenshots).
+static void prv_fill_bar(GContext *ctx, GColor col, int x, int w, int fill_top, int bar_bot) {
+  if (bar_bot - fill_top <= 1) return;   // nothing between the two rows yet
+  graphics_context_set_fill_color(ctx, col);
+  graphics_fill_rect(ctx, GRect(x, fill_top + 1, w, bar_bot - fill_top - 1), 0, GCornerNone);
 }
 
 // Where the fill stood one block ago, as a y. Hours: the previous hour's fill
@@ -393,15 +426,9 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   draw_bar_borders(ctx, hx, bw, bar_top, bar_bot, true,  false, nub, pal.hline);
   draw_bar_borders(ctx, mx, bw, bar_top, bar_bot, false, true,  nub, pal.mline);
 
-  // ---- 3. Bar fills (cover tick lines in filled region) ----
-  if (hfill > 0) {
-    graphics_context_set_fill_color(ctx, pal.hlit);
-    graphics_fill_rect(ctx, GRect(hx, h_fill_top, bw, hfill), 0, GCornerNone);
-  }
-  if (mfill > 0) {
-    graphics_context_set_fill_color(ctx, pal.mlit);
-    graphics_fill_rect(ctx, GRect(mx, m_fill_top, bw, mfill), 0, GCornerNone);
-  }
+  // ---- 3. Bar fills (cover the tick lines below the fill top; the line at the top stays, see prv_fill_bar) ----
+  prv_fill_bar(ctx, pal.hlit, hx, bw, h_fill_top, bar_bot);
+  prv_fill_bar(ctx, pal.mlit, mx, bw, m_fill_top, bar_bot);
   // Tips ("Track and tip" only), drawn before the cuts so the graduation
   // under each tip still shows as a gap.
   prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top,
@@ -409,23 +436,28 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top,
                prv_minute_prev_top(bar_bot, slot_h, mfill));
 
-  // ---- 4. Separator cuts — only strictly inside filled region ----
+  // ---- 4. Lines inside the fill (cut, or kept in line color; see CutLines) — strictly inside only ----
   // "strictly inside" = ty > fill_top (fill has gone above the line)
   // ty == fill_top means the fill just reached the line from below — no cut yet
   // (using >= makes the separator appear one slot early; a known trap).
-  graphics_context_set_fill_color(ctx, pal.bg);
+  // The lines are redrawn in pal.hcut / pal.mcut: the background color (cut, the classic look) or the
+  // line color itself (CutLines off), so the fill never hides them either way.
   for (int i = 1; i < 12; i++) {
     int ty = bar_bot - slot_h * i;
-    if (hfill > 0 && ty > h_fill_top && ty < bar_bot)
+    if (hfill > 0 && ty > h_fill_top && ty < bar_bot) {
+      graphics_context_set_fill_color(ctx, pal.hcut);
       graphics_fill_rect(ctx, GRect(hx, ty, bw, 1), 0, GCornerNone);
-    if (mfill > 0 && ty > m_fill_top && ty < bar_bot)
+    }
+    if (mfill > 0 && ty > m_fill_top && ty < bar_bot) {
+      graphics_context_set_fill_color(ctx, pal.mcut);
       graphics_fill_rect(ctx, GRect(mx, ty, bw, 1), 0, GCornerNone);
+    }
   }
 
   // 24h: half-slot cuts on hour bar (strictly inside fill), so each hour of
   // the 24 still shows as its own block.
   if (show24 && hfill > 0) {
-    graphics_context_set_fill_color(ctx, pal.bg);
+    graphics_context_set_fill_color(ctx, pal.hcut);
     for (int i = 0; i < 12; i++) {
       int ty = bar_bot - slot_h * i - slot_h / 2;
       if (ty > bar_top && ty < bar_bot && ty > h_fill_top)
@@ -570,31 +602,31 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
     prv_round_line(ctx, bar_bot - slot_h * i, cx, cy, r, hx, mx, bw, pal.hline, pal.mline);
   }
 
-  // 2. Fills
-  if (hfill > 0) {
-    graphics_context_set_fill_color(ctx, pal.hlit);
-    graphics_fill_rect(ctx, GRect(hx, h_fill_top, bw, hfill), 0, GCornerNone);
-  }
-  if (mfill > 0) {
-    graphics_context_set_fill_color(ctx, pal.mlit);
-    graphics_fill_rect(ctx, GRect(mx, m_fill_top, bw, mfill), 0, GCornerNone);
-  }
+  // 2. Fills (the line at each fill top stays, see prv_fill_bar)
+  prv_fill_bar(ctx, pal.hlit, hx, bw, h_fill_top, bar_bot);
+  prv_fill_bar(ctx, pal.mlit, mx, bw, m_fill_top, bar_bot);
   // Tips, before the cuts (same rule as draw_rect)
   prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top,
                prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24));
   prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top,
                prv_minute_prev_top(bar_bot, slot_h, mfill));
 
-  // 3. Separator cuts strictly inside fill (same rule as draw_rect)
-  graphics_context_set_fill_color(ctx, pal.bg);
+  // 3. Lines inside the fill, cut or kept (same rule as draw_rect)
+  // The lines are redrawn in pal.hcut / pal.mcut: the background color (cut, the classic look) or the
+  // line color itself (CutLines off), so the fill never hides them either way.
   for (int i = 1; i < 12; i++) {
     int ty = bar_bot - slot_h * i;
-    if (hfill > 0 && ty > h_fill_top && ty < bar_bot)
+    if (hfill > 0 && ty > h_fill_top && ty < bar_bot) {
+      graphics_context_set_fill_color(ctx, pal.hcut);
       graphics_fill_rect(ctx, GRect(hx, ty, bw, 1), 0, GCornerNone);
-    if (mfill > 0 && ty > m_fill_top && ty < bar_bot)
+    }
+    if (mfill > 0 && ty > m_fill_top && ty < bar_bot) {
+      graphics_context_set_fill_color(ctx, pal.mcut);
       graphics_fill_rect(ctx, GRect(mx, ty, bw, 1), 0, GCornerNone);
+    }
   }
   if (show24 && hfill > 0) {
+    graphics_context_set_fill_color(ctx, pal.hcut);
     for (int i = 0; i < 12; i++) {
       int ty = bar_bot - slot_h * i - slot_h / 2;
       if (ty > bar_top && ty < bar_bot && ty > h_fill_top)
@@ -712,6 +744,7 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   prv_read_color(iter, MESSAGE_KEY_MinuteTipColor,   &s_settings.MinuteTip);
   prv_read_bool(iter,  MESSAGE_KEY_InvertBW,         &s_settings.InvertBW);
   prv_read_bool(iter,  MESSAGE_KEY_ShowTrack,        &s_settings.ShowTrack);
+  prv_read_bool(iter,  MESSAGE_KEY_CutLines,         &s_settings.CutLines);
   prv_read_bool(iter,  MESSAGE_KEY_Show24h,          &s_settings.Show24h);
   if (!prv_settings_equal(&before, &s_settings)) {
     prv_save_settings();

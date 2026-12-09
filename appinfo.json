@@ -28,6 +28,7 @@
     "ShowTrack": 11,
     "Show24h": 12,
     "HourTipColor": 13,
-    "MinuteTipColor": 14
+    "MinuteTipColor": 14,
+    "CutLines": 15
   }
 }
