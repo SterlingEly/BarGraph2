@@ -11,7 +11,7 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 - **Every color control works from a keyboard:** presets, row swatches, fold rows and the 64 palette cells are now focusable buttons with labels. Enter or Space picks, Escape closes the picker, and focus goes back to the swatch that opened it. Fold rows report open or closed (BG2-LUM-02, C11).
 
 ### Fire & Ice preset (2026-12-09; built 7/7, page script tested)
-- **Fire & Ice replaces Prism** as the last preset in the Special row, at Sterling's request: orange hours and amber battery against cyan minutes and blue steps, white time, no purple. Prism was already red against cyan, so the two were merged into one. A preset only fills in colors, so anyone using Prism keeps their colors.
+- **Fire & Ice replaces Prism** as the last preset in the Special row, at Sterling's request: orange hours and red-orange battery against azure minutes and cyan steps (near complements), white time, no purple. Later the same day it moved from red-orange against cyan to orange against azure, after Sterling said orange works better than red. Prism was already red against cyan, so the two were merged into one. A preset only fills in colors, so anyone using Prism keeps their colors.
 
 ### Hour lines and "Cut lines into filled bars" (2026-12-09; built 7/7, emulator only)
 - **The fill no longer covers the line it has reached.** A finished hour used to cover its own top line, so the fill looked a pixel taller than its slot and spilled past the line (Sterling, from his emery and gabbro screenshots). The fill and the tip now take only the rows between that line and the 00 line, so the line stays lit across the top of the fill, on both bars and every platform.
