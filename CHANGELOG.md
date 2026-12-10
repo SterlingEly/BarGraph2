@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Settings kit 7 (2026-12-10)
+- The shared settings kit renames the "Light left" info line to "Day/night left". Bar Graph has no info lines, so its page is unchanged; the kit is kept identical across the faces.
+
 ### Settings kit 6 (2026-12-10)
 - The shared settings kit now heads each info line group with a greyed line. Bar Graph has no info lines, so its page is unchanged; the kit is kept identical across the faces.
 
