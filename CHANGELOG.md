@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Settings kit 6 (2026-12-10)
+- The shared settings kit now heads each info line group with a greyed line. Bar Graph has no info lines, so its page is unchanged; the kit is kept identical across the faces.
+
 ### The face builds itself when it opens (2026-12-10; built 7/7, emulator only)
 - **A short launch animation**, the design Sterling previewed and approved on Dec 7 ("build from the bottom"): the graduations climb from the bottom for half a second, the bars rise into place from 0.3 s, and the whole thing lasts 1.1 s. The first frame shows only the date, with no 00s (Sterling, Dec 8).
 - **It respects "Show unfilled bars" and "Show tips":** the unfilled track rises with the scale, and each tip rides the top of its rising bar at its finished height. Frames are placed by the clock, so a slow draw drops a frame instead of stretching the animation, the same way Radium's launch works.
