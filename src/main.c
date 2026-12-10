@@ -46,6 +46,8 @@
 //   (the classic look, and always on two-color screens). "Cut lines into
 //   filled bars" off (CutLines, color watches) keeps every line in its own
 //   line color across the fill instead.
+// - The face builds itself when it opens (see "LAUNCH ANIMATION"): the
+//   graduations climb from the bottom, then the fills rise to the time.
 // ============================================================
 
 // Persistent-storage key for BarSettings. Bumped from 1 to 2 at v2.23 when
@@ -67,6 +69,10 @@
 // Test hook: 1 replaces the date with "Wed, Dec 30", one of the widest dates,
 // to check that the date fits. Keep it 0 in anything committed.
 #define DEBUG_FIXED_DATE 0
+
+// Test hook: 1 steps the launch animation one frame (LAUNCH_FRAME_MS) per wrist tap instead of in real time, so
+// an emulator can capture every frame. Keep it 0 in anything committed.
+#define DEBUG_LAUNCH_TAP 0
 
 // Fonts: built-in Pebble system fonts only, so no font resources are needed
 // (the original Arial resources were dropped on 2026-10-11; see
@@ -317,6 +323,68 @@ static int      s_minute = 0;     // 0-59
 static char     s_date_buf[16];   // "Wed, Dec 30" is 11 characters plus the terminator
 
 // ============================================================
+// LAUNCH ANIMATION
+// ============================================================
+// When the face opens it builds itself instead of popping in (designed with Sterling on 2026-12-07 and
+// 2026-12-08: "build from the bottom"). The first frame shows only the date. Then the graduations climb
+// from the 00 line to the top, each line and its label appearing as the climb passes it, with the unfilled
+// track ("Show unfilled bars") rising behind them. Partway up, the fills start rising from the bottom to the
+// time; each tip ("Show tips") rides the top of its fill all the way up. The top border closes the frame
+// when the climb reaches it.
+//
+// Both motions ease out (fast start, gentle landing). The fill starts before the climb ends, so the two
+// read as one movement. Everything has landed LAUNCH_T_FILL_AT + LAUNCH_T_FILL ms after the face opens.
+//
+// Like Radium's launch, it runs on a timer that redraws every LAUNCH_FRAME_MS, and each frame is placed by
+// the real time since launch, not by a frame count, so a slow draw drops a frame instead of stretching it.
+#define LAUNCH_FRAME_MS    33     // ~30 frames a second
+#define LAUNCH_T_SCALE     500    // the graduations climb to the top
+#define LAUNCH_T_FILL_AT   300    // the fills start rising (overlapping the climb)
+#define LAUNCH_T_FILL      800    // the fills rise to the time
+#define LAUNCH_T_TOTAL     (LAUNCH_T_FILL_AT + LAUNCH_T_FILL)
+
+// What one frame of the launch shows, each as progress in 0..1000. Both are 1000 when no launch is running.
+typedef struct {
+  int scale;   // how far up the bars the graduations, labels and unfilled track have climbed
+  int fill;    // how much of its height each fill has risen
+} LaunchFrame;
+
+static bool      s_launch_on    = false;   // a launch is running
+static int       s_launch_ms    = 0;       // ms since launch, as of the last frame
+static time_t    s_launch_sec0  = 0;       // when the launch started (seconds and ms)
+static uint16_t  s_launch_ms0   = 0;
+static AppTimer *s_launch_timer = NULL;
+
+// Cubic ease-out, 1 - (1 - x)^3: fast at first, landing gently. x and result in 0..1000; every product stays
+// under 2^31 (1000^2 at most), so it's safe on the watch's 32-bit math.
+static int prv_ease_out(int x) {
+  if (x <= 0) return 0;
+  if (x >= 1000) return 1000;
+  int u = 1000 - x;
+  return 1000 - (u * u / 1000) * u / 1000;
+}
+
+// Progress of a motion that starts at t0 ms and lasts len ms, eased, at the current launch time.
+static int prv_launch_progress(int t0, int len) {
+  return prv_ease_out((s_launch_ms - t0) * 1000 / len);
+}
+
+static void prv_launch_frame(LaunchFrame *lf) {
+  lf->scale = lf->fill = 1000;               // the finished face
+  if (!s_launch_on) return;
+  lf->scale = prv_launch_progress(0, LAUNCH_T_SCALE);
+  lf->fill  = prv_launch_progress(LAUNCH_T_FILL_AT, LAUNCH_T_FILL);
+}
+
+// The tip of a fill that is still rising: the same height as the finished tip (real_prev_top - real_fill_top),
+// riding the top of the rising fill, and never below the 00 line. Returns where its bottom edge sits, for
+// prv_draw_tip(). With the launch over, it's simply real_prev_top.
+static int prv_launch_tip_bottom(int fill_top, int real_fill_top, int real_prev_top, int bar_bot) {
+  int b = fill_top + (real_prev_top - real_fill_top);
+  return b > bar_bot ? bar_bot : b;
+}
+
+// ============================================================
 // RECT DRAW — aplite, basalt, diorite, flint (144x168) and emery (200x228)
 // ============================================================
 // Digits sit outside the bars: hours right-aligned on the far left, minutes
@@ -327,16 +395,21 @@ static char     s_date_buf[16];   // "Wed, Dec 30" is 11 characters plus the ter
 // nubs: short lines outside the bar on the side away from the other bar.
 // Rect only (round draws its borders in prv_round_line), so it sits inside the
 // guard and round builds do not warn about an unused function.
+// show_bot and show_top say which of the two to draw: during the launch the 00 line appears as the climb
+// starts and the top line only once the climb reaches it.
 static void draw_bar_borders(GContext *ctx,
                              int bx, int bw, int bar_top, int bar_bot,
                              bool left_nub, bool right_nub, int nub,
-                             GColor col) {
+                             GColor col, bool show_bot, bool show_top) {
   graphics_context_set_stroke_color(ctx, col);
   graphics_context_set_stroke_width(ctx, 1);
   // Bottom border (00 line)
-  graphics_draw_line(ctx, GPoint(bx, bar_bot), GPoint(bx + bw - 1, bar_bot));
-  if (left_nub)  graphics_draw_line(ctx, GPoint(bx - nub, bar_bot), GPoint(bx - 1, bar_bot));
-  if (right_nub) graphics_draw_line(ctx, GPoint(bx + bw, bar_bot), GPoint(bx + bw + nub - 1, bar_bot));
+  if (show_bot) {
+    graphics_draw_line(ctx, GPoint(bx, bar_bot), GPoint(bx + bw - 1, bar_bot));
+    if (left_nub)  graphics_draw_line(ctx, GPoint(bx - nub, bar_bot), GPoint(bx - 1, bar_bot));
+    if (right_nub) graphics_draw_line(ctx, GPoint(bx + bw, bar_bot), GPoint(bx + bw + nub - 1, bar_bot));
+  }
+  if (!show_top) return;
   // Top border (12 line)
   graphics_draw_line(ctx, GPoint(bx, bar_top), GPoint(bx + bw - 1, bar_top));
   if (left_nub)  graphics_draw_line(ctx, GPoint(bx - nub, bar_top), GPoint(bx - 1, bar_top));
@@ -400,6 +473,19 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   int hfill = show24 ? (bar_h * dh / 24) : (slot_h * dh);
   int mfill = (slot_h * s_minute) / 5;
 
+  // Launch (see "LAUNCH ANIMATION"): the graduations show from grad_top down, and the fills rise to the time.
+  // Both are the finished face once the launch is over.
+  LaunchFrame lf;
+  prv_launch_frame(&lf);
+  int grad_top = bar_bot - bar_h * lf.scale / 1000;   // lines, labels and track show from here down
+  bool grads   = lf.scale > 0;                         // nothing at all on the first frame but the date
+  int h_tip_bot = prv_launch_tip_bottom(bar_bot - hfill * lf.fill / 1000, bar_bot - hfill,
+                                        prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24), bar_bot);
+  int m_tip_bot = prv_launch_tip_bottom(bar_bot - mfill * lf.fill / 1000, bar_bot - mfill,
+                                        prv_minute_prev_top(bar_bot, slot_h, s_minute), bar_bot);
+  hfill = hfill * lf.fill / 1000;
+  mfill = mfill * lf.fill / 1000;
+
   int h_fill_top = bar_bot - hfill;  // top of hour fill (bar_bot when hfill=0)
   int m_fill_top = bar_bot - mfill;  // top of minute fill
 
@@ -409,13 +495,14 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   int lh = LABEL_LH;
 
   // ---- 0. Unfilled track (only when it differs from the background) ----
-  if (!gcolor_equal(pal.hdim, pal.bg)) {
+  // (During the launch it rises with the graduations: grad_top is bar_top once they've climbed.)
+  if (grads && !gcolor_equal(pal.hdim, pal.bg)) {
     graphics_context_set_fill_color(ctx, pal.hdim);
-    graphics_fill_rect(ctx, GRect(hx, bar_top, bw, bar_h), 0, GCornerNone);
+    graphics_fill_rect(ctx, GRect(hx, grad_top, bw, bar_bot - grad_top), 0, GCornerNone);
   }
-  if (!gcolor_equal(pal.mdim, pal.bg)) {
+  if (grads && !gcolor_equal(pal.mdim, pal.bg)) {
     graphics_context_set_fill_color(ctx, pal.mdim);
-    graphics_fill_rect(ctx, GRect(mx, bar_top, bw, bar_h), 0, GCornerNone);
+    graphics_fill_rect(ctx, GRect(mx, grad_top, bw, bar_bot - grad_top), 0, GCornerNone);
   }
 
   // ---- 1. Tick lines + nubs (before fills) ----
@@ -424,6 +511,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   graphics_context_set_stroke_width(ctx, 1);
   for (int i = 1; i < 12; i++) {
     int ty = bar_bot - slot_h * i;
+    if (!grads || ty < grad_top) continue;   // launch: not reached by the climb yet
     graphics_context_set_stroke_color(ctx, pal.hline);
     graphics_draw_line(ctx, GPoint(hx,           ty), GPoint(hx + bw - 1,           ty));
     graphics_draw_line(ctx, GPoint(hx - nub,     ty), GPoint(hx - 1,                ty));
@@ -433,18 +521,18 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   }
 
   // ---- 2. Top/bottom border lines ----
-  draw_bar_borders(ctx, hx, bw, bar_top, bar_bot, true,  false, nub, pal.hline);
-  draw_bar_borders(ctx, mx, bw, bar_top, bar_bot, false, true,  nub, pal.mline);
+  // (Launch: the 00 line comes with the first step of the climb, the top line when the climb reaches it.)
+  draw_bar_borders(ctx, hx, bw, bar_top, bar_bot, true,  false, nub, pal.hline, grads, grad_top <= bar_top);
+  draw_bar_borders(ctx, mx, bw, bar_top, bar_bot, false, true,  nub, pal.mline, grads, grad_top <= bar_top);
 
   // ---- 3. Bar fills (cover the tick lines below the fill top; the line at the top stays, see prv_fill_bar) ----
   prv_fill_bar(ctx, pal.hlit, hx, bw, h_fill_top, bar_bot);
   prv_fill_bar(ctx, pal.mlit, mx, bw, m_fill_top, bar_bot);
   // Tips ("Show tips" only), drawn before the cuts so the graduation
   // under each tip still shows as a gap.
-  prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top,
-               prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24));
-  prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top,
-               prv_minute_prev_top(bar_bot, slot_h, s_minute));
+  // (During the launch each tip rides the top of its rising fill: see prv_launch_tip_bottom.)
+  prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top, h_tip_bot);
+  prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top, m_tip_bot);
 
   // ---- 4. Lines inside the fill (cut, or kept in line color; see CutLines) — strictly inside only ----
   // "strictly inside" = ty > fill_top (fill has gone above the line)
@@ -486,6 +574,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
       int ty = bar_bot - (show24 ? (bar_h * i / 24) : (slot_h * i));
       int ly = ty - lh / 2 - LABEL_DY;
       if (ly + lh < bar_top - lh || ly > bar_bot + lh) continue;
+      if (!grads || ty < grad_top - 1) continue;   // launch: shown once the climb reaches its line
       snprintf(buf, sizeof(buf), "%02d", i);
       graphics_draw_text(ctx, buf, s_font_label,
         GRect(0, ly, h_label_w, lh),
@@ -499,6 +588,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
       int ty = bar_bot - slot_h * i;
       int ly = ty - lh / 2 - LABEL_DY;
       if (ly + lh < bar_top - lh || ly > bar_bot + lh) continue;
+      if (!grads || ty < grad_top - 1) continue;   // launch: shown once the climb reaches its line
       snprintf(buf, sizeof(buf), "%02d", i * 5);
       graphics_draw_text(ctx, buf, s_font_label,
         GRect(m_label_x, ly, m_label_w, lh),
@@ -593,33 +683,47 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   int dh     = show24 ? s_hour : (s_hour % 12 == 0 ? 12 : s_hour % 12);  // 12 o'clock = full bar
   int hfill  = show24 ? (bar_h * dh / 24) : (slot_h * dh);
   int mfill  = (slot_h * s_minute) / 5;
+
+  // Launch: same as draw_rect().
+  LaunchFrame lf;
+  prv_launch_frame(&lf);
+  int grad_top = bar_bot - bar_h * lf.scale / 1000;
+  bool grads   = lf.scale > 0;
+  int h_tip_bot = prv_launch_tip_bottom(bar_bot - hfill * lf.fill / 1000, bar_bot - hfill,
+                                        prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24), bar_bot);
+  int m_tip_bot = prv_launch_tip_bottom(bar_bot - mfill * lf.fill / 1000, bar_bot - mfill,
+                                        prv_minute_prev_top(bar_bot, slot_h, s_minute), bar_bot);
+  hfill = hfill * lf.fill / 1000;
+  mfill = mfill * lf.fill / 1000;
   int h_fill_top = bar_bot - hfill;
   int m_fill_top = bar_bot - mfill;
 
   // 0. Unfilled track
-  if (!gcolor_equal(pal.hdim, pal.bg)) {
+  // (During the launch it rises with the graduations: grad_top is bar_top once they've climbed.)
+  if (grads && !gcolor_equal(pal.hdim, pal.bg)) {
     graphics_context_set_fill_color(ctx, pal.hdim);
-    graphics_fill_rect(ctx, GRect(hx, bar_top, bw, bar_h), 0, GCornerNone);
+    graphics_fill_rect(ctx, GRect(hx, grad_top, bw, bar_bot - grad_top), 0, GCornerNone);
   }
-  if (!gcolor_equal(pal.mdim, pal.bg)) {
+  if (grads && !gcolor_equal(pal.mdim, pal.bg)) {
     graphics_context_set_fill_color(ctx, pal.mdim);
-    graphics_fill_rect(ctx, GRect(mx, bar_top, bw, bar_h), 0, GCornerNone);
+    graphics_fill_rect(ctx, GRect(mx, grad_top, bw, bar_bot - grad_top), 0, GCornerNone);
   }
 
   // 1. Graduation lines (12 slots + both borders), before fills
   graphics_context_set_stroke_width(ctx, 1);
   for (int i = 0; i <= 12; i++) {
-    prv_round_line(ctx, bar_bot - slot_h * i, cx, cy, r, hx, mx, bw, pal.hline, pal.mline);
+    int ty = bar_bot - slot_h * i;
+    if (!grads || ty < grad_top) continue;   // launch: not reached by the climb yet
+    prv_round_line(ctx, ty, cx, cy, r, hx, mx, bw, pal.hline, pal.mline);
   }
 
   // 2. Fills (the line at each fill top stays, see prv_fill_bar)
   prv_fill_bar(ctx, pal.hlit, hx, bw, h_fill_top, bar_bot);
   prv_fill_bar(ctx, pal.mlit, mx, bw, m_fill_top, bar_bot);
   // Tips, before the cuts (same rule as draw_rect)
-  prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top,
-               prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24));
-  prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top,
-               prv_minute_prev_top(bar_bot, slot_h, s_minute));
+  // (During the launch each tip rides the top of its rising fill: see prv_launch_tip_bottom.)
+  prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top, h_tip_bot);
+  prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top, m_tip_bot);
 
   // 3. Lines inside the fill, cut or kept (same rule as draw_rect)
   // The lines are redrawn in pal.hcut / pal.mcut: the background color (cut, the classic look) or the
@@ -653,6 +757,7 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
     for (int i = 0; i <= max_h; i += step) {
       int ty = bar_bot - (show24 ? (bar_h * i / 24) : (slot_h * i));
       int ly = ty - lh / 2 - LABEL_DY;
+      if (!grads || ty < grad_top - 1) continue;   // launch: shown once the climb reaches its line
       snprintf(buf, sizeof(buf), "%02d", i);
       graphics_draw_text(ctx, buf, s_font_label,
         GRect(cx - half_u - n - 4, ly, n + 4, lh),
@@ -662,6 +767,7 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
     for (int i = 0; i <= 12; i += label_step) {
       int ty = bar_bot - slot_h * i;
       int ly = ty - lh / 2 - LABEL_DY;
+      if (!grads || ty < grad_top - 1) continue;
       snprintf(buf, sizeof(buf), "%02d", i * 5);
       graphics_draw_text(ctx, buf, s_font_label,
         GRect(cx + half_u, ly, n + 4, lh),
@@ -776,6 +882,45 @@ static void prv_unobstructed_change(AnimationProgress progress, void *context) {
 }
 #endif
 
+#if !DEBUG_LAUNCH_TAP
+// Advances the launch: records the time since launch, redraws, and schedules the next frame until it's over.
+static void prv_launch_step(void *unused) {
+  s_launch_timer = NULL;
+  time_t sec;  uint16_t ms;
+  time_ms(&sec, &ms);
+  s_launch_ms = (int)(sec - s_launch_sec0) * 1000 + (int)ms - (int)s_launch_ms0;
+  if (s_launch_ms >= LAUNCH_T_TOTAL) s_launch_on = false;   // the finished face from here on
+  else s_launch_timer = app_timer_register(LAUNCH_FRAME_MS, prv_launch_step, NULL);
+  layer_mark_dirty(s_canvas_layer);
+}
+#endif
+
+#if DEBUG_LAUNCH_TAP
+// Test hook (see DEBUG_LAUNCH_TAP): each tap moves the launch on by one frame.
+static void prv_launch_tap(AccelAxisType axis, int32_t direction) {
+  if (!s_launch_on) return;
+  s_launch_ms += LAUNCH_FRAME_MS;
+  if (s_launch_ms >= LAUNCH_T_TOTAL) s_launch_on = false;
+  layer_mark_dirty(s_canvas_layer);
+}
+#endif
+
+static void prv_launch_start(void) {
+  s_launch_ms = 0;
+  s_launch_on = true;
+#if DEBUG_LAUNCH_TAP
+  accel_tap_service_subscribe(prv_launch_tap);
+#else
+  time_ms(&s_launch_sec0, &s_launch_ms0);
+  s_launch_timer = app_timer_register(LAUNCH_FRAME_MS, prv_launch_step, NULL);
+#endif
+}
+
+static void prv_launch_stop(void) {
+  if (s_launch_timer) { app_timer_cancel(s_launch_timer); s_launch_timer = NULL; }
+  s_launch_on = false;
+}
+
 static void window_load(Window *window) {
   Layer *root = window_get_root_layer(window);
   s_canvas_layer = layer_create(layer_get_bounds(root));
@@ -786,9 +931,11 @@ static void window_load(Window *window) {
 #if !defined(PBL_PLATFORM_APLITE)  // aplite has no Quick View (the SDK compiles the call to nothing)
   unobstructed_area_service_subscribe((UnobstructedAreaHandlers){ .change = prv_unobstructed_change }, NULL);
 #endif
+  prv_launch_start();   // the face builds itself (see "LAUNCH ANIMATION")
 }
 
 static void window_unload(Window *window) {
+  prv_launch_stop();
 #if !defined(PBL_PLATFORM_APLITE)  // same guard as the subscribe in window_load
   unobstructed_area_service_unsubscribe();
 #endif

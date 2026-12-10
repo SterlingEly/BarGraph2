@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### The face builds itself when it opens (2026-12-10; built 7/7, emulator only)
+- **A short launch animation**, the design Sterling previewed and approved on Dec 7 ("build from the bottom"): the graduations climb from the bottom for half a second, the bars rise into place from 0.3 s, and the whole thing lasts 1.1 s. The first frame shows only the date, with no 00s (Sterling, Dec 8).
+- **It respects "Show unfilled bars" and "Show tips":** the unfilled track rises with the scale, and each tip rides the top of its rising bar at its finished height. Frames are placed by the clock, so a slow draw drops a frame instead of stretching the animation, the same way Radium's launch works.
+
 ### Colors that don't apply are hidden (2026-12-09; page script tested in jsdom)
 - **Tip colors hide while "Show tips" is off, and unfilled-bar colors while "Show unfilled bars" is off**, at Sterling's word: "options that are not relevant for a particular face should be hidden". The colors keep their values and are still saved.
 

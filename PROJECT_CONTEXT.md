@@ -157,6 +157,8 @@ One full-screen layer; `draw_layer()` clears to the background color and calls `
 6. **24-hour mode:** extra half-slot lines in the hour fill (same cut color), so each of the 24 hours shows as its own block.
 7. **Digits**, then **the date**.
 
+**Launch animation (2026-12-10).** For 1.1 s after the window loads, `prv_launch_frame()` hands both layouts two progress values (0–1000): `scale`, which raises the graduations, labels and unfilled track from the 00 line over 500 ms (ease-out cubic), and `fill`, which raises both fills from 300 ms over 800 ms. Lines and labels above the climbing scale are skipped, the top border appears only when the climb reaches it, and each tip keeps its finished height while riding the top of its rising fill (`prv_launch_tip_bottom()`). An `AppTimer` steps every 33 ms and places each frame by elapsed real time, as in Radium's launch, so a slow draw drops frames rather than stretching the animation. Outside the launch both values are 1000 and the face draws as before. `DEBUG_LAUNCH_TAP 1` makes each tap advance one 33 ms frame, for emulator frame captures; it must be 0 in a release.
+
 ### Fill math
 
 ```c
