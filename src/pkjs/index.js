@@ -24,7 +24,7 @@ var STORE = 'bg2_settings';
 var COLOR_KEYS = ['BackgroundColor', 'DateColor', 'HourDigitColor', 'MinuteDigitColor',
   'HourLineColor', 'MinuteLineColor', 'HourLitColor', 'MinuteLitColor',
   'HourDimColor', 'MinuteDimColor', 'HourTipColor', 'MinuteTipColor'];
-var BOOL_KEYS = ['InvertBW', 'ShowTrack', 'CutLines', 'ShowTips'];
+var BOOL_KEYS = ['InvertBW', 'ShowTrack', 'CutLines', 'ShowTips', 'BtBuzz'];
 
 // The watch's SDK platform name ('basalt', 'diorite', ...), or '' when the phone
 // cannot say (for example in some emulators). The page (config.js) decides

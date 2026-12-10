@@ -25,7 +25,8 @@ var DEFAULTS = {
   HourLineColor: '#ffaa55', MinuteLineColor: '#aaffff', HourLitColor: '#ff5500', MinuteLitColor: '#00ffff',
   HourDimColor: '#550000', MinuteDimColor: '#005555', HourTipColor: '#ffaa55', MinuteTipColor: '#aaffff',
   InvertBW: false, ShowTrack: false, ShowTips: false,
-  CutLines: true   // lines inside a filled bar cut in the background color: the classic look
+  CutLines: true,  // lines inside a filled bar cut in the background color: the classic look
+  BtBuzz: true     // double-buzz when the phone disconnects (2026-12-10, same switch as Radium and TallBoy)
 };
 
 // The color keys, in the order each preset lists them below.
@@ -168,8 +169,13 @@ function buildUrl(platform, current) {
         K.caption('Theme') + K.radios('inv', [{ label: 'White on black', value: 0 }, { label: 'Black on white', value: 1 }], s.InvertBW ? 1 : 0)
         + K.toggle('ShowTrack', 'Show unfilled track', s.ShowTrack)
         + K.note('The unfilled track is gray on black & white watches (experimental).'));
+  // Alerts: the double buzz when the phone disconnects (on by default; skipped in Quiet Time). Same switch, same
+  // place, on Radium and TallBoy. Every watch shows it.
+  var alerts = K.section('Alerts', K.toggle('BtBuzz', 'Buzz on Bluetooth loss', s.BtBuzz)
+    + K.note('Two short buzzes when your phone disconnects. Never during Quiet Time.'));
   var body = K.header('Bar Graph', '2')
-    + look;
+    + look
+    + alerts;
   // No 12/24h switch here: the hour bar follows the watch's own setting (Settings > Date & Time), like every
   // face (Sterling, 2026-12-09). The "24-hour bar" toggle that was here is retired.
 
@@ -206,7 +212,7 @@ function buildUrl(platform, current) {
     +   'o.InvertBW=document.querySelector(\'input[name="inv"]\')?rad("inv")===1:SAVED.InvertBW;'
     +   'o.ShowTrack=has("ShowTrack")?!!tog("ShowTrack"):SAVED.ShowTrack;'
     +   'o.ShowTips=has("ShowTips")?!!tog("ShowTips"):SAVED.ShowTips;'
-    +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;K.close(o);}'
+    +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;o.BtBuzz=!!tog("BtBuzz");K.close(o);}'
     // Hide what the switches make irrelevant (Sterling, 2026-12-09: "options that are not relevant ... should be
     // hidden"): the Tips colors only with "Show tips" on, the Unfilled bars colors only with "Show unfilled bars" on.
     // Hidden colors keep their values and are still saved; a preset still sets them.

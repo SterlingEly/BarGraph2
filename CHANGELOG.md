@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Double buzz on Bluetooth loss (2026-12-10; built 7/7, emulator only)
+- **Bar Graph now double-buzzes when the phone disconnects**, like Radium and TallBoy, with a switch in a new Alerts section ("Buzz on Bluetooth loss", on by default, every watch), at Sterling's word: "Let's give them all the same double buzz on BT loss. (Maybe that should be an option?)" Skipped during Quiet Time. The face draws nothing for the connection; the buzz is the whole alert. New appKey `BtBuzz` (17), appended to the saved settings (`BtBuzz`); older saved settings load with it on. The buzz itself can't be felt in the emulator: check it on the wrist.
+
 ### Settings kit 7 (2026-12-10)
 - The shared settings kit renames the "Light left" info line to "Day/night left". Bar Graph has no info lines, so its page is unchanged; the kit is kept identical across the faces.
 

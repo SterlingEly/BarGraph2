@@ -31,6 +31,7 @@ FEATURES:
 - On B&W models, the same switch draws the empty part of each bar in gray (off = the original 2013 blank-track look)
 - Round layouts with the digits in a column between the bars
 - B&W invert mode for Pebble Classic, Pebble 2, and Pebble 2 Duo
+- Double buzz when your phone disconnects (can be switched off; never during Quiet Time)
 - Layouts tuned for each platform, including Pebble Time 2 and Pebble Round 2
 
 PLATFORMS:

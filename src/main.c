@@ -173,6 +173,9 @@ typedef struct {
                                     // Two-color screens always cut. Added 2026-12-09.
   bool   ShowTips;                  // "Show tips", color watches: draw the tip of each fill in its tip
                                     // color. Split from ShowTrack on 2026-12-09.
+  bool   BtBuzz;                    // "Buzz on Bluetooth loss": double-buzz when the phone disconnects, as
+                                    // Radium and TallBoy do (Sterling, 2026-12-10: "Let's give them all the same
+                                    // double buzz on BT loss. (Maybe that should be an option?)"). Added 2026-12-10.
 } BarSettings;
 
 static BarSettings s_settings;
@@ -202,6 +205,7 @@ static void prv_default_settings(void) {
   s_settings.MinuteTip   = GColorCeleste;
   s_settings.CutLines    = true;   // classic: lines inside a filled bar are cut in the background color
   s_settings.ShowTips    = false;  // classic look: no tip
+  s_settings.BtBuzz      = true;   // buzz when the phone disconnects
 }
 
 static void prv_save_settings(void) {
@@ -210,7 +214,8 @@ static void prv_save_settings(void) {
 
 // Defaults first, then whatever was saved; a missing key leaves the defaults.
 //
-// Only four stored sizes are read, one per layout this face has written: the current struct; the one
+// Only five stored sizes are read, one per layout this face has written: the current struct; the one
+// from before BtBuzz was appended on 2026-12-10 (everything up to BtBuzz); the one
 // from before ShowTips was appended on 2026-12-09 (everything up to ShowTips); the one from before
 // CutLines was appended earlier that day (everything up to CutLines); and the one from before the two
 // tip colors were appended on 2026-12-04 (everything up to HourTip). Each older record is a
@@ -221,11 +226,12 @@ static void prv_load_settings(void) {
   prv_default_settings();
   if (!persist_exists(SETTINGS_KEY)) return;
   int size = persist_get_size(SETTINGS_KEY);
-  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, ShowTips)
+  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, BtBuzz)
+      || size == (int)offsetof(BarSettings, ShowTips)
       || size == (int)offsetof(BarSettings, CutLines) || size == (int)offsetof(BarSettings, HourTip)) {
     persist_read_data(SETTINGS_KEY, &s_settings, size);
-    // Saved before the split: one switch drew the track and the tips, so the tips follow it.
-    if (size != (int)sizeof(s_settings)) s_settings.ShowTips = s_settings.ShowTrack;
+    // Saved before the split (no ShowTips byte): one switch drew the track and the tips, so the tips follow it.
+    if (size <= (int)offsetof(BarSettings, ShowTips)) s_settings.ShowTips = s_settings.ShowTrack;
   }
 }
 
@@ -862,6 +868,7 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   prv_read_bool(iter,  MESSAGE_KEY_ShowTrack,        &s_settings.ShowTrack);
   prv_read_bool(iter,  MESSAGE_KEY_CutLines,         &s_settings.CutLines);
   prv_read_bool(iter,  MESSAGE_KEY_ShowTips,         &s_settings.ShowTips);
+  prv_read_bool(iter,  MESSAGE_KEY_BtBuzz,           &s_settings.BtBuzz);
   if (!prv_settings_equal(&before, &s_settings)) {
     prv_save_settings();
     layer_mark_dirty(s_canvas_layer);
@@ -942,6 +949,14 @@ static void window_unload(Window *window) {
   layer_destroy(s_canvas_layer);
 }
 
+// Phone connection changes. On a disconnect the watch double-buzzes, unless "Buzz on Bluetooth loss" is off or
+// Quiet Time (the watch's do-not-disturb) is on, as the system's own alerts do: a phone that drops off overnight
+// shouldn't wake anyone. Bar Graph draws nothing for the connection; the buzz is the whole alert. The handler
+// isn't called when it is subscribed, so opening the face never buzzes.
+static void prv_bt_handler(bool connected) {
+  if (!connected && s_settings.BtBuzz && !quiet_time_is_active()) vibes_double_pulse();
+}
+
 static void init(void) {
   prv_load_settings();
   // System fonts belong to the firmware: nothing to load or unload.
@@ -959,15 +974,17 @@ static void init(void) {
   time_t now = time(NULL);
   tick_handler(localtime(&now), MINUTE_UNIT);
   tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
+  connection_service_subscribe((ConnectionHandlers){ .pebble_app_connection_handler = prv_bt_handler });
   app_message_register_inbox_received(inbox_received);
   app_message_register_inbox_dropped(inbox_dropped);
-  // Inbox: the 15 small integer tuples of a full Save need about 170 bytes; 256 leaves room.
+  // Inbox: the 17 small integer tuples of a full Save need about 190 bytes; 256 leaves room.
   // Outbox: the watch never sends, so it stays small.
   app_message_open(256, 64);
 }
 
 static void deinit(void) {
   tick_timer_service_unsubscribe();
+  connection_service_unsubscribe();
   window_destroy(s_window);
 }
 

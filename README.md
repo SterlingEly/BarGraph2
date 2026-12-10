@@ -27,6 +27,7 @@ Development captures, from the 2013 original to the October 2026 layouts, are in
 - "Cut lines into filled bars", on by default (color watches): lines inside a filled bar are cut in the background color, the classic look; off keeps each line in its own color across the fill
 - On black-and-white watches: White on black or Black on white
 - The hour bar follows the watch's own 12/24-hour setting (Settings > Date & Time)
+- "Buzz on Bluetooth loss", on by default: a double buzz when the phone disconnects (never during Quiet Time), the same switch as Radium 2 and TallBoy
 - Layouts tuned for all seven Pebble platforms, including the round screens
 
 No battery or step ring: the original face had none, and the rebuild keeps it pure time. (Adding one is still an open question.)
