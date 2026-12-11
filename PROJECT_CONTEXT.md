@@ -239,7 +239,7 @@ System fonts only (no resources).
 - **Leco has letters only on newer firmware.** On aplite, basalt, chalk and diorite it draws the weekday and month as empty boxes (seen in the simulator, 2026-10-11), so those use Gothic.
 - **Digits on the lines:** each digit's text box (`LABEL_LH` tall: 16 px for Gothic 14, 22 for Gothic 18) is centred on its line and lifted `LABEL_DY` = 1 px. Measured from simulator screenshots: digit centres land exactly on the lines (aplite, 2026-10-11).
 - **Date box height** 40 px on rect screens on purpose: Gothic 24 needs about 28 px, and a shorter box made the date vanish. Round screens reserve `ROUND_DATE_BOX` (25 px chalk, 34 gabbro).
-- **Date format:** `"%a, %b %e"`, e.g. "Wed, Dec 30"; single-digit days are space-padded ("Fri, Mar  6"), as on the 2013 face. `s_date_buf` is 16 bytes.
+- **Date format:** `"%a, %b %e"`, e.g. "Wed, Dec 30"; single-digit days are space-padded ("Fri, Mar  6"), as on the 2013 face. `s_date_buf` is 16 bytes. Settled on 2026-12-11: Bar Graph keeps this classic style and does not follow TallBoy and Radium's all-caps, two-digit short date. Sterling: "Keep the classic date style for bar graph, since it's the only text and it's larger than any other info line."
 
 ### Colors and settings
 
