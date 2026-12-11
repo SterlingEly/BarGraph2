@@ -31,6 +31,7 @@ FEATURES:
 - On B&W models, the same switch draws the empty part of each bar in gray (off = the original 2013 blank-track look)
 - Round layouts with the digits in a column between the bars
 - B&W invert mode for Pebble Classic, Pebble 2, and Pebble 2 Duo
+- Builds itself when it opens: the scale climbs from the bottom and the bars rise to the time
 - Double buzz when your phone disconnects (can be switched off; never during Quiet Time)
 - Layouts tuned for each platform, including Pebble Time 2 and Pebble Round 2
 
@@ -53,6 +54,10 @@ Feedback is appreciated: please hit me up at @sterlingely on Twitter/X with any 
 ### v2.28
 - Presets: the 32 color schemes shared with Radium 2, TallBoy and Monogram, in four rows (Dark, Light, Color, Special); Fire & Ice (red-orange against cyan) is the default on color watches, and Classic white on black is one tap away
 - New optional unfilled bars and tips (two switches): dim unfilled bars, and the current hour and minute picked out in a lighter shade
+- The face builds itself when it opens: the scale climbs from the bottom and the bars rise to the time
+- The hour bar follows the watch's own 12/24-hour setting
+- Double buzz when your phone disconnects, with a switch to turn it off (never during Quiet Time)
+- Settings that don't apply to your watch are hidden
 
 ### v2.27
 - Digits are all-bold again for readability
