@@ -28,6 +28,7 @@ Development captures, from the 2013 original to the October 2026 layouts, are in
 - On black-and-white watches: White on black or Black on white
 - The hour bar follows the watch's own 12/24-hour setting (Settings > Date & Time)
 - "Buzz on Bluetooth loss", on by default: a double buzz when the phone disconnects (never during Quiet Time), the same switch as Radium 2 and TallBoy
+- The face builds itself when it opens: the graduations climb from the 00 line and the bars rise to the time, about a second in all
 - Layouts tuned for all seven Pebble platforms, including the round screens
 
 No battery or step ring: the original face had none, and the rebuild keeps it pure time. (Adding one is still an open question.)
