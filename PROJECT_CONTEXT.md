@@ -12,36 +12,31 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 ---
 
-## Current state and next steps (2026-12-03)
+## Current state and next steps (2026-12-12)
 
 > **Live.** Start here when continuing the face.
 
-**Where the work stopped.** The last design work was the unit-based horizontal layout (internal v2.25–v2.27, 2026-10-14) and the decision to keep all digits bold (2026-10-16). Internal v2.27 was committed on 2026-10-16 (`fbfc237`). Sterling confirmed the all-bold digits but has **not yet reviewed screenshots of the v2.27 layout** on any platform: the unit system changed every bar position and width, and `ROUND_TOP_TICK_HALVES 0` was chosen from the numbers, not from a screenshot. Since then (2026-12-02/03) the repo got a build fix for current SDKs (`96ada87`), restored menu icons (`4fde4fb`), development captures in `docs/images/` and this handoff pass (comments, cleanup, documentation; no behavior change). Later on 2026-12-03: its own app ID (see "Current status"), a fix for damaged saved settings on the phone side with a test, and the old 2014 menu icon removed. On 2026-12-04: Quick View squish on round screens, the shared settings kit, and internal v2.28: the 32 shared presets and the optional "Track and tip" style (classic stays the default; see CHANGELOG).
-
-**Verified so far** (see "Verification record" for details): v2.12–v2.22 layouts were approved by Sterling from CloudPebble emulator screenshots; the tree built for all seven platforms on 2026-12-03 (SDK 4.47.3), and a review that day took emulator screenshots of all seven with and without Timeline Quick View (not yet reviewed by Sterling); nothing has been checked on a phone or a physical watch.
+**Where things stand.** Internal v2.28 plus the unversioned December work in `CHANGELOG.md` (Unreleased): Fire & Ice default colors, digits a shade lighter than their bars, graduation lines in the digit color, "Show unfilled bars" and "Show tips" as two switches (both off by default), the hour bar following the watch's 12/24-hour setting, Quick View squish on rect and round screens, a launch animation that builds the face from the bottom, and a double buzz on Bluetooth loss. Sterling has seen the current layout and colors in emulator screenshots and the store GIFs (2026-12-09 to 12-12, "these look great"). It builds on all 7 platforms and lints clean with `-Wshadow -Wunused-macros` (2026-12-12; the only unused macros are per-platform geometry). Nothing has been tried on a phone or a watch.
 
 **Next steps, in order:**
 
-1. Build the current `master` and take emulator screenshots on all seven platforms (a first set at the normal time exists from the 2026-12-03 review): a normal time, 12:xx (full hour bar), 00:00 in 24-hour mode, a 24-hour afternoon, and a wide date such as "Wed, Dec 30" (`DEBUG_FIXED_DATE 1`, then back to 0). Compare with the v2.22 captures in `docs/images/`.
-2. Sterling reviews the v2.27 layout. Watch for: emery bars (now 51 px wide, were 41); chalk bars (27 px) and the top-tick choice; the 144×168 bars (31 px, centre gap 12, nubs 6).
-3. Check the settings page end to end on a phone: presets, the color tree and cascade, Invert and the gray track on a black-and-white watch, 24-hour mode, and that settings reach the watch and survive a restart.
-4. Decide the open design questions below (ring or side-gutter bars; the gray track on 1-bit screens).
-5. Store assets: screenshots per platform and a banner. Then submission (public number 2.0).
+1. The wrist test, after one more review round.
+2. Check the settings page end to end on a phone: presets, the color tree, Invert and the unfilled track on a black-and-white watch, and that settings reach the watch and survive a restart.
+3. Store assets: screenshots per platform and a banner (the store GIFs exist). Then submission (public number 2.0).
 
 **Open questions and decisions:**
 
 | Question | State | What would settle it |
 |---|---|---|
-| Does the v2.27 unit layout look right on every platform? | Untested by eye | Emulator screenshots, then Sterling's review |
-| Battery/step ring? | Sterling leaning **no ring** (2026-10-12); he floated two small vertical bars in the side gutters, or widening the graph into the gutters instead. The v2.27 unit layout already widened the bars a little. | Sterling's call |
-| Gray unfilled track on black-and-white watches (`ShowTrack`) | Implemented, labelled experimental; `GColorDarkGray`/`GColorLightGray` on 1-bit screens has not been seen on a real watch | Emulator screenshot, then a real aplite/diorite/flint |
-| `health` capability in `appinfo.json` | **Removed 2026-12-09** on Sterling's word ("don't wanna ask for stuff we don't need"): nothing has used health since the steps ring went in April 2026, so the face no longer asks for it | — |
-| Timeline Quick View | **Rect screens squish (2026-12-03).** Sterling saw emulator prototypes and chose the squish that labels every other line ("looks like it works"). The bar tops stay put, the 12 slots shrink to fit above the peek, the hour and minute labels thin to every other line and the date is hidden. Round screens squish the same way since 2026-12-04 (bar tops and widths unchanged; seen in the gabbro emulator) | A look on a watch |
-| License | GPL-3.0-or-later for code (`LICENSE`), CC BY-SA 4.0 for images and docs (README, "License"); added 2026-12-03 | — |
-| Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; probably stale. Its settings-parser fix was rewritten fresh on `master` (`0854ca6`); not merged | Check anything else against current `master` before using it |
+| Battery/step ring? | Not in the current build. Sterling leaned **no ring** (2026-10-12) and floated small bars in the side gutters instead | Sterling's call |
+| Gray unfilled track on black-and-white watches ("Show unfilled bars") | Off by default; `GColorDarkGray`/`GColorLightGray` on 1-bit screens has not been seen on a real watch | A real aplite, diorite or flint |
+| `health` capability in `appinfo.json` | **Removed 2026-12-09** on Sterling's word ("don't wanna ask for stuff we don't need") | — |
+| Timeline Quick View | Rect and round screens squish the bars above the peek (Sterling's pick, 2026-12-03): bar tops stay, slots shrink, labels thin to every other line, the date hides | A look on a watch |
+| License | GPL-3.0-or-later for code (`LICENSE`), CC BY-SA 4.0 for images and docs | — |
+| Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; stale. Not merged | Check anything against current `master` before using it |
 | `CONTEXT_SEED.md` | Deprecated March 2026 snapshot, kept for history | Keep or delete; nothing depends on it |
 
-**Known issues (brought current 2026-12-09)** (see also "Known bugs and traps"):
+**Known issues (brought current 2026-12-12)** (see also "Known bugs and traps"):
 
 - Nothing since the 2026-12-03 build has been tried on a phone or a watch; the wrist test is deferred until the review rounds settle.
 - If the phone cannot report the platform, the settings page shows the color section, even on a black-and-white watch (by design in the shared settings kit: offering color costs nothing on a B&W watch; since kit v3 such a page is not offered heart rate, which Bar Graph doesn't use anyway).
@@ -440,6 +435,8 @@ Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were 
 | Radium 2 live listing (store-copy template) | Pebble App Store https://apps.repebble.com/radium-2-radial-bar-graph_69a6531826cc4f0009c65926 · Rebble App Store https://apps.rebble.io/en_US/application/69a6531826cc4f0009c65926 |
 
 ## Last updated
+
+2026-12-12 (Claude) — Cleanup pass: "Current state and next steps" rewritten for the December work (it still described the October layout review), open questions trimmed to the live ones; lint with `-Wshadow -Wunused-macros` on all seven platforms is clean. Docs only.
 
 2026-12-05 (Claude) — Store links: the original Bar Graph's Pebble App Store and Rebble App Store listings are named as such and linked from Related projects, external links, README and STORE_LISTING (the listing's credits now end with a link to the original); Radium 2 links moved to its current Pebble App Store page. Docs only.
 
