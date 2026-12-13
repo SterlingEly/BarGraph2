@@ -2,7 +2,7 @@
 
 A Pebble watchface that turns the time into a bar chart: hours on the left, minutes on the right, with labelled graduation lines and the date below.
 
-**Status:** in development (internal v2.28, 2026-12-04), not yet in a store. The first public release will be numbered 2.0. **Store listing:** not yet published; the listing text is in [`STORE_LISTING.md`](STORE_LISTING.md), and store submission is pending.
+**Status:** in development (internal v2.28 plus the December work on `master`, 2026-12-13), not yet in a store. The first public release will be numbered 2.0. **Store listing:** not yet published; the listing text is in [`STORE_LISTING.md`](STORE_LISTING.md), and store submission is pending.
 
 > **Contributors and AI collaborators:** read [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) before changing code. It has the architecture, every per-platform measurement, the settings contract, what has been tested, what was tried and rejected, and where the work stopped.
 
@@ -69,7 +69,7 @@ Bar Graph has a long lineage: Sterling Ely designed it in 2013, Cameron MacFarla
 | [Radium 2](https://github.com/SterlingEly/Radium2) | Radial time display; released ([Pebble App Store](https://apps.repebble.com/radium-2-radial-bar-graph_69a6531826cc4f0009c65926) · [Rebble App Store](https://apps.rebble.io/en_US/application/69a6531826cc4f0009c65926)) |
 | [TallBoy](https://github.com/SterlingEly/TallBoy) | Oversized vector digits; in development |
 | [Monogram](https://github.com/SterlingEly/Monogram) | Monogram-style digits; deferred (2026-10-24) |
-| [Pixel Sampler](https://github.com/SterlingEly/PixelSampler) | Reference app for Pebble fonts, colors and platforms; released ([Pebble App Store](https://apps.repebble.com/pixel-sampler_62bf6209f6d2473b895d2f03)) |
+| [Pixel Sampler](https://github.com/SterlingEly/PixelSampler) | Reference app for Pebble fonts, colors and platforms; released ([Pebble App Store](https://apps.repebble.com/pixel-sampler_62bf6209f6d2473b895d2f03) · [Rebble App Store](https://apps.rebble.io/en_US/application/69dd7e9a7fe9ea0009fa1c56)) |
 
 ## License
 

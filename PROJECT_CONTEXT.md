@@ -254,10 +254,11 @@ System fonts only (no resources).
 | `HourTip`, `MinuteTip` | #ffaa55, #aaffff | the top of each fill (the latest hour, the latest minute), with `ShowTips` on (added at the end of the struct 2026-12-04; see below) |
 | `CutLines` | true | "Cut lines into filled bars", color watches only: lines inside a filled bar in the background color (on, the classic look) or in their line color (off). Black-and-white watches always cut, since their lines and fills share one color; the page hides it there (added at the end of the struct 2026-12-09) |
 | `ShowTips` | false | "Show tips", color watches only: the top of each fill in the tip colors. Split from `ShowTrack` on 2026-12-09 at Sterling's word ("two switches probably a good idea. Sorta like the pace/battery override on radium"); a two-color tip would match its fill, so the page hides it on black and white (added at the end of the struct 2026-12-09) |
+| `BtBuzz` | true | "Buzz on Bluetooth loss": a double buzz when the phone disconnects, skipped during Quiet Time; the same switch as Radium and TallBoy (added at the end of the struct 2026-12-10) |
 
 `prv_pal()` resolves these into a `Pal` each frame. On aplite, diorite and flint (`PBL_BW`) the twelve colors are ignored: foreground and background come from `InvertBW`, and the track is gray only with `ShowTrack`. On color watches, with `ShowTrack` off the dims resolve to the background, and with `ShowTips` off the tips resolve to the fill colors, so nothing extra is drawn.
 
-`HourTip` and `MinuteTip` (2026-12-04), then `CutLines` and `ShowTips` (2026-12-09), were appended to the end of `BarSettings` without bumping `SETTINGS_KEY`: `persist_read_data()` copies only the bytes that were saved, so an older saved struct fills every field it has and the newer ones keep their defaults. `prv_load_settings()` reads only the four known sizes (the current struct, the 16-byte one up to `ShowTips`, the 15-byte one up to `CutLines`, and the 13-byte one up to `HourTip`); any other size is ignored and the defaults stay. A record from before `ShowTips` sets it from `ShowTrack`, so anyone who had "Track and tip" on keeps both halves; the settings page does the same for a stored object without `ShowTips`. Fields may only ever be added at the end this way, and each new size must be added to that check; reordering or removing still needs a new key.
+`HourTip` and `MinuteTip` (2026-12-04), then `CutLines` and `ShowTips` (2026-12-09), then `BtBuzz` (2026-12-10), were appended to the end of `BarSettings` without bumping `SETTINGS_KEY`: `persist_read_data()` copies only the bytes that were saved, so an older saved struct fills every field it has and the newer ones keep their defaults. `prv_load_settings()` reads only the five known sizes (the current struct, the 17-byte one up to `BtBuzz`, the 16-byte one up to `ShowTips`, the 15-byte one up to `CutLines`, and the 13-byte one up to `HourTip`); any other size is ignored and the defaults stay. A record from before `ShowTips` sets it from `ShowTrack`, so anyone who had "Track and tip" on keeps both halves; the settings page does the same for a stored object without `ShowTips`. Fields may only ever be added at the end this way, and each new size must be added to that check; reordering or removing still needs a new key.
 
 ### Phone ↔ watch contract
 
@@ -282,6 +283,7 @@ System fonts only (no resources).
 | `MinuteTipColor` | 14 | int |
 | `CutLines` | 15 | 1 / 0 |
 | `ShowTips` | 16 | 1 / 0 |
+| `BtBuzz` | 17 | 1 / 0 |
 
 - The settings page returns one JSON object with all seventeen fields (colors as `"#rrggbb"`, booleans as `true`/`false`) through `pebblejs://close#<URI-encoded JSON>`.
 - `index.js` stores it as JSON under `localStorage` key `bg2_settings`, converts it (colors to integers, booleans to 1/0, malformed values dropped) and sends one AppMessage. On `ready` it resends the stored object.

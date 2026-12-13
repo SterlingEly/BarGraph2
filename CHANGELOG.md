@@ -4,6 +4,11 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Round 2 review fixes (2026-12-13; built 7/7, pkjs tests pass, emulator only)
+- **Damaged saved switches no longer show as on.** The settings page now takes a saved switch only if it is a real true/false (or the watch's 1/0), as the phone already did before sending; anything else, such as the string "false", shows the default, so a Save with no change can't turn it on. Tips follow an old "Track and tip" only when that value is valid (BG2-LUM2-01, AR2-BAR-01; new page test).
+- **The launch can't stall.** A wall clock set back during the 1.1 s launch (a phone time sync) used to leave the elapsed time negative and the fast timer running until it caught up; the launch now just ends. A frame timer the system can't register also shows the finished face rather than the first frame (BG2-LUM2-03). The tap-to-step test hook now unsubscribes when the launch ends (AR2-BAR-06; off in every build).
+- **Docs:** `BtBuzz` added to the settings and appKey tables and the five saved sizes in PROJECT_CONTEXT; key and boolean counts fixed in two code comments (17 keys, five booleans); the store listing's release notes are now the 2.0 launch notes and its short description names the two switches; Pixel Sampler's Rebble link added to the README (AR2-BAR-02, AR2-BAR-03, AR2-BAR-04, BG2-LUM2-04, BG-CDU-01).
+
 ### AGENTS.md for coding agents (2026-12-12; docs only)
 - New `AGENTS.md`: a short entry point for AI coding agents, following the open AGENTS.md convention. It points to `PROJECT_CONTEXT.md`, the build and test commands and the store listings, and states the working rules. No code change.
 

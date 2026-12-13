@@ -102,4 +102,14 @@ var c = load('{}');
 c.handlers.webviewclosed({ response: encodeURIComponent(JSON.stringify({ CutLines: false })) });
 assert.deepStrictEqual(c.sent.pop(), { CutLines: 0 });
 
+// 7. Damaged saved switches on the page (BG2-LUM2-01 / AR2-BAR-01, 2026-12-13): a value that isn't a real
+//    boolean shows the default, so a Save with no change can't turn it on. Tips follow only a valid old ShowTrack.
+var bad = page('basalt', { ShowTrack: 'false', BtBuzz: '0', InvertBW: 'false' });
+assert.ok(bad.indexOf('"ShowTrack":false') >= 0, 'a damaged ShowTrack shows as the default, off');
+assert.ok(bad.indexOf('"ShowTips":false') >= 0, 'tips do not follow a damaged ShowTrack');
+assert.ok(bad.indexOf('id="BtBuzz" checked') >= 0, 'a damaged BtBuzz shows as the default, on');
+var good = page('basalt', { ShowTrack: 1, BtBuzz: 0 });
+assert.ok(good.indexOf('"ShowTrack":true') >= 0 && good.indexOf('"ShowTips":true') >= 0, 'the watch form 1 counts');
+assert.ok(good.indexOf('id="BtBuzz">') >= 0, 'the watch form 0 counts');
+
 console.log('Bar Graph 2 pkjs tests passed');

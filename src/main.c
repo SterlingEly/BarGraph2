@@ -832,7 +832,7 @@ static void prv_read_bool(DictionaryIterator *iter, uint32_t key, bool *out) {
   if (t) *out = (t->value->int32 == 1);
 }
 
-// Settings from the phone. The config page sends all 15 keys on Save, and
+// Settings from the phone. The config page sends all 17 keys on Save, and
 // index.js resends the saved set each time the face starts with the phone
 // connected. A key that is missing leaves its current value. The message keys
 // are generated from appKeys in appinfo.json; never renumber them.
@@ -896,8 +896,11 @@ static void prv_launch_step(void *unused) {
   time_t sec;  uint16_t ms;
   time_ms(&sec, &ms);
   s_launch_ms = (int)(sec - s_launch_sec0) * 1000 + (int)ms - (int)s_launch_ms0;
-  if (s_launch_ms >= LAUNCH_T_TOTAL) s_launch_on = false;   // the finished face from here on
-  else s_launch_timer = app_timer_register(LAUNCH_FRAME_MS, prv_launch_step, NULL);
+  // A wall clock set back during the launch (a phone time sync) makes the elapsed time negative; the launch then
+  // simply ends rather than waiting out the gap on its fast timer (round 2 review, 2026-12-13: BG2-LUM2-03).
+  // So does a frame timer the system can't register.
+  if (s_launch_ms < 0 || s_launch_ms >= LAUNCH_T_TOTAL) s_launch_on = false;   // the finished face from here on
+  else if (!(s_launch_timer = app_timer_register(LAUNCH_FRAME_MS, prv_launch_step, NULL))) s_launch_on = false;
   layer_mark_dirty(s_canvas_layer);
 }
 #endif
@@ -920,12 +923,16 @@ static void prv_launch_start(void) {
 #else
   time_ms(&s_launch_sec0, &s_launch_ms0);
   s_launch_timer = app_timer_register(LAUNCH_FRAME_MS, prv_launch_step, NULL);
+  if (!s_launch_timer) s_launch_on = false;   // no timer: show the finished face rather than the first frame
 #endif
 }
 
 static void prv_launch_stop(void) {
   if (s_launch_timer) { app_timer_cancel(s_launch_timer); s_launch_timer = NULL; }
   s_launch_on = false;
+#if DEBUG_LAUNCH_TAP
+  accel_tap_service_unsubscribe();   // the test hook's tap subscription (round 2 review: AR2-BAR-06)
+#endif
 }
 
 static void window_load(Window *window) {

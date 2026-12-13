@@ -9,7 +9,7 @@
 // the faces' settings pages look and work alike. This file holds what is Bar Graph's own: its presets, its color
 // tree, the Style switches (unfilled bars, tips, cut lines), the black & white options and its theme.
 // The presets are the shared 32 (settings_kit.js THEMES), mapped onto Bar Graph's colors below.
-// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and four booleans.
+// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and five booleans.
 // index.js turns it into the AppMessage keys in appinfo.json.
 // ============================================================
 var K = require('./settings_kit');
@@ -107,13 +107,20 @@ var PRESETS = K.THEMES.map(function(t, i) {
 function buildUrl(platform, current) {
   var color = K.isColor(platform);
   current = current || {};
+  // A switch takes a saved value only if it is a real boolean (true/false, or the watch's 1/0), the same check
+  // index.js applies before it sends anything. Anything else, such as the string "false" from damaged storage,
+  // falls back to the default; before 2026-12-13 it showed as "on" (any non-empty string is truthy) and a Save
+  // with no change then turned it on for real (round 2 review: BG2-LUM2-01 / AR2-BAR-01).
+  var isBool = function (v) { return v === true || v === false || v === 1 || v === 0; };
+  var has = function (k) { return Object.prototype.hasOwnProperty.call(current, k); };
   var s = {}, k;
-  for (k in DEFAULTS) s[k] = Object.prototype.hasOwnProperty.call(current, k) ? current[k] : DEFAULTS[k];
-  // Until 2026-12-09 one switch, "Track and tip" (ShowTrack), drew both the unfilled bars and the tips. Settings
-  // saved before the split have no ShowTips, so it follows ShowTrack and anyone who had both on keeps both.
-  if (!Object.prototype.hasOwnProperty.call(current, 'ShowTips') && Object.prototype.hasOwnProperty.call(current, 'ShowTrack')) {
-    s.ShowTips = !!current.ShowTrack;
+  for (k in DEFAULTS) {
+    if (typeof DEFAULTS[k] === 'boolean') s[k] = has(k) && isBool(current[k]) ? !!current[k] : DEFAULTS[k];
+    else s[k] = has(k) ? current[k] : DEFAULTS[k];
   }
+  // Until 2026-12-09 one switch, "Track and tip" (ShowTrack), drew both the unfilled bars and the tips. Settings
+  // saved before the split have no ShowTips, so it follows a valid saved ShowTrack and anyone who had both on keeps both.
+  if (!has('ShowTips') && has('ShowTrack') && isBool(current.ShowTrack)) s.ShowTips = !!current.ShowTrack;
 
   // ----------------------------------------------------------------
   // PRESETS and COLORS (color watches). Each preset button shows its background, its filled hour and minute

@@ -1,12 +1,12 @@
 # Bar Graph 2 — Store Listing
 
-> **Not yet published; store submission is pending, so there is no store URL yet.** Predecessor: the original Bar Graph (Cameron MacFarland, 2014) is listed on the Pebble App Store (https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) and the Rebble App Store (https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5); the credits below link it. While Bar Graph 2 is unpublished, this file *is* the listing (current through v2.28). Once it is published, the live store URL goes at the top of this file and edits become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
+> **Not yet published; store submission is pending, so there is no store URL yet.** Predecessor: the original Bar Graph (Cameron MacFarland, 2014) is listed on the Pebble App Store (https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) and the Rebble App Store (https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5); the credits below link it. While Bar Graph 2 is unpublished, this file *is* the listing (current through the work on `master` as of 2026-12-13). Once it is published, the live store URL goes at the top of this file and edits become update drafts for the next release. Open pre-release items are under "Notes" at the bottom.
 
 ## Name
 Bar Graph 2
 
 ## Short Description
-Time as a bar chart. Hours left, minutes right — with tick marks, labels, and a full color model: 32 presets, per-element colors and an optional track-and-tip style.
+Time as a bar chart. Hours left, minutes right — with tick marks, labels, and a full color model: 32 presets, per-element colors, and optional unfilled bars and tips.
 
 ## Full Description
 
@@ -51,7 +51,7 @@ Feedback is appreciated: please hit me up at @sterlingely on Twitter/X with any 
 
 ## Release Notes
 
-### v2.28
+### 2.0 (first public release; internal builds through v2.28 and the December work)
 - Presets: the 32 color schemes shared with Radium 2, TallBoy and Monogram, in four rows (Dark, Light, Color, Special); Fire & Ice (red-orange against cyan) is the default on color watches, and Classic white on black is one tap away
 - New optional unfilled bars and tips (two switches): dim unfilled bars, and the current hour and minute picked out in a lighter shade
 - The face builds itself when it opens: the scale climbs from the bottom and the bars rise to the time
