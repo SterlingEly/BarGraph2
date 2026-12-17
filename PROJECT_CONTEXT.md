@@ -234,7 +234,7 @@ System fonts only (no resources).
 - **Leco has letters only on newer firmware.** On aplite, basalt, chalk and diorite it draws the weekday and month as empty boxes (seen in the simulator, 2026-10-11), so those use Gothic.
 - **Digits on the lines:** each digit's text box (`LABEL_LH` tall: 16 px for Gothic 14, 22 for Gothic 18) is centred on its line and lifted `LABEL_DY` = 1 px. Measured from simulator screenshots: digit centres land exactly on the lines (aplite, 2026-10-11).
 - **Date box height** 40 px on rect screens on purpose: Gothic 24 needs about 28 px, and a shorter box made the date vanish. Round screens reserve `ROUND_DATE_BOX` (25 px chalk, 34 gabbro).
-- **Date format:** `"%a, %b %e"`, e.g. "Wed, Dec 30"; single-digit days are space-padded ("Fri, Mar  6"), as on the 2013 face. `s_date_buf` is 16 bytes. Settled on 2026-12-11: Bar Graph keeps this classic style and does not follow TallBoy and Radium's all-caps, two-digit short date. Sterling: "Keep the classic date style for bar graph, since it's the only text and it's larger than any other info line."
+- **Date format:** "WED DEC 16": all caps, no comma, two-digit day ("FRI MAR 06"), built from fixed English name tables (not strftime) in `tick_handler`. `s_date_buf` is 16 bytes. Changed on 2026-12-17 from the classic "Wed, Dec 30" (kept on 2026-12-11) to the short day & date form now shared by every face. Sterling: "when using leco, all caps" and "when writing “WED DEC 16” kill the comma… So bar graph should be all caps (both fonts) and no comma too. Anytime that day/date format shows up that's how it goes (longer can start shifting to mixed case with comma, ie “Wednesday, Dec 16”)". Widest dates: 158 px in Leco 26 (emery, gabbro), 125 px in Leco 20 (flint), 92 px in Gothic 24 Bold, 85 px in Gothic 18 Bold (chalk). Store screenshots taken before this date show the old style.
 
 ### Colors and settings
 
@@ -318,7 +318,7 @@ Built since 2026-12-04 on `src/pkjs/settings_kit.js`, the settings kit Radium 2,
 
 No phone or physical-watch test is recorded for any version.
 
-**Checklist for the next screenshot pass:** fill heights match the time; separators visible in filled and empty regions and still lit at the exact fill top; borders and nubs present; digits zero-padded, centred on their lines and not clipped; date fits ("Wed, Dec 30") and is space-padded for single-digit days; 12:xx shows a full hour bar and 1:xx one slot; 24-hour mode shows half-slot cuts and labels every second hour.
+**Checklist for the next screenshot pass:** fill heights match the time; separators visible in filled and empty regions and still lit at the exact fill top; borders and nubs present; digits zero-padded, centred on their lines and not clipped; date fits (DEBUG_FIXED_DATE shows "WED MAR 28", one of the widest) and single-digit days read "06"; 12:xx shows a full hour bar and 1:xx one slot; 24-hour mode shows half-slot cuts and labels every second hour.
 
 ---
 

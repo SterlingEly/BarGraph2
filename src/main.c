@@ -66,8 +66,8 @@
 #define V1_DATE_Y   143   // top of the date text box, before DATE_Y_ADJ
 #define V1_SLOT_H    11   // px per hour slot (and per 5-minute slot)
 
-// Test hook: 1 replaces the date with "Wed, Dec 30", one of the widest dates,
-// to check that the date fits. Keep it 0 in anything committed.
+// Test hook: 1 replaces the date with "WED MAR 28", one of the widest dates
+// (158 px in Leco 26, 91 px in Gothic 24 Bold), to check that the date fits. Keep it 0 in anything committed.
 #define DEBUG_FIXED_DATE 0
 
 // Test hook: 1 steps the launch animation one frame (LAUNCH_FRAME_MS) per wrist tap instead of in real time, so
@@ -326,7 +326,7 @@ static GFont    s_font_label;     // graduation digits
 static GFont    s_font_date;
 static int      s_hour   = 0;     // 0-23, from the last minute tick
 static int      s_minute = 0;     // 0-59
-static char     s_date_buf[16];   // "Wed, Dec 30" is 11 characters plus the terminator
+static char     s_date_buf[16];   // "WED DEC 16" is 10 characters plus the terminator
 
 // ============================================================
 // LAUNCH ANIMATION
@@ -807,15 +807,23 @@ static void draw_layer(Layer *layer, GContext *ctx) {
 #endif
 }
 
+// Day and month names for the date. Always all caps, as on TallBoy and Radium 2
+// (Leco draws lower-case letters at full height, so mixed case looked odd).
+static const char *s_day_abbr[]   = {"SUN","MON","TUE","WED","THU","FRI","SAT"};
+static const char *s_month_abbr[] = {"JAN","FEB","MAR","APR","MAY","JUN",
+                                     "JUL","AUG","SEP","OCT","NOV","DEC"};
+
 // Once a minute: store the time, rebuild the date string, redraw.
-// "%a, %b %e" gives "Wed, Dec 30" and, for single-digit days, a space-padded
-// day ("Fri, Mar  6"), as the original Bar Graph showed it.
+// The date reads "WED DEC 16": all caps, no comma, two-digit day ("FRI MAR 06"),
+// the short day & date form shared by all the faces (Sterling, 2026-12-17).
+// Built from the tables above rather than strftime, so it never depends on locale.
 static void tick_handler(struct tm *t, TimeUnits u) {
   s_hour   = t->tm_hour;
   s_minute = t->tm_min;
-  strftime(s_date_buf, sizeof(s_date_buf), "%a, %b %e", t);
+  snprintf(s_date_buf, sizeof(s_date_buf), "%s %s %02d",
+           s_day_abbr[t->tm_wday], s_month_abbr[t->tm_mon], t->tm_mday);
 #if DEBUG_FIXED_DATE
-  snprintf(s_date_buf, sizeof(s_date_buf), "Wed, Dec 30");
+  snprintf(s_date_buf, sizeof(s_date_buf), "WED MAR 28");
 #endif
   layer_mark_dirty(s_canvas_layer);
 }
