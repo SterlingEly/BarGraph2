@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### More room between the bars and the date (2026-12-17; built 7/7, emulator only)
+- **The top and bottom margins are now equal, and the rest goes between the graph and the date**, at Sterling's word: "could we get a wee bit more space between the graph and the date? Ideally that space would be pretty much equivalent with the top and bottom margins... (But top/bottom margins should be equal, with the rest going between date and graph)". Measured on the ink with the widest date, top / gap / bottom: 144×168 4/4/5 to 4/5/4 (date 1 px lower); Time 2 7/6/6 to 6/7/6 (bars 1 px higher); Time Round 13/9/18 to 13/14/13 (date 5 px lower); Round 2 23/7/33 to 28/19/28.
+- **Round 2's bars are shorter (13 px slots, was 14).** The widest date can't go lower without its corners reaching the edge of the circle, so the gap could only grow by taking height from the bars. They start lower, where the circle is wider, so they are also a few pixels wider. The round layout is now hand-set per watch instead of computed.
+
 ### Round 2 review fixes (2026-12-13; built 7/7, pkjs tests pass, emulator only)
 - **Damaged saved switches no longer show as on.** The settings page now takes a saved switch only if it is a real true/false (or the watch's 1/0), as the phone already did before sending; anything else, such as the string "false", shows the default, so a Save with no change can't turn it on. Tips follow an old "Track and tip" only when that value is valid (BG2-LUM2-01, AR2-BAR-01; new page test).
 - **The launch can't stall.** A wall clock set back during the 1.1 s launch (a phone time sync) used to leave the elapsed time negative and the fast timer running until it caught up; the launch now just ends. A frame timer the system can't register also shows the finished face rather than the first frame (BG2-LUM2-03). The tap-to-step test hook now unsubscribes when the launch ends (AR2-BAR-06; off in every build).

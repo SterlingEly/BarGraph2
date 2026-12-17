@@ -201,9 +201,11 @@ The bar's inner edge is fixed by the centre column (`cx ± (u + n)`). Its outer 
 
 | `ROUND_TOP_TICK_HALVES` | chalk bar width | gabbro bar width |
 |---|---|---|
-| **0 (current)** | **27 px** (x 40 and 113) | **50 px** (x 52 and 158) |
-| 1 (u/2) | 21 px | 43 px |
-| 2 (u) | 15 px | 36 px |
+| **0 (current)** | **27 px** (x 40 and 113) | **56 px** (x 46 and 158) |
+| 1 (u/2) | 21 px | 49 px |
+| 2 (u) | 15 px | 42 px |
+
+Gabbro's widths grew by 6 px on 2026-12-17 (from 50, 43 and 36) when its bars started 5 px lower, where the circle is wider.
 
 Before v2.26 the round bars were 28 px on chalk (scaled by width on gabbro) with 5 px from label to bar and a 3 px half-gap between the label columns (`ROUND_BAR_W_REF`, `ROUND_PAD_REF`, `ROUND_C_REF`).
 
@@ -211,14 +213,25 @@ Before v2.26 the round bars were 28 px on chalk (scaled by width on gabbro) with
 
 | Screens | 00 line (bar bottom) | slot | 12/60 line (bar top) | date box top |
 |---|---|---|---|---|
-| 144×168 | y 140 | 11 px | y 8 | y 143 + `DATE_Y_ADJ` (aplite/basalt/diorite 139, flint 143) |
-| emery | y 192 | 15 px | y 12 | y 196 |
-| chalk | y 137 | 10 px | y 17 | y 144 |
-| gabbro | y 196 | 14 px | y 28 | y 201 |
+| 144×168 | y 140 | 11 px | y 8 | y 144 + `DATE_Y_ADJ` (aplite/basalt/diorite 140, flint 144) |
+| emery | y 191 | 15 px | y 11 | y 196 |
+| chalk | y 137 | 10 px | y 17 | y 149 |
+| gabbro | y 189 | 13 px | y 33 | y 206 |
+
+**Spacing rule (Sterling, 2026-12-17):** "top/bottom margins should be equal, with the rest going between date and graph", and that gap ideally "pretty much equivalent with the top and bottom margins". Measured on the ink with the widest date (`DEBUG_FIXED_DATE`), at the centre line on round screens, as top margin / graph-to-date gap / bottom margin:
+
+| Screens | Before (2026-12-17) | Now |
+|---|---|---|
+| 144×168 (all four) | 4 / 4 / 5 | 4 / 5 / 4 |
+| emery | 7 / 6 / 6 | 6 / 7 / 6 |
+| chalk | 13 / 9 / 18 | 13 / 14 / 13 |
+| gabbro | 23 / 7 / 33 | 28 / 19 / 28 |
+
+The gap runs from the bottom of the 00 labels to the top of the date (from the 00 line it is 4 px more on 144×168, 5 on the rest). On gabbro the widest date ("WED MAR 28", Leco 26) can't sit lower than 28 px from the bottom without its corners crossing the 2 px rim inset, so equal margins left no room for a bigger gap at 14 px slots; the slots went to 13 px (bars 156 tall instead of 168). The bars start lower there, where the circle is wider, so under the `ROUND_TOP_TICK_HALVES` rule they are a few pixels wider.
 
 **Quick View (rect 2026-12-03; round screens squish the same way since 2026-12-04):** `draw_rect` gets the unobstructed height. While the peek is up, the bar top stays where it is and `slot_h` becomes `(ub_h - 2 × bar_top) / 12`, so the gap under the bars equals the gap above them; labels go to every other line (`label_step` 2: 0, 2, 4 … 12 for hours, 00, 10, 20 … 60 for minutes; every fourth hour in 24-hour mode); the date is moved off screen. A `unobstructed_area_service` `.change` handler redraws on every frame of the slide, so the labels halve as the peek starts and the bars shorten with it.
 
-144×168 values come from `V1_*` constants scaled by `h/168` (1:1 there); the October 2026 tuning made the slots 11 px (the 2013 face used 10) with margins of 4 px above the top digits, 6 px between bars and date, and 4 px below the date. Emery is hand-set. Round screens compute it: bars take two thirds of the height, bars plus date box are centred as a block, then moved down `ROUND_SHIFT_Y` (2 px); the bars-to-date gap is `4 × h / 180`.
+144×168 values come from `V1_*` constants scaled by `h/168` (1:1 there); the October 2026 tuning made the slots 11 px (the 2013 face used 10). Emery and the round screens are hand-set (`EMERY_*`, `ROUND_SLOT_H`, `ROUND_BAR_TOP`, `ROUND_DATE_DY`). Until 2026-12-17 the round screens computed it: bars took two thirds of the height, bars plus date box were centred as a block and moved down 2 px (`ROUND_SHIFT_Y`), with a `4 × h / 180` gap; that gap now only sets the space under the 00 labels in Quick View.
 
 ### Fonts
 

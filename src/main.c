@@ -58,12 +58,15 @@
 // Vertical geometry for the 144x168 screens (aplite, basalt, diorite, flint),
 // in pixels on a 168 px tall screen. draw_rect() scales them by h/168, which
 // is 1:1 on every 144x168 watch. Tuned by eye in the simulator on 2026-10-11
-// (v2.13-v2.18): taller slots than the original Bar Graph (11 px, not 10)
-// with even margins: 4 px above the 12/60 line text, 6 px between the bars
-// and the date, 4 px below the date.
+// (v2.13-v2.18): taller slots than the original Bar Graph (11 px, not 10).
 // The 12/60 line lands at y 8 (V1_BAR_BOT - 12 * V1_SLOT_H).
+// Spacing rule (Sterling, 2026-12-17): the margin above the graph equals the
+// margin below the date, and the gap between the graph and the date is about
+// the same. Measured on the ink (the glyphs, not their text boxes) with the
+// widest date: 4 px above the 12/60 labels, 5 px from the bottom of the 00
+// labels to the date, 4 px below the date (it was 4 / 4 / 5 before that).
 #define V1_BAR_BOT  140   // y of the 00 line (bottom border of both bars)
-#define V1_DATE_Y   143   // top of the date text box, before DATE_Y_ADJ
+#define V1_DATE_Y   144   // top of the date text box, before DATE_Y_ADJ
 #define V1_SLOT_H    11   // px per hour slot (and per 5-minute slot)
 
 // Test hook: 1 replaces the date with "WED MAR 28", one of the widest dates
@@ -94,7 +97,13 @@
   #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
   #define LABEL_DY         1   // lift the digit box so the digits' centre sits on the line, px
   #define ROUND_DATE_BOX  34   // gabbro: height reserved for the date under the bars, px
-  #define EMERY_BAR_BOT  192   // emery: y of the 00 line
+  // gabbro vertical layout (see "Round layout" below): 23 / 7 / 33 px before 2026-12-17.
+  #define ROUND_SLOT_H    13   // gabbro: px per slot (bars 156 tall; 14 before 2026-12-17)
+  #define ROUND_BAR_TOP   33   // gabbro: y of the 12/60 line
+  #define ROUND_DATE_DY   17   // gabbro: date text box top, px below the 00 line
+  // emery: 6 px above the 12/60 labels, 7 px from the 00 labels to the date,
+  // 6 px below the date (7 / 6 / 6 before 2026-12-17, when the bars moved up 1 px).
+  #define EMERY_BAR_BOT  191   // emery: y of the 00 line
   #define EMERY_SLOT_H    15   // emery: px per slot (bars 180 px tall)
   #define EMERY_DATE_Y   196   // emery: top of the date text box
 #else
@@ -105,6 +114,10 @@
   #define LABEL_LH        16   // digit text box height, px; 12 would clip Gothic 14
   #define LABEL_DY         1   // measured in the simulator: digit centres land exactly on the lines
   #define ROUND_DATE_BOX  25   // chalk: height reserved for the date under the bars, px
+  // chalk vertical layout (see "Round layout" below): 13 / 9 / 18 px before 2026-12-17.
+  #define ROUND_SLOT_H    10   // chalk: px per slot (bars 120 tall)
+  #define ROUND_BAR_TOP   17   // chalk: y of the 12/60 line
+  #define ROUND_DATE_DY    9   // chalk: date text box top, px below the 00 line (before DATE_Y_ADJ)
   #if defined(PBL_PLATFORM_FLINT)
     // flint: Leco 20 date. Layout locked on 2026-10-11.
     #define DATE_FONT_KEY FONT_KEY_LECO_20_BOLD_NUMBERS
@@ -124,11 +137,19 @@
 #endif
 
 // Round layout (chalk, gabbro)
-#define ROUND_SHIFT_Y      2   // move the whole bars+date block down, px (optical centring on the circle)
+// Vertical: hand-set per watch (ROUND_SLOT_H, ROUND_BAR_TOP, ROUND_DATE_DY
+// above) to the spacing rule in the 144x168 notes: the margin above the
+// graph's top labels equals the margin below the date, measured at the
+// screen's centre line, and the rest goes between the 00 labels and the date.
+// chalk: 13 / 14 / 13 px. gabbro: 28 / 19 / 28 px. On gabbro the widest date
+// ("WED MAR 28" in Leco 26) cannot sit lower than 28 px from the bottom, or
+// its corners cross the 2 px rim inset, so the slots shrank from 14 to 13 px
+// to make room for the gap (at 14 px the gap could not grow at all).
 // Length of the top graduation line's outer tick (rim to bar) in half-units of
 // u: 0 = the bar's top outer corner touches the rim inset, 1 = u/2, 2 = u.
 // It sets the bar width. chalk: 0 -> 27 px, 1 -> 21 px, 2 -> 15 px.
-// gabbro: 0 -> 50 px, 1 -> 43 px, 2 -> 36 px. Sterling's rule asked for 1 u
+// gabbro: 0 -> 56 px, 1 -> 49 px, 2 -> 42 px (50, 43, 36 before its bars
+// started 5 px lower on 2026-12-17). Sterling's rule asked for 1 u
 // (2), which made chalk's bars too thin; 0 was chosen on 2026-10-14.
 #define ROUND_TOP_TICK_HALVES 0
 
@@ -642,17 +663,14 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   int lh = LABEL_LH;
   int u = UNIT_PX, n = NUM_PX;
 
-  // Vertical: bars take two thirds of the screen height, and the bars plus the
-  // date box are centred as one block, then nudged down ROUND_SHIFT_Y.
-  // chalk: slot 10, bars 120 tall from y 17. gabbro: slot 14, bars 168 from y 28.
-  int slot_h = ((h * 2) / 3) / 12;
-  if (slot_h < 2) slot_h = 2;
-  int bar_h  = slot_h * 12;
-  int dgap   = (4 * h) / 180;   // bars-to-date gap: 4 px on chalk, scaled with the screen
-  int total  = bar_h + dgap + ROUND_DATE_BOX;
-  int bar_top = (h - total) / 2 + ROUND_SHIFT_Y;
+  // Vertical: hand-set per watch, see "Round layout" at the top.
+  // chalk: slot 10, bars 120 tall from y 17. gabbro: slot 13, bars 156 from y 33.
+  int slot_h  = ROUND_SLOT_H;
+  int bar_h   = slot_h * 12;
+  int bar_top = ROUND_BAR_TOP;
   int bar_bot = bar_top + bar_h;
-  int date_y  = bar_bot + dgap + DATE_Y_ADJ;
+  int date_y  = bar_bot + ROUND_DATE_DY + DATE_Y_ADJ;
+  int dgap    = (4 * h) / 180;   // Quick View only: gap kept under the 00 labels (4 px on chalk, scaled)
 
   // Quick View: the same squish as draw_rect(). The 12 slots shrink to fit between the full-screen
   // bar top and the peek, the date is hidden and the labels thin to every other line. Below the
