@@ -127,10 +127,12 @@ SterlingEly/BarGraph2 (master)
 
 **Local SDK:** `pebble build`, then for example `pebble install --emulator basalt`. `master` builds for all seven platforms with SDK 4.47.3 (built from PebbleOS source; last checked 2026-12-03); the tree at `96ada87` also built for five platforms with the older SDK 4.3 (aplite, basalt, chalk, diorite, emery). Lumen built a review branch with the official SDK 4.44 on 2026-12-02.
 
+**Installing from the phone, no computer (2026-12-21):** put the built `.pbw` somewhere the phone can open files, open it there and choose the Pebble app; it installs on the connected watch. Checked on iPhone with Pixel Sampler and Bar Graph. The Pebble app on iPhone refuses a `.pbw` whose `appinfo.json` has no `resources` block ("error side loading app"), even when the face uses no resources, so the manifest keeps an empty one (`"resources": { "media": [] }`) and `wscript` stops the build with a clear message if it is ever missing.
+
 **`appinfo.json` rules (CloudPebble):**
 
 - Message keys are an `"appKeys": { "Name": number }` object. The array form `"messageKeys": [...]` generated no `MESSAGE_KEY_*` constants in CloudPebble (build failure, March/April 2026).
-- `"resources": { "media": [] }`, an empty list (added 2026-12-21). The Pebble app on iPhone refused to sideload the build without it ("error side loading app"), while Pixel Sampler, which has the empty block, installed; the missing block was the only structural difference found, so it is the likely cause (to confirm on the phone). Declaring actual resources here caused "Unsupported published resource type" errors in CloudPebble (2026), so the list stays empty.
+- `"resources": { "media": [] }`, an empty list (added 2026-12-21). The Pebble app on iPhone refused to sideload the build without it ("error side loading app"), while Pixel Sampler, which has the empty block, installed; with the block added, Bar Graph installed (confirmed on the phone). Declaring actual resources here caused "Unsupported published resource type" errors in CloudPebble (2026), so the list stays empty.
 - No tilde (`~`) in resource file names: it broke CloudPebble's GitHub import (menu icons renamed 2026-03-08).
 - Current SDKs accept this old manifest format for this face as of 2026-12-03 (with `capabilities: ["configurable"]`; `health` was dropped 2026-12-09 as unused). The face asks for no permissions: it reads no health data, location or network, and a `data:` settings page needs none.
 

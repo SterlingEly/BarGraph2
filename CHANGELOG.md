@@ -4,8 +4,11 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Install from the phone (2026-12-21; build check, docs)
+- **`wscript` now stops the build if the manifest has no `resources` block.** The Pebble app on iPhone refuses such a `.pbw` with "error side loading app" (Bar Graph hit it; an empty block fixed it). PROJECT_CONTEXT notes how to install a `.pbw` straight from the phone.
+
 ### Sideloads on iPhone (2026-12-21; built 7/7)
-- **`appinfo.json` now has an empty `resources` block.** Without one, the Pebble app on iPhone refused the .pbw with "error side loading app", while Pixel Sampler (which has the empty block) installed from the same place. It was the only structural difference found, so it is the likely cause; to confirm on the phone. The face itself is unchanged.
+- **`appinfo.json` now has an empty `resources` block.** Without one, the Pebble app on iPhone refused the .pbw with "error side loading app", while Pixel Sampler (which has the empty block) installed from the same place. With it, Bar Graph installed from the phone (confirmed 2026-12-21). The face itself is unchanged.
 
 ### More room between the bars and the date (2026-12-17; built 7/7, emulator only)
 - **The top and bottom margins are now equal, and the rest goes between the graph and the date**, at Sterling's word: "could we get a wee bit more space between the graph and the date? Ideally that space would be pretty much equivalent with the top and bottom margins... (But top/bottom margins should be equal, with the rest going between date and graph)". Measured on the ink with the widest date, top / gap / bottom: 144×168 4/4/5 to 4/5/4 (date 1 px lower); Time 2 7/6/6 to 6/7/6 (bars 1 px higher); Time Round 13/9/18 to 13/14/13 (date 5 px lower); Round 2 23/7/33 to 28/19/28.
