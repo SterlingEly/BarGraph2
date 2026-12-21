@@ -10,6 +10,7 @@
   "enableMultiJS": true,
   "watchapp": { "watchface": true },
   "capabilities": ["configurable"],
+  "resources": { "media": [] },
   "targetPlatforms": [
     "aplite", "basalt", "chalk", "diorite", "emery", "flint", "gabbro"
   ],
