@@ -35,6 +35,8 @@ FEATURES:
 - Double buzz when your phone disconnects (can be switched off; never during Quiet Time)
 - Layouts tuned for each platform, including Pebble Time 2 and Pebble Round 2
 
+PERMISSIONS: none. Bar Graph 2 doesn't ask for health, location or internet access.
+
 PLATFORMS:
 Pebble Classic/Steel · Pebble Time/Steel · Pebble Time Round · Pebble 2 · Pebble Time 2 · Pebble 2 Duo · Pebble Round 2
 
