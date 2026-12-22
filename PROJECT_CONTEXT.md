@@ -52,12 +52,12 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.32** (2026-12-22, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
+- **Internal version v2.33** (2026-12-22, round spacing; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.32** (2026-12-22, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.33** (2026-12-22, round spacing on the same rule; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 
 | Build | Date | Public / internal | Commit | Notes |
@@ -67,6 +67,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 3 | 2026-12-22 | v2.0 / v2.30 | `54a3474` | Settings kit 8: presets four across, color tree with +/- boxes on the left and group lines. |
 | 4 | 2026-12-22 | v2.0 / v2.31 | `5751fd1` | Unfilled bars on black and white are a sparse dot grid (darker); settings kit 9. |
 | 5 | 2026-12-22 | v2.0 / v2.32 | `9991af7` | Rect bar spacing: digits 1x, lines 2x, centre gap 2x (bars 29 px on 144 px screens, 48 on Time 2). |
+| 6 | 2026-12-22 | v2.0 / v2.33 | (this commit) | Round spacing on the same rule: digits x, centre 2x, top tick x (bars 24 px on Time Round, 52 on Round 2). |
 - Branch: `master`.
 
 ## Design intent
@@ -212,16 +213,18 @@ Before v2.25 the 144 px layout was the 2013 geometry (hour bar x 38, bars 30 px,
 **Round screens** (Sterling's rule, 2026-10-14, as adjusted the same night): the digits sit in a centre column between the bars.
 
 ```
-rim | top tick | BAR | u/2 | number n | u | number n | u/2 | BAR | top tick | rim
+rim | top tick x | BAR | x | number n | 2x | number n | x | BAR | top tick x | rim
 ```
 
-The bar's inner edge is fixed by the centre column (`cx ± (u + n)`). Its outer edge is fixed by the **top** graduation line: its outer tick, from the rim (inset 2 px) to the bar, is `ROUND_TOP_TICK_HALVES × u/2` long. The lower lines run from the bar to the rim, so their ticks get longer as the circle widens. Sterling first asked for a one-unit top tick, then half a unit, then "maybe even zero units for the top bar"; zero is the current value.
+Since 2026-12-22 round screens use the rect spacing unit x (`SPACE_PX`: 5 px on chalk, 6 on gabbro), following Sterling's rule ("if the space from the digits is 1x... the space between the bars is 2x"; for round, Sterling: "let's look at a few tweaks on round too and dial in exactly how they should sit for all faces"). The bar's inner edge is fixed by the centre column (`ROUND_IN` x and `ROUND_MID` 2x). Its outer edge is fixed by the **top** graduation line: its outer tick, from the rim (inset 2 px) to the bar, is `ROUND_STUB` = x long. The lower lines run from the bar to the rim, so their ticks get longer as the circle widens.
 
-| `ROUND_TOP_TICK_HALVES` | chalk bar width | gabbro bar width |
+| Top tick (with x and 2x in the centre) | chalk bar width | gabbro bar width |
 |---|---|---|
-| **0 (current)** | **27 px** (x 40 and 113) | **56 px** (x 46 and 158) |
-| 1 (u/2) | 21 px | 49 px |
-| 2 (u) | 15 px | 42 px |
+| 0 | 29 px | 58 px |
+| **x (current)** | **24 px** | **52 px** |
+| 2x | 19 px | 46 px |
+
+Before 2026-12-22 the centre spaces were u/2 and u with a top tick of 0 (`ROUND_TOP_TICK_HALVES`): chalk 27 px, gabbro 56 px. Sterling's first rule (2026-10-14) asked for a one-unit top tick (chalk 15 px, too thin), then half a unit, then "maybe even zero units for the top bar".
 
 Gabbro's widths grew by 6 px on 2026-12-17 (from 50, 43 and 36) when its bars started 5 px lower, where the circle is wider.
 
@@ -245,7 +248,7 @@ Before v2.26 the round bars were 28 px on chalk (scaled by width on gabbro) with
 | chalk | 13 / 9 / 18 | 13 / 14 / 13 |
 | gabbro | 23 / 7 / 33 | 28 / 19 / 28 |
 
-The gap runs from the bottom of the 00 labels to the top of the date (from the 00 line it is 4 px more on 144×168, 5 on the rest). On gabbro the widest date ("WED MAR 28", Leco 26) can't sit lower than 28 px from the bottom without its corners crossing the 2 px rim inset, so equal margins left no room for a bigger gap at 14 px slots; the slots went to 13 px (bars 156 tall instead of 168). The bars start lower there, where the circle is wider, so under the `ROUND_TOP_TICK_HALVES` rule they are a few pixels wider.
+The gap runs from the bottom of the 00 labels to the top of the date (from the 00 line it is 4 px more on 144×168, 5 on the rest). On gabbro the widest date ("WED MAR 28", Leco 26) can't sit lower than 28 px from the bottom without its corners crossing the 2 px rim inset, so equal margins left no room for a bigger gap at 14 px slots; the slots went to 13 px (bars 156 tall instead of 168). The bars start lower there, where the circle is wider, so under the top tick rule (`ROUND_STUB`) they are a few pixels wider.
 
 **Quick View (rect 2026-12-03; round screens squish the same way since 2026-12-04):** `draw_rect` gets the unobstructed height. While the peek is up, the bar top stays where it is and `slot_h` becomes `(ub_h - 2 × bar_top) / 12`, so the gap under the bars equals the gap above them; labels go to every other line (`label_step` 2: 0, 2, 4 … 12 for hours, 00, 10, 20 … 60 for minutes; every fourth hour in 24-hour mode); the date is moved off screen. A `unobstructed_area_service` `.change` handler redraws on every frame of the slide, so the labels halve as the peek starts and the bars shorten with it.
 
@@ -262,6 +265,7 @@ System fonts only (no resources).
 | chalk | Gothic 14 Bold | Gothic 18 Bold | +3 |
 | emery, gabbro | Gothic 18 Bold | Leco 26 Bold Numbers AM/PM | 0 |
 
+- **Digit font checked again (2026-12-22, Sterling: "maybe there's something better in stock?").** On 144 px screens and chalk the 10-11 px line pitch leaves only the Gothic 14 family (regular lost to bold on 2026-10-14). On emery and gabbro, Leco 20 Bold Numbers stacks into a solid column (its digits are about 14 px tall on a 15 px pitch, "00" about 30 px wide) and Bitham 18 Light reads thin next to the bold bars. Gothic 18 Bold stays.
 - **Leco has letters only on newer firmware.** On aplite, basalt, chalk and diorite it draws the weekday and month as empty boxes (seen in the simulator, 2026-10-11), so those use Gothic.
 - **Digits on the lines:** each digit's text box (`LABEL_LH` tall: 16 px for Gothic 14, 22 for Gothic 18) is centred on its line and lifted `LABEL_DY` = 1 px. Measured from simulator screenshots: digit centres land exactly on the lines (aplite, 2026-10-11).
 - **Date box height** 40 px on rect screens on purpose: Gothic 24 needs about 28 px, and a shorter box made the date vanish. Round screens reserve `ROUND_DATE_BOX` (25 px chalk, 34 gabbro).

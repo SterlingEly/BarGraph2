@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Round spacing on the same rule (2026-12-22; internal v2.33)
+- **Round watches now use the same spacing unit x** (5 px on the Time Round, 6 on the Round 2): x between each bar and its digits, 2x between the two digit columns, and an x-long tick on the top line outside each bar. Bars are 24 px on the Time Round (were 27) and 52 on the Round 2 (were 56). Sterling: "let's look at a few tweaks on round too and dial in exactly how they should sit for all faces". Tried top ticks of 0, x and 2x in the emulator; 2x made the Time Round's bars 19 px.
+
 ### Bar spacing rebalanced (2026-12-22; internal v2.32)
 - **On rectangular watches the bars are a little narrower and the lines before them longer**, following Sterling's ratio: "if the space from the digits is 1x, maybe the empty line space before the bars is 2x… and the space between the bars is 2x". On 144 px screens x is 5 px: bars 29 px (were 31), lines 10 px (were 6), centre gap 10 (was 12), which puts the bars almost where the 2013 original had them. On the Time 2 x is 6 px: bars 48 (were 51), lines and gap 12 (were 7 and 14). Tried 4, 5 and 6 px on 144 px screens and 5, 6 and 7 on the Time 2 in the emulator. Round watches are unchanged.
 
