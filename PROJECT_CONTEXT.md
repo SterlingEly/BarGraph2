@@ -66,7 +66,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 2 | 2026-12-21 | v2.0 / v2.29 | `72d2b89` | Installed on the watch from the phone. |
 | 3 | 2026-12-22 | v2.0 / v2.30 | `54a3474` | Settings kit 8: presets four across, color tree with +/- boxes on the left and group lines. |
 | 4 | 2026-12-22 | v2.0 / v2.31 | `5751fd1` | Unfilled bars on black and white are a sparse dot grid (darker); settings kit 9. |
-| 5 | 2026-12-22 | v2.0 / v2.32 | (this commit) | Rect bar spacing: digits 1x, lines 2x, centre gap 2x (bars 29 px on 144 px screens, 48 on Time 2). |
+| 5 | 2026-12-22 | v2.0 / v2.32 | `9991af7` | Rect bar spacing: digits 1x, lines 2x, centre gap 2x (bars 29 px on 144 px screens, 48 on Time 2). |
 - Branch: `master`.
 
 ## Design intent
