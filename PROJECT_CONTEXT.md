@@ -65,7 +65,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 1 | 2026-12-21 | v2.0 / v2.29 | `831670a` | Refused by the iPhone Pebble app (no `resources` block). |
 | 2 | 2026-12-21 | v2.0 / v2.29 | `72d2b89` | Installed on the watch from the phone. |
 | 3 | 2026-12-22 | v2.0 / v2.30 | `54a3474` | Settings kit 8: presets four across, color tree with +/- boxes on the left and group lines. |
-| 4 | 2026-12-22 | v2.0 / v2.31 | (this commit) | Unfilled bars on black and white are a sparse dot grid (darker); settings kit 9. |
+| 4 | 2026-12-22 | v2.0 / v2.31 | `5751fd1` | Unfilled bars on black and white are a sparse dot grid (darker); settings kit 9. |
 - Branch: `master`.
 
 ## Design intent
