@@ -92,7 +92,7 @@ The color update:
 - **Version label:** `appinfo.json` says `versionLabel: 2.0`, the planned public number. Release Notes use internal labels (v2.23, v2.24, v2.27), following the project's convention that internal numbers are separate from public release numbers. Collapse them into a single public launch note at submission.
 - **Platforms:** all 7 platform layouts were approved from emulator screenshots at v2.22 (2026-10-11); v2.24 and v2.27 changed the hour bar and the horizontal layout since, and v2.27 has not been reviewed in screenshots yet. Re-check in the emulator and on watches before submitting.
 - **Unfilled bars and tips (v2.28):** emulator-checked only; look at the tip colors of the presets on a real color watch, especially e-paper (Time 2), before advertising it.
-- **Gray track on B&W:** the "unfilled track" option on black-and-white models has not been seen on a real watch yet; confirm it before advertising it.
+- **Gray track on B&W:** seen on a watch 2026-12-22; Sterling asked for it darker, so it is now a sparse dot grid (one pixel in four) instead of a checkerboard. Confirm the new look before advertising it.
 - **Round top tick:** earlier drafts listed a "round top tick setting". It is a build-time layout constant, not a user setting, so it is not a feature (corrected 2026-12-03).
 - **Not yet submitted** to the Rebble store; no store link exists.
 - Release notes for v2.24 and v2.27 are drafted from the repo changelog and PROJECT_CONTEXT; adjust wording to taste.

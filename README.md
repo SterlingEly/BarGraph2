@@ -22,7 +22,7 @@ Development captures, from the 2013 original to the October 2026 layouts, are in
 - Date below the bars
 - Twelve color settings on color watches (background, date, hour and minute digits, lines, filled bars, tips and unfilled bars), set one by one or by group from a 64-color palette
 - 32 color presets in four rows (Dark, Light, Color, Special), the same set Radium 2, TallBoy and Monogram offer; the default colors are Fire & Ice (red-orange hours, cyan minutes), and the 2013 Classic white on black is one tap away
-- "Show unfilled bars", off by default: the unfilled part of each bar in a dim color (on black-and-white watches, a gray unfilled track, experimental)
+- "Show unfilled bars", off by default: the unfilled part of each bar in a dim color (on black-and-white watches, a sparse dot grid, one pixel in four)
 - "Show tips", off by default (color watches): the latest hour and minute at the top of each fill in a tip color, the same lighter shade as the digits
 - "Cut lines into filled bars", on by default (color watches): lines inside a filled bar are cut in the background color, the classic look; off keeps each line in its own color across the fill
 - On black-and-white watches: White on black or Black on white

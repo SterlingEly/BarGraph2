@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Darker unfilled bars on black and white (2026-12-22; internal v2.31)
+- **With "Show unfilled bars" on, black-and-white watches now draw the empty part of each bar as a sparse dot grid** (one pixel in four) instead of the firmware's gray checkerboard (one in two). Sterling, on the wrist: "can unfilled bar be a bit darker?" On black it is a quarter white; on Black on white, a quarter black. The firmware has only one gray pattern for fills, so the dots are drawn as the gray on every other row. Color watches are unchanged.
+- This build also carries settings kit 9 (picker headings with no trailing rule), copied in earlier the same day.
+
 ### Settings page: presets four across, clearer color tree (2026-12-22; settings kit 8; internal v2.30)
 - **Presets show four to a row** (two rows per group), so names like "Scarlet" and "Midnight" fit; eight across cut them short. Sterling, comparing the old and new pages on his phone: "color themes def should be a 4 column x 2 row grid".
 - **The color tree combines the two earlier looks**, at his word: the +/- box is back on the left of each row that folds (it reads "−" when open) and an open group draws a thin line down its side, from the older page; the capital top-level rows on their own shade and the diagonal split swatches stay, from the newer one. The kit is shared, so Radium 2, TallBoy and Bar Graph 2 change together.

@@ -52,12 +52,12 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.30** (2026-12-22; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
+- **Internal version v2.31** (2026-12-22, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.30** (2026-12-22, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.31** (2026-12-22, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 
 | Build | Date | Public / internal | Commit | Notes |
@@ -65,6 +65,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 1 | 2026-12-21 | v2.0 / v2.29 | `831670a` | Refused by the iPhone Pebble app (no `resources` block). |
 | 2 | 2026-12-21 | v2.0 / v2.29 | `72d2b89` | Installed on the watch from the phone. |
 | 3 | 2026-12-22 | v2.0 / v2.30 | `54a3474` | Settings kit 8: presets four across, color tree with +/- boxes on the left and group lines. |
+| 4 | 2026-12-22 | v2.0 / v2.31 | (this commit) | Unfilled bars on black and white are a sparse dot grid (darker); settings kit 9. |
 - Branch: `master`.
 
 ## Design intent

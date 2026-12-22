@@ -263,12 +263,27 @@ typedef struct {
   GColor hcut, mcut;   // color of the lines inside each filled bar (see CutLines)
 } Pal;
 
+// Fills an unfilled track. On color screens it is a plain fill. On black-and-white screens the firmware draws any
+// gray as a checkerboard (every other pixel), which read too bright on the wrist for an empty bar (Sterling,
+// 2026-12-22: "can unfilled bar be a bit darker?"). So there the gray goes on every other row only, starting on an
+// even row so every row drawn has the same phase: a grid of single dots, one pixel in four, with the background
+// between them. On black that is a quarter white, on white a quarter black.
+static void prv_fill_track(GContext *ctx, GRect r, GColor dim) {
+  graphics_context_set_fill_color(ctx, dim);
+#if defined(PBL_BW)
+  for (int y = r.origin.y + (r.origin.y & 1); y < r.origin.y + r.size.h; y += 2) {
+    graphics_fill_rect(ctx, GRect(r.origin.x, y, r.size.w, 1), 0, GCornerNone);
+  }
+#else
+  graphics_fill_rect(ctx, r, 0, GCornerNone);
+#endif
+}
+
 static Pal prv_pal(void) {
   Pal p;
 #if defined(PBL_BW)
   // aplite, diorite, flint: two colors only. Invert swaps them; the optional
-  // track uses a gray. The gray on 1-bit screens is untested on a real watch
-  // (flagged as experimental on 2026-10-11).
+  // track uses a gray, drawn as a sparse dot grid (see prv_fill_track).
   GColor bg  = s_settings.InvertBW ? GColorWhite : GColorBlack;
   GColor fg  = s_settings.InvertBW ? GColorBlack : GColorWhite;
   GColor dim = s_settings.ShowTrack ? (s_settings.InvertBW ? GColorLightGray : GColorDarkGray) : bg;
@@ -524,12 +539,10 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   // ---- 0. Unfilled track (only when it differs from the background) ----
   // (During the launch it rises with the graduations: grad_top is bar_top once they've climbed.)
   if (grads && !gcolor_equal(pal.hdim, pal.bg)) {
-    graphics_context_set_fill_color(ctx, pal.hdim);
-    graphics_fill_rect(ctx, GRect(hx, grad_top, bw, bar_bot - grad_top), 0, GCornerNone);
+    prv_fill_track(ctx, GRect(hx, grad_top, bw, bar_bot - grad_top), pal.hdim);
   }
   if (grads && !gcolor_equal(pal.mdim, pal.bg)) {
-    graphics_context_set_fill_color(ctx, pal.mdim);
-    graphics_fill_rect(ctx, GRect(mx, grad_top, bw, bar_bot - grad_top), 0, GCornerNone);
+    prv_fill_track(ctx, GRect(mx, grad_top, bw, bar_bot - grad_top), pal.mdim);
   }
 
   // ---- 1. Tick lines + nubs (before fills) ----
@@ -725,12 +738,10 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   // 0. Unfilled track
   // (During the launch it rises with the graduations: grad_top is bar_top once they've climbed.)
   if (grads && !gcolor_equal(pal.hdim, pal.bg)) {
-    graphics_context_set_fill_color(ctx, pal.hdim);
-    graphics_fill_rect(ctx, GRect(hx, grad_top, bw, bar_bot - grad_top), 0, GCornerNone);
+    prv_fill_track(ctx, GRect(hx, grad_top, bw, bar_bot - grad_top), pal.hdim);
   }
   if (grads && !gcolor_equal(pal.mdim, pal.bg)) {
-    graphics_context_set_fill_color(ctx, pal.mdim);
-    graphics_fill_rect(ctx, GRect(mx, grad_top, bw, bar_bot - grad_top), 0, GCornerNone);
+    prv_fill_track(ctx, GRect(mx, grad_top, bw, bar_bot - grad_top), pal.mdim);
   }
 
   // 1. Graduation lines (12 slots + both borders), before fills
