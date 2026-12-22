@@ -21,11 +21,15 @@
 //   between the bars and runs each graduation line out to the circle edge.
 // - Horizontal layout is a unit system (design notes, 2026-10-14). u is a
 //   layout unit (UNIT_PX) and n is the measured width of the digits "00"
-//   (NUM_PX). Every gap is a multiple of u and the bars take what is left:
-//     Rect:  margin u | number n | space u/2 | nub u/2 | BAR | centre u | BAR
-//            | nub u/2 | space u/2 | number n | margin u
-//            so bar = (w - 5u - 2n) / 2; an odd leftover pixel goes to the
-//            centre gap.
+//   (NUM_PX). Rect screens space the bars with a smaller unit x (SPACE_PX):
+//     Rect:  margin u | number n | space x | nub 2x | BAR | centre 2x | BAR
+//            | nub 2x | space x | number n | margin u
+//            so bar = (w - 2u - 2n - 8x) / 2; an odd leftover pixel goes to the
+//            centre gap. Sterling, 2026-12-22: "if the space from the digits is
+//            1x, maybe the empty line space before the bars is 2x… and the space
+//            between the bars is 2x". Until then the space and the nub were u/2
+//            each and the centre gap u, which made the bars a little wide and the
+//            lines before them short next to the 2013 original.
 //     Round: centre column = BAR | u/2 | number n | u | number n | u/2 | BAR.
 //            The bar's outer edge is set by the top graduation line: its
 //            outer tick (rim to bar) is ROUND_TOP_TICK_HALVES half-units long.
@@ -92,6 +96,7 @@
   #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_18_BOLD
   #define UNIT_PX         14   // layout unit u, px
   #define NUM_PX          14   // width of "00" in Gothic 18 Bold, px (measured in the simulator, 2026-10-14)
+  #define SPACE_PX         6   // emery: rect spacing unit x (header): bars 48, lines and centre gap 12 (2026-12-22)
   #define DATE_FONT_KEY   FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM
   #define DATE_Y_ADJ       0
   #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
@@ -111,6 +116,7 @@
   #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_14_BOLD   // or FONT_KEY_GOTHIC_14 (regular was tried on 2026-10-12 and rejected)
   #define UNIT_PX         12   // layout unit u, px (Sterling's choice, 2026-10-14)
   #define NUM_PX          11   // width of "00" in Gothic 14 Bold, px (measured in the simulator, 2026-10-14)
+  #define SPACE_PX         5   // 144 px rects: spacing unit x (header): bars 29, lines and centre gap 10 (2026-12-22)
   #define LABEL_LH        16   // digit text box height, px; 12 would clip Gothic 14
   #define LABEL_DY         1   // measured in the simulator: digit centres land exactly on the lines
   #define ROUND_DATE_BOX  25   // chalk: height reserved for the date under the bars, px
@@ -465,13 +471,16 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   Pal pal = prv_pal();
 
   // Horizontal system (see header): everything is a multiple of u; bars take the remainder.
-  // 144 px, u 12, n 11: bars 31 px, centre gap 12. emery 200 px, u 14, n 14: bars 51, gap 14.
+  // 144 px, u 12, n 11, x 5: bars 29 px, nubs and centre gap 10. emery 200 px, u 14, n 14, x 6: bars 48, 12.
+  // (Before 2026-12-22: bars 31 and 51, nubs 6 and 7, centre gaps 12 and 14.)
   int u       = UNIT_PX;
   int n       = NUM_PX;
-  int nub     = u - u / 2;                   // nub length (gets the odd pixel when u is odd)
-  int bw      = (w - 5 * u - 2 * n) / 2;
-  int center  = u + (w - 5 * u - 2 * n - 2 * bw);   // odd leftover pixel goes to the center gap
-  int hx      = 2 * u + n;                   // margin + number + space + nub
+  int x       = SPACE_PX;
+  int nub     = 2 * x;                       // the line running out from the bar to the space before the numbers
+  int fixed   = 2 * u + 2 * n + 8 * x;       // margins, numbers, spaces (x), nubs (2x) and the centre gap (2x)
+  int bw      = (w - fixed) / 2;
+  int center  = 2 * x + (w - fixed - 2 * bw);   // odd leftover pixel goes to the center gap
+  int hx      = u + n + 3 * x;               // margin + number + space + nub
   int mx      = hx + bw + center;
 #if defined(PBL_PLATFORM_EMERY)
   // emery: hand-set vertical layout for the bigger fonts (locked 2026-10-11).
@@ -531,8 +540,8 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   int h_fill_top = bar_bot - hfill;  // top of hour fill (bar_bot when hfill=0)
   int m_fill_top = bar_bot - mfill;  // top of minute fill
 
-  int h_label_w = hx - u;         // right edge of hour numbers = margin u + number n
-  int m_label_x = mx + bw + u;    // left edge of minute numbers
+  int h_label_w = u + n;          // right edge of hour numbers = margin u + number n
+  int m_label_x = mx + bw + 3 * x;   // left edge of minute numbers: past the nub and the space
   int m_label_w = w - m_label_x;
   int lh = LABEL_LH;
 

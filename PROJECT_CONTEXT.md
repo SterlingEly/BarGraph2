@@ -52,12 +52,12 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.31** (2026-12-22, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
+- **Internal version v2.32** (2026-12-22, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.31** (2026-12-22, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.32** (2026-12-22, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 
 | Build | Date | Public / internal | Commit | Notes |
@@ -66,6 +66,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 2 | 2026-12-21 | v2.0 / v2.29 | `72d2b89` | Installed on the watch from the phone. |
 | 3 | 2026-12-22 | v2.0 / v2.30 | `54a3474` | Settings kit 8: presets four across, color tree with +/- boxes on the left and group lines. |
 | 4 | 2026-12-22 | v2.0 / v2.31 | `5751fd1` | Unfilled bars on black and white are a sparse dot grid (darker); settings kit 9. |
+| 5 | 2026-12-22 | v2.0 / v2.32 | (this commit) | Rect bar spacing: digits 1x, lines 2x, centre gap 2x (bars 29 px on 144 px screens, 48 on Time 2). |
 - Branch: `master`.
 
 ## Design intent
@@ -188,21 +189,23 @@ In 12-hour mode noon and midnight both show a full hour bar; in 24-hour mode mid
 | aplite, basalt, diorite, flint, chalk | Gothic 14 Bold | 12 | 11 | Sterling: "probably best to just use 12 px as the unit for low res" |
 | emery, gabbro | Gothic 18 Bold | 14 | 14 | equal to the digit width |
 
-**Rectangular screens** (Sterling's rule, 2026-10-14):
+**Rectangular screens** (Sterling's rule, 2026-12-22: "if the space from the digits is 1x, maybe the empty line space before the bars is 2x… and the space between the bars is 2x"; x is `SPACE_PX`, 5 px on 144 px screens and 6 on emery):
 
 ```
-margin u | number n | space u/2 | nub u/2 | BAR | gap u | BAR | nub u/2 | space u/2 | number n | margin u
-bar = (w - 5u - 2n) / 2      (an odd leftover pixel is added to the centre gap)
+margin u | number n | space x | nub 2x | BAR | gap 2x | BAR | nub 2x | space x | number n | margin u
+bar = (w - 2u - 2n - 8x) / 2      (an odd leftover pixel is added to the centre gap)
 ```
 
 | | aplite / basalt / diorite / flint (144 px) | emery (200 px) |
 |---|---|---|
 | hour digits, right edge | x 23 | x 28 |
-| hour nub | 6 px, x 29–34 | 7 px |
-| hour bar | x 35, 31 px wide | x 42, 51 px wide |
-| centre gap | 12 | 14 |
-| minute bar | x 78, 31 px wide | x 107, 51 px wide |
+| hour nub | 10 px, x 28–37 | 12 px, x 34–45 |
+| hour bar | x 38, 29 px wide | x 46, 48 px wide |
+| centre gap | 10 | 12 |
+| minute bar | x 77, 29 px wide | x 106, 48 px wide |
 | minute digits, left edge | x 121 | x 172 |
+
+On 144 px screens the bars now sit almost exactly where the 2013 original had them (x 38–67 and 76–105, 30 px wide). Before 2026-12-22 (Sterling's rule of 2026-10-14) the space and nub were u/2 each and the gap u: bars 31 px at x 35 and 78 on 144 px, 51 px at x 42 and 107 on emery, nubs 6 and 7. Round screens are unchanged.
 
 Before v2.25 the 144 px layout was the 2013 geometry (hour bar x 38, bars 30 px, minute bar x 76, nubs 8, label gap 8, hour digits ending at x 22, minute digits from x 122) and emery scaled it by 200/144 (bars 41 px at x 52 and 105).
 

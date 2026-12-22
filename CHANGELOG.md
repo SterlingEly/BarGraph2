@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Bar spacing rebalanced (2026-12-22; internal v2.32)
+- **On rectangular watches the bars are a little narrower and the lines before them longer**, following Sterling's ratio: "if the space from the digits is 1x, maybe the empty line space before the bars is 2x… and the space between the bars is 2x". On 144 px screens x is 5 px: bars 29 px (were 31), lines 10 px (were 6), centre gap 10 (was 12), which puts the bars almost where the 2013 original had them. On the Time 2 x is 6 px: bars 48 (were 51), lines and gap 12 (were 7 and 14). Tried 4, 5 and 6 px on 144 px screens and 5, 6 and 7 on the Time 2 in the emulator. Round watches are unchanged.
+
 ### Darker unfilled bars on black and white (2026-12-22; internal v2.31)
 - **With "Show unfilled bars" on, black-and-white watches now draw the empty part of each bar as a sparse dot grid** (one pixel in four) instead of the firmware's gray checkerboard (one in two). Sterling, on the wrist: "can unfilled bar be a bit darker?" On black it is a quarter white; on Black on white, a quarter black. The firmware has only one gray pattern for fills, so the dots are drawn as the gray on every other row. Color watches are unchanged.
 - This build also carries settings kit 9 (picker headings with no trailing rule), copied in earlier the same day.
