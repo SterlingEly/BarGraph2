@@ -4,6 +4,11 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Housekeeping before the store (2026-12-23; internal v2.44)
+- **One drawing routine for every watch:** the rect and round layouts each work out where everything sits (`prv_geo_rect()`, `prv_geo_round()`), and `prv_draw_face()` draws the face for both; only the graduation line itself differs by shape. About 200 fewer lines, the palette resolved once a frame instead of twice, and the emulator screenshots of all seven platforms (12h, 24h, Quick View, both layouts) are pixel for pixel the same as before.
+- **Saved settings tidied:** the struct no longer carries the retired 24-hour byte, the fields are grouped (colors, then switches), and it is saved under a new key (3). Settings from a development build (key 2) are deleted at start; the phone resends its saved copy when the face starts, so nothing is lost while the phone is connected. The page no longer copies an old "Show unfilled bars" into "Show tips" for settings from before the two were split.
+- **Docs and comments brought in line with the code:** the header, the settings page notes (the black-and-white track note no longer says "experimental"), README, PROJECT_CONTEXT and the store listing, whose release notes are now one public 2.0 note.
+
 ### Quick View holds the top still (2026-12-23; internal v2.43)
 - **The graph's top no longer moves when Quick View comes up:** only the bottom rises, leaving at least 1x between the 00 labels and the peek, as TallBoy does with its digits. Rect watches look the same as before (10 px gap); on Round 2 the top used to drop 4 px and now stays put (15 px gap). Sterling: "Yes, 1x".
 

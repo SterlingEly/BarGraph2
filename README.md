@@ -2,7 +2,7 @@
 
 A Pebble watchface that turns the time into a bar chart: hours on the left, minutes on the right, with labelled graduation lines and the date below.
 
-**Status:** in development (internal v2.28 plus the December work on `master`, 2026-12-13), not yet in a store. The first public release will be numbered 2.0. **Store listing:** not yet published; the listing text is in [`STORE_LISTING.md`](STORE_LISTING.md), and store submission is pending.
+**Status:** getting ready for its first store release, which will be numbered 2.0. Not yet in a store; the listing text is in [`STORE_LISTING.md`](STORE_LISTING.md).
 
 > **Contributors and AI collaborators:** read [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) before changing code. It has the architecture, every per-platform measurement, the settings contract, what has been tested, what was tried and rejected, and where the work stopped.
 
@@ -12,25 +12,23 @@ A Pebble watchface that turns the time into a bar chart: hours on the left, minu
 
 The left bar fills to the current hour, one slot per hour; at 12 o'clock it is full. The right bar fills to the current minute, one slot per five minutes, creeping up a pixel or two each minute. Graduation lines cross both bars and stay visible inside the fill as thin gaps, so you can count slots wherever the fill stops, and zero-padded digits label every line. It is a watchface that looks like data visualization, because it is: the time is exact, but you read it the way you read a chart.
 
-On rectangular watches the digits sit outside the bars; on round watches they sit in a column between the bars, and the lines run out to the edge of the circle. Spacing on every screen follows one unit derived from the width of the digits.
+On rectangular watches the digits sit outside the bars; on round watches they sit in a column between the bars, and the lines run out to the edge of the circle. Spacing on every screen follows one system: a small unit x beside the digits, twice that before each bar and between the bars.
 
 Development captures, from the 2013 original to the October 2026 layouts, are in [`docs/images/`](docs/images/README.md).
 
 ## Features
 
-- Hour bar (12-hour, or 24-hour with a half-slot for each hour) and minute bar, with labelled graduation lines
-- Date below the bars
-- Twelve color settings on color watches (background, date, hour and minute digits, lines, filled bars, tips and unfilled bars), set one by one or by group from a 64-color palette
-- 32 color presets in four rows (Dark, Light, Color, Special), the same set Radium 2, TallBoy and Monogram offer; the default colors are Fire & Ice (red-orange hours, cyan minutes), and the 2013 Classic white on black is one tap away
-- "Show unfilled bars", on by default on Time 2 and Round 2, off on other watches (the two go together: the tip marks the top of the fill against the unfilled part): the unfilled part of each bar in a dim color (on black-and-white watches, a sparse dot grid, one pixel in four)
-- "Show tips", paired with "Show unfilled bars" and on by default on the same watches (color watches): the latest hour and minute at the top of each fill in a tip color, the same lighter shade as the digits
-- "Cut lines into filled bars", on by default (color watches): lines inside a filled bar are cut in the background color, the classic look; off keeps each line in its own color across the fill
-- "Digits in the center", off by default (rectangular watches): the numbers between the two bars, spaced as on round watches (the same bar width)
-- On black-and-white watches: White on black or Black on white
-- The hour bar follows the watch's own 12/24-hour setting (Settings > Date & Time)
-- "Buzz on Bluetooth loss", on by default: a double buzz when the phone disconnects (never during Quiet Time), the same switch as Radium 2 and TallBoy
+- Hour bar (12 slots, or 24 half-slots when the watch is set to 24-hour) and minute bar (12 slots of five minutes), with labelled graduation lines and the date below
+- 32 color presets in four rows (Dark, Light, Color, Special), the same set Radium 2, TallBoy and Monogram offer; the default is Fire & Ice (red-orange hours, cyan minutes), and the 2013 Classic white on black is one tap away
+- Twelve color settings on color watches (background, date, and for each bar its digits, lines, fill, tip and unfilled part), set one by one or by group from a 64-color palette
+- "Show unfilled bars" and "Show tips", a pair: the empty part of each bar in a dim color, and the latest hour and minute marked at the top of each fill. On by default on the Time 2 and Round 2, off on other watches. Black-and-white watches show the unfilled part as a fine gray dot grid and have no tips
+- "Cut lines into filled bars", on by default (color watches): lines inside a fill are cut in the background color, the classic look; off keeps each line in its own color
+- "Digits in the center", off by default (rectangular watches): the numbers between the bars, as on round watches, with the same bar width
+- White on black or black on white on black-and-white watches
+- "Buzz on Bluetooth loss", on by default: a double buzz when the phone disconnects, never during Quiet Time (the same switch as Radium 2 and TallBoy)
+- Quick View: the bars squish above the timeline peek, their top staying put
 - The face builds itself when it opens: the graduations climb from the 00 line and the bars rise to the time, about a second in all
-- Layouts tuned for all seven Pebble platforms, including the round screens
+- Layouts tuned for all seven Pebble platforms, on one spacing system
 
 No battery or step ring: the original face had none, and the rebuild keeps it pure time. (Adding one is still an open question.)
 
@@ -46,7 +44,7 @@ No battery or step ring: the original face had none, and the rebuild keeps it pu
 | Flint | Pebble 2 Duo | 144×168 | B&W |
 | Gabbro | Pebble Round 2 | 260×260 | Color, round |
 
-Layouts have been checked in the emulator, not yet on physical watches.
+Layouts have been checked in the emulator on all seven platforms; development builds have been worn on real watches.
 
 ## Try it
 

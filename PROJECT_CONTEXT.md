@@ -12,37 +12,37 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 ---
 
-## Current state and next steps (2026-12-12)
+## Current state and next steps (2026-12-23)
 
 > **Live.** Start here when continuing the face.
 
-**Where things stand.** Internal v2.28 plus the unversioned December work in `CHANGELOG.md` (Unreleased): Fire & Ice default colors, digits a shade lighter than their bars, graduation lines in the digit color, "Show unfilled bars" and "Show tips" as two switches (both on by default on Time 2 and Round 2, both off elsewhere, from 2026-12-23), the hour bar following the watch's 12/24-hour setting, Quick View squish on rect and round screens, a launch animation that builds the face from the bottom, and a double buzz on Bluetooth loss. Sterling has seen the current layout and colors in emulator screenshots and the store GIFs (2026-12-09 to 12-12, "these look great"). It builds on all 7 platforms and lints clean with `-Wshadow -Wunused-macros` (2026-12-12; the only unused macros are per-platform geometry). Nothing has been tried on a phone or a watch.
+**Where things stand.** Ready for the first store release (public 2.0) once it passes the wrist test. The December work is done and tidied: Fire & Ice default colors; digits, lines and tips a shade lighter than their bars; "Show unfilled bars" and "Show tips" as a pair (on by default on the Time 2 and Round 2); "Cut lines into filled bars"; "Digits in the center" on rect watches; the hour bar following the watch's 12/24-hour setting; the launch animation; the Bluetooth buzz; the spacing system with Sterling's picks (x 5 on 144 px screens and the Time Round, x 7 on the Time 2 and Round 2); the date gap rule (x on rect, 2x on round); and Quick View holding the bar top still. The housekeeping pass of 2026-12-23 merged the rect and round drawing into one routine (`prv_draw_face()`, checked pixel for pixel against the build before it) and moved the saved settings to a tidied struct under `SETTINGS_KEY` 3. Emulator-checked on all seven platforms; Sterling has worn earlier builds (2026-12-21 to 12-23).
 
 **Next steps, in order:**
 
-1. The wrist test, after one more review round.
-2. Check the settings page end to end on a phone: presets, the color tree, Invert and the unfilled track on a black-and-white watch, and that settings reach the watch and survive a restart.
-3. Store assets: screenshots per platform and a banner (the store GIFs exist). Then submission (public number 2.0).
+1. Wrist test of the latest build, including the settings page end to end on the phone: presets, the color tree, Invert and the unfilled track on a black-and-white watch, and that settings reach the watch and survive a restart.
+2. Store assets: screenshots per platform (12-hour time, unfilled bars and tips on) and a banner; the store GIFs predate the December layout changes and need redoing.
+3. Submission, as public 2.0 (Sterling's call on the number).
 
 **Open questions and decisions:**
 
 | Question | State | What would settle it |
 |---|---|---|
 | Battery/step ring? | Not in the current build. Sterling leaned **no ring** (2026-10-12) and floated small bars in the side gutters instead | Sterling's call |
-| Gray unfilled track on black-and-white watches ("Show unfilled bars") | Off by default; `GColorDarkGray`/`GColorLightGray` on 1-bit screens has not been seen on a real watch | A real aplite, diorite or flint |
+| Gray unfilled track on black-and-white watches ("Show unfilled bars") | Off by default. Seen on a watch 2026-12-22 as a checkerboard, too bright; now a sparse dot grid (one pixel in four), not yet seen on a watch | The wrist test |
 | `health` capability in `appinfo.json` | **Removed 2026-12-09** on Sterling's word ("don't wanna ask for stuff we don't need") | — |
-| Timeline Quick View | Rect and round screens squish the bars above the peek (Sterling's pick, 2026-12-03): bar tops stay, slots shrink, labels thin to every other line, the date hides | A look on a watch |
+| Timeline Quick View | The bar top stays still and the slots shrink to leave at least x above the peek (Sterling, 2026-12-23); labels thin to every other line and the date hides. Checked in the emulator; the Time Round emulator shows no Quick View | A look on a watch |
 | License | GPL-3.0-or-later for code (`LICENSE`), CC BY-SA 4.0 for images and docs | — |
 | Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; stale. Not merged | Check anything against current `master` before using it |
 | `CONTEXT_SEED.md` | Deprecated March 2026 snapshot, kept for history | Keep or delete; nothing depends on it |
 
-**Known issues (brought current 2026-12-12)** (see also "Known bugs and traps"):
+**Known issues (brought current 2026-12-23)** (see also "Known bugs and traps"):
 
-- Nothing since the 2026-12-03 build has been tried on a phone or a watch; the wrist test is deferred until the review rounds settle.
+- Builds up to 16 have been worn (2026-12-21 to 12-23); build 17 (the housekeeping pass) has not.
 - If the phone cannot report the platform, the settings page shows the color section, even on a black-and-white watch (by design in the shared settings kit: offering color costs nothing on a B&W watch; since kit v3 such a page is not offered heart rate, which Bar Graph doesn't use anyway).
 - Settings page keyboard focus (shared kit, BG2-LUM-02): fixed in kit 4 (2026-12-09). Presets, swatches, fold rows and palette cells take Tab, Enter and Space, Escape closes the picker, and focus shows an outline. Checked by parsing the page only; not yet tried in a phone browser or screen reader.
-- Not tested anywhere: 24-hour mode since the unit layout, the config page on a real phone, settings surviving an app upgrade from a pre-v2.23 build (the new `SETTINGS_KEY` 2 means old settings are dropped by design).
-- (Arlo review, 2026-12-03) `draw_round` derives `r` from `w` but centres its chords on `h/2`. Correct for chalk and gabbro (both square); it would break quietly on a non-square round screen, if one ever ships.
+- Not tested on a watch: 24-hour mode since the unit layout, and the config page on a real phone since kit 9. Settings saved by a development build (key 2) are deleted when build 17 starts; the phone resends its saved copy at start, so nothing is lost while the phone is connected.
+- (Arlo review, 2026-12-03) `prv_geo_round()` derives `r` from `w` but centres its chords on `h/2`. Correct for chalk and gabbro (both square); it would break quietly on a non-square round screen, if one ever ships.
 
 **Pending device checks:** every platform on a physical watch; config page and AppMessage on a phone; the gray track on 1-bit screens.
 
@@ -52,12 +52,12 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.43** (2026-12-23, Quick View holds the top still; v2.42 earlier that day, 2x date gap on round; v2.41 earlier that day, Round 2 x 7 to match the Time 2; v2.40 earlier that day, 1x inner nub for "Digits in the center" and 44 px Round 2 bars; v2.39 earlier that day, unfilled bars and tips on by default for Time 2 and Round 2; v2.38 earlier that day, "Digits in the center"; v2.37 earlier that day, digits placed by their ink; v2.36 earlier that day, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
+- **Internal version v2.44** (2026-12-23, the housekeeping pass before the store). Every internal version and test build is in the build table below and in `CHANGELOG.md`.
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.43** (2026-12-23, Quick View holds the top still; v2.42 earlier that day, 2x date gap on round; v2.41 earlier that day, Round 2 x 7 to match the Time 2; v2.40 earlier that day, 1x inner nub for "Digits in the center" and 44 px Round 2 bars; v2.39 earlier that day, unfilled bars and tips on by default for Time 2 and Round 2; v2.38 earlier that day, "Digits in the center" setting; v2.37 earlier that day, digits placed by their ink; v2.36 earlier that day, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing on the same rule; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.44**.
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 - **Previews and mockups use 12-hour time** (Sterling, 2026-12-23: "I meant when you do proviews and mockups"): the face itself follows the watch's 12/24-hour setting and keeps doing so, but screenshots, comparison images and store art default to 12-hour. The emulator starts in 24-hour: run `pebble emu-time-format --format 12h` for each platform before shooting.
 
@@ -79,6 +79,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 14 | 2026-12-23 | v2.0 / v2.41 | `3f7214d` | Round 2 x 7, the Time 2's, so the two match span for span (top tick 5 px). |
 | 15 | 2026-12-23 | v2.0 / v2.42 | `1ca4c90` | Round date gap 2x (Time Round 10 px, Round 2 14 px); rect stays 1x. |
 | 16 | 2026-12-23 | v2.0 / v2.43 | `2b3d1b8` | Quick View holds the bar top still on every watch, with at least 1x from the 00 labels to the peek (Round 2's top no longer drops 4 px). |
+| 17 | 2026-12-23 | v2.0 / v2.44 | (this commit) | Housekeeping before the store: one drawing routine for both shapes (pixel-identical in the emulator), saved settings under a tidied struct (`SETTINGS_KEY` 3), docs aligned. |
 - Branch: `master`.
 
 ## Design intent
@@ -134,7 +135,7 @@ SterlingEly/BarGraph2 (master)
 
 | File | What it does |
 |---|---|
-| `src/main.c` | Settings struct and persistence; palette resolution (`prv_pal`); `draw_rect()` for 144×168 and emery; `draw_round()` and `prv_round_line()` for chalk and gabbro; minute tick handler and date string; `inbox_received()` for settings from the phone; window and app lifecycle. Every per-platform constant is at the top with its unit and reason. |
+| `src/main.c` | Settings struct and persistence; palette (`prv_pal`); layout per shape (`prv_geo_rect()` for 144×168 and emery, `prv_geo_round()` for chalk and gabbro) into a `Geo`; one drawing routine for every watch (`prv_draw_face()`, with `prv_draw_line()` the only shape-specific part); Quick View (`prv_quick_view()`); the launch animation; minute tick handler and date string; `inbox_received()` for settings from the phone; window and app lifecycle. Every per-platform constant is at the top of the file. |
 | `src/pkjs/index.js` | Opens the settings page with the saved settings and the watch's platform name; on close, saves the result in `localStorage` and sends it to the watch; resends the saved set when the face starts. |
 | `src/pkjs/config.js` | The settings page on the shared kit, and `buildUrl(platform, current)`. |
 | `src/pkjs/settings_kit.js` | The settings kit shared with Radium 2, TallBoy and Monogram. Change it in one face and copy it to the others. |
@@ -170,15 +171,14 @@ SterlingEly/BarGraph2 (master)
 
 ### Frame drawing
 
-One full-screen layer; `draw_layer()` clears to the background color and calls `draw_rect()` or `draw_round()`. The time is read once a minute (`MINUTE_UNIT`); every redraw is complete. Draw order inside each layout:
+One full-screen layer; `draw_layer()` clears to the background color, works out the layout for the screen shape (`prv_geo_rect()` or `prv_geo_round()`) and calls `prv_draw_face()`, which draws every watch. Only the graduation line itself differs by shape (`prv_draw_line()`: rect lines end at their nubs or, with "Digits in the center", at the screen edges; round lines run out to the circle). The time is read once a minute (`MINUTE_UNIT`); every redraw is complete. Draw order:
 
 1. **Unfilled track** for each bar, only when its color differs from the background (on color watches the track takes its dim color only with "Show unfilled bars" on; off, it is the background).
-2. **Graduation lines** across each bar, plus the outward nubs (rect) or the outer ticks to the rim (round). No line in the gap between the bars or in the round centre column.
-3. **Top (12/60) and bottom (00) borders** with nubs (rect; round draws all thirteen lines in step 2).
-4. **Fills** (`prv_fill_bar()`): hour then minute, covering only the rows strictly between the fill's top and the 00 line, so the line the fill has reached stays visible; then the **tips** ("Show tips" on, color watches): the top of each fill, from the fill's top down to where it stood one step ago (the previous hour, in 12- or 24-hour mode; the previous minute, so the minute tip is a one-minute sliver; until 2026-12-09 it ran down to the last 5-minute line), drawn in the tip color. Tips go before the cuts, so the line under a tip still shows.
-5. **Lines inside the fill**: 1 px lines across the fill at each interior graduation, only where `ty > fill_top` (strictly inside the fill), in `pal.hcut` / `pal.mcut`: the background color (cut, the classic look) or, with `CutLines` off on a color watch, the line color. At `ty == fill_top` the line stays as the fill's top edge, in its line color. Using `>=` makes a separator appear one slot early.
-6. **24-hour mode:** extra half-slot lines in the hour fill (same cut color), so each of the 24 hours shows as its own block.
-7. **Digits**, then **the date**.
+2. **Graduation lines**, all thirteen (00 to 12/60), across each bar with their nubs, and on round screens out to the rim. No line in the gap between the bars or in the centre column.
+3. **Fills** (`prv_fill_bar()`): hour then minute, covering only the rows strictly between the fill's top and the 00 line, so the line the fill has reached stays visible; then the **tips** ("Show tips" on, color watches): the top of each fill, from the fill's top down to where it stood one step ago (the previous hour, in 12- or 24-hour mode; the previous minute, so the minute tip is a one-minute sliver; until 2026-12-09 it ran down to the last 5-minute line), drawn in the tip color. Tips go before the cuts, so the line under a tip still shows.
+4. **Lines inside the fill**: 1 px lines across the fill at each interior graduation, only where `ty > fill_top` (strictly inside the fill), in `pal.hcut` / `pal.mcut`: the background color (cut, the classic look) or, with `CutLines` off on a color watch, the line color. At `ty == fill_top` the line stays as the fill's top edge, in its line color. Using `>=` makes a separator appear one slot early.
+5. **24-hour mode:** extra half-slot lines in the hour fill (same cut color), so each of the 24 hours shows as its own block.
+6. **Digits**, then **the date**.
 
 **Launch animation (2026-12-10).** For 1.1 s after the window loads, `prv_launch_frame()` hands both layouts two progress values (0–1000): `scale`, which raises the graduations, labels and unfilled track from the 00 line over 500 ms (ease-out cubic), and `fill`, which raises both fills from 300 ms over 800 ms. Lines and labels above the climbing scale are skipped, the top border appears only when the climb reaches it, and each tip keeps its finished height while riding the top of its rising fill (`prv_launch_tip_bottom()`). An `AppTimer` steps every 33 ms and places each frame by elapsed real time, as in Radium's launch, so a slow draw drops frames rather than stretching the animation. Outside the launch both values are 1000 and the face draws as before. `DEBUG_LAUNCH_TAP 1` makes each tap advance one 33 ms frame, for emulator frame captures; it must be 0 in a release.
 
@@ -224,7 +224,7 @@ Before v2.25 the 144 px layout was the 2013 geometry (hour bar x 38, bars 30 px,
 **Round screens** (Sterling's rule, 2026-10-14, as adjusted the same night): the digits sit in a centre column between the bars.
 
 ```
-rim | top tick (0 chalk, 2x gabbro) | BAR | nub x | x | number n | 2x | number n | x | nub x | BAR | top tick | rim
+rim | outer tick | BAR | nub x | x | number n | 2x | number n | x | nub x | BAR | outer tick | rim
 ```
 
 Since 2026-12-22 round screens use a spacing unit x like the rect screens' (`ROUND_X`: 5 px on chalk, as on the 144 px rect screens; 7 on gabbro since build 14, as on the Time 2, for parity: Sterling, 2026-12-23, "I like parity when reasonable"; it was 6), following Sterling's rule ("if the space from the digits is 1x... the space between the bars is 2x"; for round, Sterling: "let's look at a few tweaks on round too and dial in exactly how they should sit for all faces"). The bar's inner edge is fixed by the centre column (`ROUND_IN` x and `ROUND_MID` 2x). Its outer edge: on chalk it is fixed by the **top** graduation line, whose outer tick from the rim (inset 2 px) to the bar is `ROUND_STUB` 0, so the bar's top outer corner meets the rim inset. On gabbro the bars are a fixed 44 px (`ROUND_BAR`, since build 13), the Time 2's width, so Round 2 and the Time 2 with "Digits in the center" match span for span (x 7 on both since build 14); the top line's outer tick is then 5 px (8 px at x 6 in build 13) (it was 2x, 12 px, with 40 px bars). Sterling, 2026-12-23: "For round 2, let's do 1x nub and 44px bars". Either way the bar is never wider than the circle allows at its top (Sterling's check, 2026-12-23: "key is that bar is not wider than smallest width at top"). Sterling picked these from emulator sheets with unlit bars and 12-hour time on 2026-12-23. The lower lines run from the bar to the rim, so their ticks get longer as the circle widens.
@@ -235,7 +235,7 @@ Since 2026-12-22 round screens use a spacing unit x like the rect screens' (`ROU
 | x | 24 px | 52 px |
 | 2x | 19 px | **46 px** |
 
-Those widths are before the inner nub. Since 2026-12-23 each line also runs x from the bar toward the digits (`ROUND_NUB`; Sterling: "2 for both please!", from variants with no nub, a nub of x, a nub of 2x and a 2x space), which takes x from each bar: **chalk 24 px, gabbro 40 px** (current).
+Those widths are before the inner nub. Since 2026-12-23 each line also runs x from the bar toward the digits (`ROUND_NUB`), which takes x from each bar on chalk: **24 px** (current). Gabbro's bars are now a fixed **44 px** (`ROUND_BAR`, the Time 2's width, Sterling: "For round 2, let's do 1x nub and 44px bars"), growing outward, which leaves the top line an outer tick of 5 px at x 7.
 
 Before 2026-12-22 the centre spaces were u/2 and u with a top tick of 0 (`ROUND_TOP_TICK_HALVES`): chalk 27 px, gabbro 56 px. Sterling's first rule (2026-10-14) asked for a one-unit top tick (chalk 15 px, too thin), then half a unit, then "maybe even zero units for the top bar".
 
@@ -265,7 +265,7 @@ Before v2.26 the round bars were 28 px on chalk (scaled by width on gabbro) with
 
 The gap runs from the bottom of the 00 labels to the top of the date (from the 00 line it is 4 px more on 144×168, 5 on the rest). On gabbro the widest date ("WED MAR 28", Leco 26) can't sit lower than 28 px from the bottom without its corners crossing the 2 px rim inset, so equal margins left no room for a bigger gap at 14 px slots; the slots went to 13 px (bars 156 tall instead of 168). The bars start lower there, where the circle is wider, so under the top tick rule (`ROUND_STUB`) they are a few pixels wider.
 
-**Quick View (rect 2026-12-03; round screens squish the same way since 2026-12-04):** `draw_rect` gets the unobstructed height. While the peek is up, the bar top stays where it is and `slot_h` becomes `(ub_h - 2 × bar_top) / 12`, so the gap under the bars equals the gap above them; labels go to every other line (`label_step` 2: 0, 2, 4 … 12 for hours, 00, 10, 20 … 60 for minutes; every fourth hour in 24-hour mode); the date is moved off screen. A `unobstructed_area_service` `.change` handler redraws on every frame of the slide, so the labels halve as the peek starts and the bars shorten with it.
+**Quick View (rect 2026-12-03; round screens since 2026-12-04):** rather than let the peek hide the bars, `prv_quick_view()` squishes them into the space above it: labels go to every other line and the date hides. The rule since 2026-12-23 is below; before it, rect screens kept the bottom margin equal to the top one (the same result there) and round screens pinned the bars to the peek, so Round 2's top dropped 4 px.
 
 **Quick View rule (Sterling, 2026-12-23):** "ideally the top stays still and the bottom moves to compress to meet it", like TallBoy's digits, with "Yes, 1x" for the gap. On every watch the bar top stays where it is at full screen and the 12 slots shrink to the largest whole size that leaves at least x between the 00 labels' ink and the peek (`LABEL_INK_B`: how far that ink hangs below its line, 4 px in Gothic 14 Bold, 5 in Gothic 18 Bold). Whole-pixel slots put the leftover in the gap: 10 px on 144 px screens and the Time 2 (unchanged), 15 px on Round 2, whose top used to drop 4 px. The Time Round emulator shows no Quick View.
 
@@ -290,7 +290,7 @@ System fonts only (no resources).
 
 ### Colors and settings
 
-`BarSettings` (saved with `persist_write_data` under `SETTINGS_KEY` **2**; key 1 held the pre-v2.23 struct and is abandoned):
+`BarSettings` (saved with `persist_write_data` under `SETTINGS_KEY` **3** since 2026-12-23, when the struct was tidied before the first store release; key 2 held the development layout and is deleted on load, key 1 the pre-v2.23 one). Fields in saved order:
 
 | Field | Default | Notes |
 |---|---|---|
@@ -300,18 +300,17 @@ System fonts only (no resources).
 | `HourLine`, `MinuteLine` | #ffaa55, #aaffff | lines, borders, nubs and ticks of each bar; the digit colors since 2026-12-09 (Sterling: lines "lighter to match the numbers instead of the bars"), the bar colors before |
 | `HourLit`, `MinuteLit` | #ff5500, #00ffff | filled part |
 | `HourDim`, `MinuteDim` | #550000, #005555 | unfilled track, drawn only with `ShowTrack` on (color watches) |
+| `HourTip`, `MinuteTip` | #ffaa55, #aaffff | the top of each fill (the latest hour, the latest minute), with `ShowTips` on |
 | `InvertBW` | false | black-and-white watches only: black on white |
-| `ShowTrack` | true on emery and gabbro, else false | "Show unfilled bars" (black and white: "Show unfilled track"), every watch. Color: unfilled track in the dim colors. Black and white: gray unfilled track (dark gray, or light gray when inverted; experimental). Off: the classic look. Until 2026-12-09 it was "Track and tip" and also drew the tips |
-| `Unused24h` (was `Show24h`) | false | retired 2026-12-09: the hour bar follows `clock_is_24h_style()`, the watch's own setting, like every face (Sterling: all faces "support 24 hour time via watch setting (not face setting)"). The field stays so saved settings keep their layout. Before, a "24-hour bar" toggle that started from the watch's setting (2026-12-07) and, before that, defaulted off |
-| `HourTip`, `MinuteTip` | #ffaa55, #aaffff | the top of each fill (the latest hour, the latest minute), with `ShowTips` on (added at the end of the struct 2026-12-04; see below) |
-| `CutLines` | true | "Cut lines into filled bars", color watches only: lines inside a filled bar in the background color (on, the classic look) or in their line color (off). Black-and-white watches always cut, since their lines and fills share one color; the page hides it there (added at the end of the struct 2026-12-09) |
+| `ShowTrack` | true on emery and gabbro, else false | "Show unfilled bars" (black and white: "Show unfilled track"), every watch. Color: the unfilled part in the dim colors. Black and white: a sparse gray dot grid (one pixel in four; dark gray, or light gray when inverted). Off: the classic look |
 | `ShowTips` | same as `ShowTrack` | "Show tips", color watches only. **Pairing rule (Sterling, 2026-12-23):** tips and unfilled bars go together, since each helps the other read; their defaults are the same switch value (`TRACK_TIPS_DEFAULT` in main.c, `trackTipsDefault()` in config.js), on for emery and gabbro and off elsewhere, and previews and store images show both on: the top of each fill in the tip colors. Split from `ShowTrack` on 2026-12-09 at Sterling's word ("two switches probably a good idea. Sorta like the pace/battery override on radium"); a two-color tip would match its fill, so the page hides it on black and white (added at the end of the struct 2026-12-09) |
+| `CutLines` | true | "Cut lines into filled bars", color watches only: lines inside a filled bar in the background color (on, the classic look) or in their line color (off). Black-and-white watches always cut, since their lines and fills share one color; the page hides it there (added at the end of the struct 2026-12-09) |
 | `BtBuzz` | true | "Buzz on Bluetooth loss": a double buzz when the phone disconnects, skipped during Quiet Time; the same switch as Radium and TallBoy (added at the end of the struct 2026-12-10) |
 | `DigitsCenter` | false | "Digits in the center" (rect watches; the page hides it on round): the digits between the bars, spaced like Round 2: edge, line u+x, bar, nub x, space x, digits, gap 2x, digits, space x, nub x, bar, line u+x, edge. The bar width is the normal layout's. Not an exact mirror since build 13: the inner nub is x, not the normal 2x, and the x freed goes to the outer line (Sterling, 2026-12-23: "2x nub on standard becomes 1x nub on centered, and the extra space is added to the outer margin"). Build 11 was the exact mirror. Added at the end of the struct 2026-12-23 |
 
 `prv_pal()` resolves these into a `Pal` each frame. On aplite, diorite and flint (`PBL_BW`) the twelve colors are ignored: foreground and background come from `InvertBW`, and the track is gray only with `ShowTrack`. On color watches, with `ShowTrack` off the dims resolve to the background, and with `ShowTips` off the tips resolve to the fill colors, so nothing extra is drawn.
 
-`HourTip` and `MinuteTip` (2026-12-04), then `CutLines` and `ShowTips` (2026-12-09), then `BtBuzz` (2026-12-10), then `DigitsCenter` (2026-12-23), were appended to the end of `BarSettings` without bumping `SETTINGS_KEY`: `persist_read_data()` copies only the bytes that were saved, so an older saved struct fills every field it has and the newer ones keep their defaults. `prv_load_settings()` reads only the six known sizes (the current struct, the 18-byte one up to `DigitsCenter`, the 17-byte one up to `BtBuzz`, the 16-byte one up to `ShowTips`, the 15-byte one up to `CutLines`, and the 13-byte one up to `HourTip`); any other size is ignored and the defaults stay. A record from before `ShowTips` sets it from `ShowTrack`, so anyone who had "Track and tip" on keeps both halves; the settings page does the same for a stored object without `ShowTips`. Fields may only ever be added at the end this way, and each new size must be added to that check; reordering or removing still needs a new key.
+A field may be added at the end of `BarSettings` without a new `SETTINGS_KEY`: `persist_read_data()` copies only the bytes that were saved, so an older record fills the fields it has and the new one keeps its default; `prv_load_settings()` must then accept the older size too. It reads only the current size today; any other size (a damaged or foreign record) is ignored and the defaults stay, rather than being read as colors that might draw the face black on black. Reordering or removing a field needs a new key. Under key 2 the struct grew this way five times (2026-12-04 to 12-23), with a retired `Unused24h` byte in the middle and a rule that copied `ShowTrack` into `ShowTips` for records from before the split; key 3 dropped all of that.
 
 ### Phone ↔ watch contract
 
@@ -339,9 +338,9 @@ System fonts only (no resources).
 | `BtBuzz` | 17 | 1 / 0 |
 | `DigitsCenter` | 18 | 1 / 0 |
 
-- The settings page returns one JSON object with all seventeen fields (colors as `"#rrggbb"`, booleans as `true`/`false`) through `pebblejs://close#<URI-encoded JSON>`.
+- The settings page returns one JSON object with all eighteen fields (colors as `"#rrggbb"`, booleans as `true`/`false`) through `pebblejs://close#<URI-encoded JSON>`.
 - `index.js` stores it as JSON under `localStorage` key `bg2_settings`, converts it (colors to integers, booleans to 1/0, malformed values dropped) and sends one AppMessage. On `ready` it resends the stored object.
-- The watch reads each key it finds (`GColorFromHEX`, `== 1`), keeps the current value for missing keys, saves the struct and redraws. Inbox buffer 256 bytes (seventeen tuples need about 190).
+- The watch reads each key it finds (`GColorFromHEX`, `== 1`), keeps the current value for missing keys, saves the struct and redraws. Inbox buffer 256 bytes (eighteen tuples need about 200).
 
 ### Settings page (`config.js`)
 

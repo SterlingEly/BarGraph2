@@ -1,69 +1,58 @@
 #include <pebble.h>
-#include <stddef.h>   // offsetof, for the stored-settings size check
 
 // ============================================================
-// Bar Graph 2 — main.c  (internal v2.28)
+// Bar Graph 2 — main.c
 //
 // The whole watchface: settings, layout, drawing and the phone message
-// handler. Time is drawn as two vertical bar graphs that fill bottom-up:
-// hours on the left (12 slots, or 24 half-slots in 24h mode) and minutes on
-// the right (12 slots of 5 minutes). Each bar has 13 graduation lines
-// (00 at the bottom, 12/60 at the top) labelled with zero-padded digits, and
-// the date sits below the bars.
+// handler. Time is drawn as two vertical bar graphs that fill from the bottom:
+// hours on the left (12 slots, or 24 half-slots when the watch is set to 24h)
+// and minutes on the right (12 slots of five minutes). Each bar has 13
+// graduation lines (00 at the bottom, 12/60 at the top), each labelled with
+// zero-padded digits, and the date sits below the bars.
 //
 // Key ideas:
-// - Draw order makes the look. Unfilled track, then graduation lines, then the
-//   filled part of each bar, then background-colored 1 px "separator cuts"
-//   through the fill, then digits, then the date. The cuts make every
-//   graduation visible inside the fill as a gap, and outside it as a line.
-// - One layout per screen shape. Rectangular screens use draw_rect(); round
-//   screens use draw_round(), which moves the digits into a centre column
-//   between the bars and runs each graduation line out to the circle edge.
-// - Horizontal layout is a unit system (design notes, 2026-10-14). u is a
-//   layout unit (UNIT_PX) and n is the measured width of the digits "00"
-//   (NUM_PX). Rect screens space the bars with a smaller unit x (SPACE_PX):
-//     Rect:  margin u | number n | space x | nub 2x | BAR | centre 2x | BAR
-//            | nub 2x | space x | number n | margin u
-//            so bar = (w - 2u - 2n - 8x) / 2; an odd leftover pixel goes to the
-//            centre gap. Sterling, 2026-12-22: "if the space from the digits is
-//            1x, maybe the empty line space before the bars is 2x… and the space
-//            between the bars is 2x". Until then the space and the nub were u/2
-//            each and the centre gap u, which made the bars a little wide and the
-//            lines before them short next to the 2013 original.
-//     Round: centre column = BAR | nub x | x | number n | 2x | number n | x | nub x | BAR.
-//            Round 2's bars are 44 px (ROUND_BAR), the Time 2's width; on the
-//            Time Round the top line's outer tick sets the bar's outer edge.
-//     Rect with "Digits in the center": edge | line u+x | BAR | nub x | x |
-//            number n | 2x | number n | x | nub x | BAR | line u+x | edge,
-//            the round layout with the normal bar width (2026-12-23).
-// - Vertical layout is per platform: 144x168 screens scale from the V1_*
-//   reference values, emery has hand-set values, round screens are computed.
+// - Draw order makes the look: unfilled track, graduation lines, fills and
+//   tips, then the lines inside each fill are redrawn (cut in the background
+//   color by default), then digits and date. So every graduation shows inside
+//   the fill as a gap and outside it as a line.
+// - Layout is worked out per screen shape (prv_geo_rect(), prv_geo_round()) and
+//   drawn by one routine for every watch (prv_draw_face()). Round screens put
+//   the digits in a centre column and run each line out to the circle edge.
+// - Horizontal spacing is a unit system: u is a layout unit (UNIT_PX), n the
+//   width of the digits "00" (NUM_PX) and x a smaller spacing unit (SPACE_PX,
+//   ROUND_X). Sterling's rule (2026-12-22): the space by the digits is x, and
+//   the nub before each bar and the gap between the bars are 2x.
+//     Rect:   margin u | number n | x | nub 2x | BAR | 2x | BAR | nub 2x | x
+//             | number n | margin u; the bars take what is left.
+//     Round:  BAR | nub x | x | number n | 2x | number n | x | nub x | BAR in
+//             the middle; the lines run on to the circle.
+//     Rect with "Digits in the center": the round arrangement with the rect
+//             bar width; the lines run on to the screen edges.
+// - Vertical layout is hand-set per screen (V1_* for 144x168, EMERY_*,
+//   ROUND_*). The gap from the 00 labels to the date is x on rect screens and
+//   2x on round ones (Sterling, 2026-12-23).
 // - Colors: twelve color settings resolve into a Pal (palette) each frame.
-//   Black-and-white watches ignore them and use Invert plus an optional gray
-//   unfilled track instead.
-// - Two looks share one face. The classic look (the default, as in 2013): the
-//   unfilled part of each bar is background and every filled slot is one color.
-//   (The default colors are the Fire & Ice preset since 2026-12-09; the all-white
-//   Classic preset is one tap away.)
-//   Two switches add to it, each on its own (one "Track and tip" switch until
-//   2026-12-09): "Show unfilled bars" (ShowTrack) draws the unfilled part in a
-//   dim color, and "Show tips" (ShowTips, color watches) gives the top of each
-//   fill (the latest hour, the latest minute) a tip color, so "now" stands out.
-// - Lines inside a filled bar are cut in the background color by default
-//   (the classic look, and always on two-color screens). "Cut lines into
-//   filled bars" off (CutLines, color watches) keeps every line in its own
-//   line color across the fill instead.
+//   Black-and-white watches ignore them and use Invert, plus an optional dotted
+//   gray unfilled track.
+// - Optional looks: "Show unfilled bars" (ShowTrack) draws the empty part of
+//   each bar in a dim color, and "Show tips" (ShowTips, color watches) marks the
+//   latest hour and minute at the top of each fill. They go together, and are
+//   on by default on the Time 2 and Round 2 only. "Cut lines into filled bars"
+//   (CutLines, color watches, on by default) is the classic look; off keeps
+//   each line in its own color across the fill.
 // - The face builds itself when it opens (see "LAUNCH ANIMATION"): the
 //   graduations climb from the bottom, then the fills rise to the time.
+// - Design history and measurements: PROJECT_CONTEXT.md and CHANGELOG.md.
 // ============================================================
 
-// Persistent-storage key for BarSettings. Bumped from 1 to 2 at v2.23 when
-// the settings struct changed (the old ring/step-goal struct is abandoned, so
-// an upgraded watch starts from the defaults). Never reuse or renumber it.
-#define SETTINGS_KEY 2
+// Persistent-storage key for BarSettings: 3 since the struct was tidied before
+// the first store release (2026-12-23). Key 2 held the development layout and
+// is deleted on load. Never reuse a retired key.
+#define SETTINGS_KEY 3
+#define SETTINGS_KEY_OLD 2
 
 // Vertical geometry for the 144x168 screens (aplite, basalt, diorite, flint),
-// in pixels on a 168 px tall screen. draw_rect() scales them by h/168, which
+// in pixels on a 168 px tall screen. prv_geo_rect() scales them by h/168, which
 // is 1:1 on every 144x168 watch. Tuned by eye in the simulator on 2026-10-11
 // (v2.13-v2.18): taller slots than the original Bar Graph (11 px, not 10).
 // The 12/60 line lands at y 8 (V1_BAR_BOT - 12 * V1_SLOT_H).
@@ -76,8 +65,8 @@
 #define V1_DATE_Y   144   // top of the date text box, before DATE_Y_ADJ
 #define V1_SLOT_H    11   // px per hour slot (and per 5-minute slot)
 
-// Test hook: 1 replaces the date with "WED MAR 28", one of the widest dates
-// (158 px in Leco 26, 91 px in Gothic 24 Bold), to check that the date fits. Keep it 0 in anything committed.
+// Test hook: 1 replaces the date with the widest one for the screen's date font ("MON MAY 01" in Gothic 18 Bold on
+// chalk; "WED MAR 28" elsewhere, 158 px in Leco 26), to check that the date fits. Keep it 0 in anything committed.
 #define DEBUG_FIXED_DATE 0
 
 // Test hook: 1 steps the launch animation one frame (LAUNCH_FRAME_MS) per wrist tap instead of in real time, so
@@ -154,43 +143,27 @@
 #endif
 
 // Round layout (chalk, gabbro)
-// Vertical: hand-set per watch (ROUND_SLOT_H, ROUND_BAR_TOP, ROUND_DATE_DY above).
-// Date gap rule (Sterling, 2026-12-23): the ink gap from the 00 labels to the
-// date is 1x on rect screens (5 px on 144 px, 7 on the Time 2, which they
-// already were) and 2x on round screens, where the circle already gives the
-// top and bottom extra room: chalk 10 px, gabbro 14 px. Measured at the
-// screen's centre line: chalk 13 above the labels / 10 gap / 17 below the
-// date; gabbro 28 / 14 / 33. The widest dates ("MON MAY 01" in Gothic 18 Bold
-// on chalk, "WED MAR 02" and "WED MAR 28" in Leco 26 on gabbro) clear the
-// curved edge by about 6 px at their bottom corners (3 and 2 px before).
-// History: from 2026-12-17 the margins above and below were equal (chalk
-// 13 / 14 / 13, gabbro 28 / 19 / 28), which put the widest gabbro date 2 px
-// from the edge; the gabbro slots shrank from 14 to 13 px for that layout.
-// Round spacing, in a unit x like the rect screens' (ROUND_X: 5 px on chalk, the same as the 144 px rect screens; 7 on gabbro, the same as the Time 2), following Sterling's
-// rule of 2026-12-22 ("if the space from the digits is 1x... the space between the bars is 2x"):
-//   ROUND_NUB   x   a nub on each line from the bar toward its digits (see below)
+// Vertical: hand-set per watch (ROUND_SLOT_H, ROUND_BAR_TOP, ROUND_DATE_DY above). Measured on the ink at the
+// screen's centre line, above the 12/60 labels / from the 00 labels to the date / below the date: chalk 13 / 10 / 17,
+// gabbro 28 / 14 / 33. The date gap is 2x on round screens and x on rect ones (Sterling, 2026-12-23), since the
+// circle already gives round screens room above and below. The widest dates ("MON MAY 01" on chalk, "WED MAR 02"
+// and "WED MAR 28" on gabbro) clear the curved edge by about 6 px at their bottom corners.
+// Horizontal, in a spacing unit x (ROUND_X): 5 px on chalk, as on the 144 px rect screens; 7 on gabbro, as on the
+// Time 2, so Round 2 and the Time 2 with "Digits in the center" match span for span (Sterling, 2026-12-23).
+//   ROUND_NUB   x   each line's nub from the bar toward its digits
 //   ROUND_IN    x   between that nub and the digits
 //   ROUND_MID   2x  between the hour and minute digit columns
-//   ROUND_STUB      chalk: the top graduation line's outer tick (rim to bar), which sets the bar's outer edge;
-//                   0, so the bar's top outer corner meets the rim inset (bars 24 px with the inner nub)
-//   ROUND_BAR       gabbro: a fixed bar width of 44 px, the same as the Time 2's, so Round 2 and the Time 2 with
-//                   "Digits in the center" line up span for span (Sterling, 2026-12-23: "For round 2, let's do 1x
-//                   nub and 44px bars"). The bar grows outward, leaving the top line an outer tick of 8 px.
-// History: compared 2026-12-22/23 in the emulator with unlit bars and 12-hour time, top ticks of 0, x and 2x on
-// each (chalk 29 / 24 / 19, gabbro 58 / 52 / 46 before the inner nub); Sterling picked tick 0 on chalk and 2x on
-// gabbro (gabbro bars 40 px with the nub) until the 44 px bars later that day. Before, the spaces were u/2 and u
-// with tick 0 (chalk 27, gabbro 56).
+//   ROUND_STUB      chalk: the top line's outer tick (rim to bar), which sets the bar's outer edge; 0, so the bar's
+//                   top outer corner meets the rim inset (bars 24 px)
+//   ROUND_BAR       gabbro: a fixed 44 px bar, the Time 2's width; it leaves the top line an outer tick of 5 px
 #if defined(PBL_PLATFORM_GABBRO)
-#define ROUND_X     7   // the Time 2's x, so Round 2 matches it span for span (Sterling, 2026-12-23; was 6)
+#define ROUND_X     7
 #define ROUND_BAR   44
 #else
 #define ROUND_X     5
 #define ROUND_STUB  0
 #endif
 #define ROUND_IN    ROUND_X
-// Inner nub: each line runs x from the bar toward the digits, then the x space (Sterling's pick, 2026-12-23,
-// "2 for both please!", from variants with no nub, a nub of x, a nub of 2x and a 2x space). It takes its width
-// from the bars on chalk (24 px); gabbro's bars are a fixed 44 px (ROUND_BAR), so there it pushes them outward.
 #define ROUND_NUB   ROUND_X
 #define ROUND_MID   (2 * ROUND_X)
 
@@ -209,54 +182,39 @@ static int prv_isqrt(int n) {
 // ------------------------------------------------------------
 // Settings
 // ------------------------------------------------------------
-// Saved with persist_write_data() under SETTINGS_KEY and filled from the
-// phone's AppMessage (see inbox_received). Field order and size are part of
-// the saved data: reordering or removing fields means bumping SETTINGS_KEY.
-// Adding fields at the END is safe without a bump: persist_read_data() copies
-// only the bytes that were saved, so a watch upgrading from an older version
-// keeps its saved fields and the new ones keep their defaults (that is how
-// HourTip and MinuteTip were added on 2026-12-04).
+// Saved with persist_write_data() under SETTINGS_KEY and filled from the phone's AppMessage (see
+// inbox_received). Field order and size are part of the saved data: reordering or removing a field means a new
+// SETTINGS_KEY. A field may be added at the END without one: persist_read_data() copies only the bytes that were
+// saved, so an older record fills the fields it has and the new one keeps its default (prv_load_settings() must
+// then also accept the older size).
 typedef struct {
   GColor Background;
   GColor Date;
   GColor HourDigit,  MinuteDigit;
-  GColor HourLine,   MinuteLine;    // graduation lines, borders and nubs
+  GColor HourLine,   MinuteLine;    // graduation lines and their nubs
   GColor HourLit,    MinuteLit;     // filled part of each bar
-  GColor HourDim,    MinuteDim;     // unfilled track (same as Background = no track)
-  bool   InvertBW;                  // B&W watches only
-  bool   ShowTrack;                 // "Show unfilled bars": draw the unfilled track (dim colors, or
-                                    // gray on B&W). Until 2026-12-09 it also drew the tips.
-  bool   Unused24h;                 // was the "24-hour bar" toggle; unused since 2026-12-09, when the hour bar
-                                    // began following the watch's own 12/24h setting. Kept so saved settings
-                                    // keep their layout.
-  GColor HourTip,    MinuteTip;     // top slot of each fill, when ShowTips is on (added 2026-12-04)
-  bool   CutLines;                  // color watches: lines inside a filled bar are cut in the background
-                                    // color (true, the classic look) or keep their line color (false).
-                                    // Two-color screens always cut. Added 2026-12-09.
-  bool   ShowTips;                  // "Show tips", color watches: draw the tip of each fill in its tip
-                                    // color. Split from ShowTrack on 2026-12-09.
-  bool   BtBuzz;                    // "Buzz on Bluetooth loss": double-buzz when the phone disconnects, as
-                                    // Radium and TallBoy do (Sterling, 2026-12-10: "Let's give them all the same
-                                    // double buzz on BT loss. (Maybe that should be an option?)"). Added 2026-12-10.
-  bool   DigitsCenter;              // "Digits in the center", rect watches: the round layout's arrangement, digits
-                                    // between the bars, by the same spacing read from the center out (see
-                                    // draw_rect). Off by default. Added 2026-12-23 (Sterling).
+  GColor HourDim,    MinuteDim;     // unfilled part, with "Show unfilled bars" on
+  GColor HourTip,    MinuteTip;     // top of each fill, with "Show tips" on
+  bool   InvertBW;                  // black and white watches: black on white instead of white on black
+  bool   ShowTrack;                 // "Show unfilled bars" (dim colors, or a dotted gray on black and white)
+  bool   ShowTips;                  // "Show tips", color watches: the latest hour and minute in the tip colors
+  bool   CutLines;                  // "Cut lines into filled bars", color watches: lines inside a fill take the
+                                    // background color (the classic look) or keep their own; black and white
+                                    // watches always cut
+  bool   BtBuzz;                    // "Buzz on Bluetooth loss": a double buzz when the phone disconnects
+  bool   DigitsCenter;              // "Digits in the center", rect watches (see prv_geo_rect)
 } BarSettings;
 
 static BarSettings s_settings;
 
-// First-run settings. The colors are the Fire & Ice preset (red-orange hours against cyan minutes, digits and
-// tips a shade lighter than their bars), Bar Graph's color default since 2026-12-09 at Sterling's word; before,
-// it was Classic (all white on black, the 2013 look), still offered as a preset. "Show unfilled bars" and "Show
-// tips" stay off, so the
-// dims and tips aren't drawn until someone turns it on, and a first install shows plain filled bars like the
-// original. Black and white watches ignore all twelve colors (see prv_pal()). These must match DEFAULTS in
-// src/pkjs/config.js.
-// Default for "Show unfilled bars" and "Show tips". The two go together: the tip reads as the top of the bar
-// only against the unfilled part, and the unfilled part reads as a bar best with the tip marking where the fill
-// ends. Sterling (2026-12-23): both on for Time 2 (emery) and Round 2 (gabbro), whose big screens have room for
-// them; both off on every other watch, the plain 2013 look. Previews and store images show both on everywhere.
-// src/pkjs/config.js trackTipsDefault() gives the settings page the same answer.
+// First-run settings; they must match DEFAULTS and trackTipsDefault() in src/pkjs/config.js. The colors are the
+// Fire & Ice preset (red-orange hours against cyan minutes, digits, lines and tips a shade lighter than their bars),
+// the default since 2026-12-09; Classic (all white on black, the 2013 look) is still a preset. Black and white
+// watches ignore all twelve colors (see prv_pal()).
+// "Show unfilled bars" and "Show tips" go together: the tip reads as the top of the bar only against the unfilled
+// part, and the unfilled part reads best with the tip marking the fill. Both start on for the Time 2 (emery) and
+// Round 2 (gabbro), whose big screens have room for them, and off elsewhere, the plain 2013 look (Sterling,
+// 2026-12-23). Store images and previews show both on everywhere.
 #if defined(PBL_PLATFORM_EMERY) || defined(PBL_PLATFORM_GABBRO)
   #define TRACK_TIPS_DEFAULT true
 #else
@@ -272,45 +230,30 @@ static void prv_default_settings(void) {
   s_settings.MinuteLine  = GColorCeleste;        // #aaffff
   s_settings.HourLit     = GColorOrange;
   s_settings.MinuteLit   = GColorCyan;
-  s_settings.HourDim     = GColorBulgarianRose;  // #550000, shown only with "Show unfilled bars" on (ShowTrack)
+  s_settings.HourDim     = GColorBulgarianRose;  // #550000
   s_settings.MinuteDim   = GColorMidnightGreen;  // #005555
-  s_settings.InvertBW    = false;
-  s_settings.ShowTrack   = TRACK_TIPS_DEFAULT;   // on for Time 2 and Round 2 only (see above)
-  s_settings.Unused24h   = false;
-  s_settings.HourTip     = GColorRajah;    // only with "Show tips" on (ShowTips); the digits' shade of each bar
+  s_settings.HourTip     = GColorRajah;          // tips take the digits' shade of each bar
   s_settings.MinuteTip   = GColorCeleste;
-  s_settings.CutLines    = true;   // classic: lines inside a filled bar are cut in the background color
+  s_settings.InvertBW    = false;
+  s_settings.ShowTrack   = TRACK_TIPS_DEFAULT;   // on for the Time 2 and Round 2 only (see above)
   s_settings.ShowTips    = TRACK_TIPS_DEFAULT;   // paired with ShowTrack
-  s_settings.BtBuzz      = true;   // buzz when the phone disconnects
-  s_settings.DigitsCenter = false; // digits at the sides, as in 2013
+  s_settings.CutLines    = true;                 // the classic look
+  s_settings.BtBuzz      = true;
+  s_settings.DigitsCenter = false;               // digits at the sides, as in 2013
 }
 
 static void prv_save_settings(void) {
   persist_write_data(SETTINGS_KEY, &s_settings, sizeof(s_settings));
 }
 
-// Defaults first, then whatever was saved; a missing key leaves the defaults.
-//
-// Only six stored sizes are read, one per layout this face has written: the current struct; the one
-// from before DigitsCenter was appended on 2026-12-23 (everything up to DigitsCenter); the one
-// from before BtBuzz was appended on 2026-12-10 (everything up to BtBuzz); the one
-// from before ShowTips was appended on 2026-12-09 (everything up to ShowTips); the one from before
-// CutLines was appended earlier that day (everything up to CutLines); and the one from before the two
-// tip colors were appended on 2026-12-04 (everything up to HourTip). Each older record is a
-// prefix of the newer ones, so reading it fills the old fields and leaves the later defaults in place.
-// Any other size is not a layout this face ever wrote (a corrupt or foreign record), so it is ignored
-// and the defaults stay, rather than being read as colors that might draw the face black on black.
+// Defaults first, then whatever was saved. A record of any other size is not one this face wrote (a damaged or
+// foreign record), so it is ignored and the defaults stay, rather than being read as colors that might draw the
+// face black on black. Records under the retired key are deleted (the phone resends its saved settings at start).
 static void prv_load_settings(void) {
   prv_default_settings();
-  if (!persist_exists(SETTINGS_KEY)) return;
-  int size = persist_get_size(SETTINGS_KEY);
-  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, DigitsCenter)
-      || size == (int)offsetof(BarSettings, BtBuzz)
-      || size == (int)offsetof(BarSettings, ShowTips)
-      || size == (int)offsetof(BarSettings, CutLines) || size == (int)offsetof(BarSettings, HourTip)) {
-    persist_read_data(SETTINGS_KEY, &s_settings, size);
-    // Saved before the split (no ShowTips byte): one switch drew the track and the tips, so the tips follow it.
-    if (size <= (int)offsetof(BarSettings, ShowTips)) s_settings.ShowTips = s_settings.ShowTrack;
+  if (persist_exists(SETTINGS_KEY_OLD)) persist_delete(SETTINGS_KEY_OLD);
+  if (persist_exists(SETTINGS_KEY) && persist_get_size(SETTINGS_KEY) == (int)sizeof(s_settings)) {
+    persist_read_data(SETTINGS_KEY, &s_settings, sizeof(s_settings));
   }
 }
 
@@ -485,465 +428,289 @@ static int prv_launch_tip_bottom(int fill_top, int real_fill_top, int real_prev_
 }
 
 // ============================================================
-// RECT DRAW — aplite, basalt, diorite, flint (144x168) and emery (200x228)
+// LAYOUT AND DRAWING
 // ============================================================
-// Digits sit outside the bars: hours right-aligned on the far left, minutes
-// left-aligned on the far right. Each graduation line crosses its bar and
-// continues outward as a nub.
-#if !defined(PBL_ROUND)
-// Draw the top (12/60) and bottom (00) border lines of one bar, plus their
-// nubs: short lines outside the bar on the side away from the other bar.
-// Rect only (round draws its borders in prv_round_line), so it sits inside the
-// guard and round builds do not warn about an unused function.
-// show_bot and show_top say which of the two to draw: during the launch the 00 line appears as the climb
-// starts and the top line only once the climb reaches it.
-static void draw_bar_borders(GContext *ctx,
-                             int bx, int bw, int bar_top, int bar_bot,
-                             bool left_nub, bool right_nub, int nub,
-                             GColor col, bool show_bot, bool show_top) {
-  graphics_context_set_stroke_color(ctx, col);
-  graphics_context_set_stroke_width(ctx, 1);
-  // Bottom border (00 line)
-  if (show_bot) {
-    graphics_draw_line(ctx, GPoint(bx, bar_bot), GPoint(bx + bw - 1, bar_bot));
-    if (left_nub)  graphics_draw_line(ctx, GPoint(bx - nub, bar_bot), GPoint(bx - 1, bar_bot));
-    if (right_nub) graphics_draw_line(ctx, GPoint(bx + bw, bar_bot), GPoint(bx + bw + nub - 1, bar_bot));
-  }
-  if (!show_top) return;
-  // Top border (12 line)
-  graphics_draw_line(ctx, GPoint(bx, bar_top), GPoint(bx + bw - 1, bar_top));
-  if (left_nub)  graphics_draw_line(ctx, GPoint(bx - nub, bar_top), GPoint(bx - 1, bar_top));
-  if (right_nub) graphics_draw_line(ctx, GPoint(bx + bw, bar_top), GPoint(bx + bw + nub - 1, bar_top));
-}
+// Each screen shape works out where everything sits (prv_geo_rect() or prv_geo_round()), and one routine,
+// prv_draw_face(), draws the face from that for every watch. The only drawing that differs by shape is the
+// graduation line itself (prv_draw_line()): on round screens it runs out to the circle edge.
 
-// One graduation line in the "Digits in the center" layout: from the screen edge across the bar to the end of the
-// nub by the digits, on each side. Rect only.
-static void prv_center_line(GContext *ctx, int ty, int w, int hx, int mx, int bw, int nub,
-                            GColor hcol, GColor mcol) {
-  graphics_context_set_stroke_color(ctx, hcol);
-  graphics_draw_line(ctx, GPoint(0, ty), GPoint(hx + bw + nub - 1, ty));
-  graphics_context_set_stroke_color(ctx, mcol);
-  graphics_draw_line(ctx, GPoint(mx - nub, ty), GPoint(w - 1, ty));
-}
-
-// ub_h is the unobstructed height: h at full screen, less while Quick View (the timeline peek)
-// covers the bottom of the screen.
-static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
-  bool show24 = clock_is_24h_style();   // the watch's own 12/24h setting, like every face (Sterling, 2026-12-09)
-  Pal pal = prv_pal();
-
-  // Horizontal system (see header): everything is a multiple of u; bars take the remainder.
-  // 144 px, u 12, n 11, x 5: bars 29 px, nubs and centre gap 10. emery 200 px, u 14, n 14, x 6: bars 48, 12.
-  // (Before 2026-12-22: bars 31 and 51, nubs 6 and 7, centre gaps 12 and 14.)
-  int u       = UNIT_PX;
-  int n       = NUM_PX;
-  int x       = SPACE_PX;
-  int nub     = 2 * x;                       // the line running out from the bar to the space before the numbers
-  int fixed   = 2 * u + 2 * n + 8 * x;       // margins, numbers, spaces (x), nubs (2x) and the centre gap (2x)
-  int bw      = (w - fixed) / 2;
-  int center  = 2 * x + (w - fixed - 2 * bw);   // odd leftover pixel goes to the center gap
-  int hx      = u + n + 3 * x;               // margin + number + space + nub
-  int mx      = hx + bw + center;
-  // "Digits in the center" (Sterling, 2026-12-23): the spacing read from the center out, as on round watches. The
-  // centre gap 2x between the bars becomes the gap between the two digit columns; then digits n, space x, an inner
-  // nub of x, and the bar, the same width as in the normal layout; the lines run on to the screen edge. The inner
-  // nub is x, not the normal layout's 2x, to match Round 2 (Sterling: "2x nub on standard becomes 1x nub on
-  // centered, and the extra space is added to the outer margin"), so the outer line is u + x:
-  //   edge | line u+x | BAR | nub x | space x | number n | gap 2x | number n | space x | nub x | BAR | line u+x | edge
-  // It was an exact mirror (inner nub 2x, outer line u) for a few hours on 2026-12-23 (build 11).
-  bool center_digits = s_settings.DigitsCenter;
-  if (center_digits) {
-    nub = x;
-    hx  = u + x;
-    mx  = w - u - x - bw;
-  }
-#if defined(PBL_PLATFORM_EMERY)
-  // emery: hand-set vertical layout for the bigger fonts (locked 2026-10-11).
-  int bar_bot = EMERY_BAR_BOT;
-  int slot_h  = EMERY_SLOT_H;
-  int date_y  = EMERY_DATE_Y;
+// Where everything sits on screen, in px.
+typedef struct {
+  int hx, mx, bw;          // left edges of the hour and minute bars, and their width
+  int bar_top, bar_bot;    // y of the 12/60 line and of the 00 line
+  int slot_h;              // height of one slot (an hour, or five minutes)
+  int label_step;          // 1 labels every line; 2 every other line (Quick View, where the slots are short)
+  int hour_ink_r;          // x where the hour digits' ink ends (they are right-aligned to it)
+  int min_ink_l;           // x where the minute digits' ink starts (left-aligned)
+  GRect date_box;          // the date's text box; off screen while Quick View covers it
+  int nub;                 // each line's nub: rect, away from the bar on the digits' side; round and centered
+                           // digits, from the bar toward the digits
+#if defined(PBL_ROUND)
+  int cx, cy, r;           // the circle the lines run out to
 #else
-  // 144x168: the reference values (scale factor is 1 on these screens).
-  int bar_bot = (V1_BAR_BOT * h) / 168;
-  int slot_h  = (V1_SLOT_H  * h) / 168;
-  int date_y  = (V1_DATE_Y  * h) / 168;
+  int w;                   // screen width ("Digits in the center" runs the lines to the screen edges)
+  bool center;             // "Digits in the center"
+#endif
+} Geo;
+
+// While Quick View (the timeline peek) covers the bottom of the screen, the bars squish into the space above it
+// rather than be hidden. Their top stays where it is at full screen, and the 12 slots shrink to the largest whole
+// size that leaves at least x (the layout's spacing unit) between the 00 labels' ink and the peek, as TallBoy leaves
+// one unit under its digits (Sterling, 2026-12-23: "ideally the top stays still and the bottom moves to compress to
+// meet it", then "Yes, 1x"). Whole-pixel slots put the leftover in that gap: 10 px on the 144 px screens and the
+// Time 2, 15 px on Round 2. The date sits where the peek is, so it is not drawn, and the labels thin to every other
+// line. The fills still move a slot per hour and per five minutes, so the time reads the same.
+// ub_h is the unobstructed height (the top of the peek); it equals h when there is no peek.
+static bool prv_quick_view(Geo *g, int h, int ub_h, int x) {
+  if (ub_h >= h - 6) return false;   // a few pixels of slack, so a 1 px change never triggers it
+  g->slot_h = (ub_h - x - LABEL_INK_B - g->bar_top) / 12;
+  if (g->slot_h < 2) g->slot_h = 2;
+  g->bar_bot = g->bar_top + g->slot_h * 12;
+  g->date_box.origin.y = h + 100;    // below the screen, so the date is clipped away
+  g->label_step = 2;
+  return true;
+}
+
+#if !defined(PBL_ROUND)
+// ------------------------------------------------------------
+// Rect: aplite, basalt, diorite, flint (144x168) and emery (200x228)
+// ------------------------------------------------------------
+// Normal layout (see the header): margin u | number n | space x | nub 2x | BAR | centre 2x | BAR | nub 2x | space x
+// | number n | margin u. Bars take what is left: 29 px on 144 px screens, 44 on the Time 2.
+// "Digits in the center" (Sterling, 2026-12-23): the round layout's arrangement with the same bar width:
+// edge | line u+x | BAR | nub x | space x | number n | gap 2x | number n | space x | nub x | BAR | line u+x | edge.
+// The inner nub is x, not the normal 2x, to match Round 2 ("2x nub on standard becomes 1x nub on centered, and the
+// extra space is added to the outer margin").
+static Geo prv_geo_rect(int w, int h, int ub_h) {
+  Geo g;
+  int u = UNIT_PX, n = NUM_PX, x = SPACE_PX;
+  int fixed = 2 * u + 2 * n + 8 * x;      // margins, numbers, spaces (x), nubs (2x) and the centre gap (2x)
+  g.bw  = (w - fixed) / 2;
+  int center = 2 * x + (w - fixed - 2 * g.bw);   // an odd leftover pixel goes to the centre gap
+  g.w = w;
+  g.center = s_settings.DigitsCenter;
+  if (g.center) {
+    g.nub = x;
+    g.hx  = u + x;
+    g.mx  = w - u - x - g.bw;
+    g.hour_ink_r = g.hx + g.bw + 2 * x + n;   // bar, nub x, space x, number
+    g.min_ink_l  = g.mx - 2 * x - n;
+  } else {
+    g.nub = 2 * x;
+    g.hx  = u + n + 3 * x;                    // margin, number, space, nub
+    g.mx  = g.hx + g.bw + center;
+    g.hour_ink_r = u + n;
+    g.min_ink_l  = g.mx + g.bw + 3 * x;       // past the nub and the space
+  }
+
+#if defined(PBL_PLATFORM_EMERY)
+  // emery: hand-set for the bigger fonts.
+  g.bar_bot = EMERY_BAR_BOT;
+  g.slot_h  = EMERY_SLOT_H;
+  int date_y = EMERY_DATE_Y;
+#else
+  // 144x168: the reference values (the scale factor is 1 on these screens).
+  g.bar_bot = (V1_BAR_BOT * h) / 168;
+  g.slot_h  = (V1_SLOT_H  * h) / 168;
+  int date_y = (V1_DATE_Y  * h) / 168;
+#endif
+  g.bar_top = g.bar_bot - g.slot_h * 12;
+  // The date box is taller than the space left on purpose: Gothic 24 needs about 28 px of line height.
+  g.date_box = GRect(0, date_y + DATE_Y_ADJ, w, 40);
+  g.label_step = 1;
+  prv_quick_view(&g, h, ub_h, x);
+  return g;
+}
+
+// One graduation line: across each bar and out along its nub. Normal layout: the nub points away from the other
+// bar, toward its digits. "Digits in the center": the line runs from the screen edge across the bar and on to the
+// nub by the digits in the middle.
+static void prv_draw_line(GContext *ctx, const Geo *g, int ty, GColor hcol, GColor mcol) {
+  graphics_context_set_stroke_color(ctx, hcol);
+  if (g->center) graphics_draw_line(ctx, GPoint(0, ty), GPoint(g->hx + g->bw + g->nub - 1, ty));
+  else           graphics_draw_line(ctx, GPoint(g->hx - g->nub, ty), GPoint(g->hx + g->bw - 1, ty));
+  graphics_context_set_stroke_color(ctx, mcol);
+  if (g->center) graphics_draw_line(ctx, GPoint(g->mx - g->nub, ty), GPoint(g->w - 1, ty));
+  else           graphics_draw_line(ctx, GPoint(g->mx, ty), GPoint(g->mx + g->bw + g->nub - 1, ty));
+}
+
+#else
+// ------------------------------------------------------------
+// Round: chalk (180x180) and gabbro (260x260)
+// ------------------------------------------------------------
+// The digits sit in a centre column between the bars (chosen 2026-10-11 over a ring of labels at the rim), and
+// each line runs out to the circle edge. Centre column: BAR | nub x | x | number n | 2x | number n | x | nub x |
+// BAR (ROUND_NUB, ROUND_IN, ROUND_MID). Round 2's bars are a fixed 44 px (ROUND_BAR); on the Time Round the top
+// line's outer tick (ROUND_STUB) sets the bar's outer edge. Vertical: hand-set (see "Round layout" at the top).
+static Geo prv_geo_round(int w, int h, int ub_h) {
+  Geo g;
+  int n = NUM_PX;
+  g.cx = w / 2;  g.cy = h / 2;  g.r = w / 2;
+  g.slot_h  = ROUND_SLOT_H;
+  g.bar_top = ROUND_BAR_TOP;
+  g.bar_bot = g.bar_top + g.slot_h * 12;
+  g.date_box = GRect(0, g.bar_bot + ROUND_DATE_DY + DATE_Y_ADJ, w, ROUND_DATE_BOX);
+  g.label_step = 1;
+  g.nub = ROUND_NUB;
+
+  int half_mid = ROUND_MID / 2;
+  int inner = g.cx - half_mid - n - ROUND_IN - ROUND_NUB;   // inner edge of the hour bar
+#if defined(ROUND_BAR)
+  g.bw = ROUND_BAR;                                         // gabbro: a fixed width, growing outward
+  g.hx = inner - g.bw;
+#else
+  // chalk: the bar's outer edge sits ROUND_STUB in from the circle (inset 2 px, as in prv_draw_line) at the top line.
+  int dy = g.bar_top - g.cy;
+  int rim_l = g.cx - prv_isqrt(g.r * g.r - dy * dy) + 2;
+  g.hx = rim_l + ROUND_STUB;
+  g.bw = inner - g.hx;
+#endif
+  g.mx = g.cx + half_mid + n + ROUND_IN + ROUND_NUB;
+  g.hour_ink_r = g.cx - half_mid;
+  g.min_ink_l  = g.cx + half_mid;
+  // Quick View keeps the bar top, so the bar widths (set at the top line) don't change either.
+  prv_quick_view(&g, h, ub_h, ROUND_X);
+  return g;
+}
+
+// One graduation line: across each bar, out to the circle edge (inset 2 px from the rim) and in along the nub toward
+// the digits. Nothing is drawn in the centre column, where the digits are.
+static void prv_draw_line(GContext *ctx, const Geo *g, int ty, GColor hcol, GColor mcol) {
+  int dy = ty - g->cy;
+  int chord = (dy * dy < g->r * g->r) ? prv_isqrt(g->r * g->r - dy * dy) : 0;   // half-width of the circle at ty
+  int lx = g->cx - chord + 2, rx = g->cx + chord - 2;
+  // The outer tick starts only where there is room for at least two pixels of it before the bar.
+  int left  = (lx < g->hx - 1) ? lx : g->hx;
+  int right = (rx > g->mx + g->bw) ? rx : g->mx + g->bw - 1;
+  graphics_context_set_stroke_color(ctx, hcol);
+  graphics_draw_line(ctx, GPoint(left, ty), GPoint(g->hx + g->bw + g->nub - 1, ty));
+  graphics_context_set_stroke_color(ctx, mcol);
+  graphics_draw_line(ctx, GPoint(g->mx - g->nub, ty), GPoint(right, ty));
+}
 #endif
 
-  // Quick View: rather than let the peek cover the bottom of the bars, squish them into the space
-  // above it. The bar tops stay where they are and the 12 slots shrink to the largest whole size that
-  // leaves at least x between the 00 labels' ink and the peek, as TallBoy leaves one unit under its
-  // digits (Sterling, 2026-12-23: "ideally the top stays still and the bottom moves to compress to meet
-  // it", with "Yes, 1x" for the gap). Whole-pixel slots put the leftover in that gap: 10 px on 144 px
-  // screens and on the Time 2. Until then the bottom margin matched the top one, which gave the same
-  // result on these screens. The date sits where the peek is, so it
-  // is not drawn. Shorter slots no longer leave room for a label on every line, so the labels
-  // thin to every other line (see label_step below); the bar fills still move a slot per hour and
-  // per five minutes, so the time reads the same.
-  bool quick_view = ub_h < h - 6;   // a few pixels of slack so a 1 px change never triggers it
-  if (quick_view) {
-    int top = bar_bot - slot_h * 12;
-    slot_h  = (ub_h - x - LABEL_INK_B - top) / 12;   // at least x from the 00 labels' ink to the peek
-    bar_bot = top + slot_h * 12;
-    date_y  = h + 100;                 // below the screen, so the date is clipped away
-  }
-  int label_step = quick_view ? 2 : 1;
+// ------------------------------------------------------------
+// The face, for every watch
+// ------------------------------------------------------------
+// Draw order makes the look: unfilled track, graduation lines, fills and tips, the lines inside each fill (cut or
+// kept, see CutLines), digits, date.
+static void prv_draw_face(GContext *ctx, const Pal *pal, const Geo *g) {
+  bool show24 = clock_is_24h_style();   // the watch's own 12/24h setting, like every face (Sterling, 2026-12-09)
+  int bar_h = g->slot_h * 12, bar_bot = g->bar_bot;
 
-  date_y += DATE_Y_ADJ;
-  if (slot_h < 2) slot_h = 2;
+  // Fill heights. 12h: one slot per hour, and 12 o'clock (noon and midnight) is a full bar, not an empty one.
+  // 24h: the bar spans 24 hours, so midnight is empty. Minutes: one slot per five minutes, a pixel or two a minute.
+  int dh    = show24 ? s_hour : (s_hour % 12 == 0 ? 12 : s_hour % 12);
+  int hfill = show24 ? (bar_h * dh / 24) : (g->slot_h * dh);
+  int mfill = (g->slot_h * s_minute) / 5;
 
-  int bar_h   = slot_h * 12;
-  int bar_top = bar_bot - bar_h;
-
-  // Fill heights. 12h mode: one slot per hour, and 12 o'clock (noon and
-  // midnight) is a full bar, not an empty one (fixed in v2.24). 24h mode: the
-  // bar spans 24 hours, so midnight is empty. Minutes: one slot per 5 minutes,
-  // growing a pixel or two each minute.
-  int max_h = show24 ? 24 : 12;
-  int dh    = show24 ? s_hour : (s_hour % 12 == 0 ? 12 : s_hour % 12);  // 12 o'clock = full bar
-  int hfill = show24 ? (bar_h * dh / 24) : (slot_h * dh);
-  int mfill = (slot_h * s_minute) / 5;
-
-  // Launch (see "LAUNCH ANIMATION"): the graduations show from grad_top down, and the fills rise to the time.
-  // Both are the finished face once the launch is over.
+  // Launch (see "LAUNCH ANIMATION"): the graduations show from grad_top down, and the fills rise to the time. Both
+  // are the finished face once the launch is over.
   LaunchFrame lf;
   prv_launch_frame(&lf);
   int grad_top = bar_bot - bar_h * lf.scale / 1000;   // lines, labels and track show from here down
-  bool grads   = lf.scale > 0;                         // nothing at all on the first frame but the date
+  bool grads   = lf.scale > 0;                         // the first frame shows nothing but the date
   int h_tip_bot = prv_launch_tip_bottom(bar_bot - hfill * lf.fill / 1000, bar_bot - hfill,
-                                        prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24), bar_bot);
+                                        prv_hour_prev_top(bar_bot, bar_h, g->slot_h, dh, show24), bar_bot);
   int m_tip_bot = prv_launch_tip_bottom(bar_bot - mfill * lf.fill / 1000, bar_bot - mfill,
-                                        prv_minute_prev_top(bar_bot, slot_h, s_minute), bar_bot);
+                                        prv_minute_prev_top(bar_bot, g->slot_h, s_minute), bar_bot);
   hfill = hfill * lf.fill / 1000;
   mfill = mfill * lf.fill / 1000;
-
-  int h_fill_top = bar_bot - hfill;  // top of hour fill (bar_bot when hfill=0)
-  int m_fill_top = bar_bot - mfill;  // top of minute fill
-
-  int h_label_w = u + n;          // right edge of hour numbers = margin u + number n
-  int m_label_x = mx + bw + 3 * x;   // left edge of minute numbers: past the nub and the space
-  int m_label_w = w - m_label_x;
-  if (center_digits) {            // inside the bars, past each nub and space
-    h_label_w = hx + bw + 2 * x + n;   // bar, nub x, space x, number
-    m_label_x = mx - 2 * x - n;
-    m_label_w = n + 8;
-  }
-  int lh = LABEL_LH;
-
-  // ---- 0. Unfilled track (only when it differs from the background) ----
-  // (During the launch it rises with the graduations: grad_top is bar_top once they've climbed.)
-  if (grads && !gcolor_equal(pal.hdim, pal.bg)) {
-    prv_fill_track(ctx, GRect(hx, grad_top, bw, bar_bot - grad_top), pal.hdim);
-  }
-  if (grads && !gcolor_equal(pal.mdim, pal.bg)) {
-    prv_fill_track(ctx, GRect(mx, grad_top, bw, bar_bot - grad_top), pal.mdim);
-  }
-
-  // ---- 1. Tick lines + nubs (before fills) ----
-  // Lines 01..11 across each bar, plus the outward nub. No line in the gap
-  // between the bars.
-  graphics_context_set_stroke_width(ctx, 1);
-  for (int i = 1; i < 12; i++) {
-    int ty = bar_bot - slot_h * i;
-    if (!grads || ty < grad_top) continue;   // launch: not reached by the climb yet
-    if (center_digits) {                     // edge to bar to the nub by the digits, as one line each side
-      prv_center_line(ctx, ty, w, hx, mx, bw, nub, pal.hline, pal.mline);
-      continue;
-    }
-    graphics_context_set_stroke_color(ctx, pal.hline);
-    graphics_draw_line(ctx, GPoint(hx,           ty), GPoint(hx + bw - 1,           ty));
-    graphics_draw_line(ctx, GPoint(hx - nub,     ty), GPoint(hx - 1,                ty));
-    graphics_context_set_stroke_color(ctx, pal.mline);
-    graphics_draw_line(ctx, GPoint(mx,           ty), GPoint(mx + bw - 1,           ty));
-    graphics_draw_line(ctx, GPoint(mx + bw,      ty), GPoint(mx + bw + nub - 1,    ty));
-  }
-
-  // ---- 2. Top/bottom border lines ----
-  // (Launch: the 00 line comes with the first step of the climb, the top line when the climb reaches it.)
-  if (center_digits) {
-    if (grads)                prv_center_line(ctx, bar_bot, w, hx, mx, bw, nub, pal.hline, pal.mline);
-    if (grad_top <= bar_top)  prv_center_line(ctx, bar_top, w, hx, mx, bw, nub, pal.hline, pal.mline);
-  } else {
-    draw_bar_borders(ctx, hx, bw, bar_top, bar_bot, true,  false, nub, pal.hline, grads, grad_top <= bar_top);
-    draw_bar_borders(ctx, mx, bw, bar_top, bar_bot, false, true,  nub, pal.mline, grads, grad_top <= bar_top);
-  }
-
-  // ---- 3. Bar fills (cover the tick lines below the fill top; the line at the top stays, see prv_fill_bar) ----
-  prv_fill_bar(ctx, pal.hlit, hx, bw, h_fill_top, bar_bot);
-  prv_fill_bar(ctx, pal.mlit, mx, bw, m_fill_top, bar_bot);
-  // Tips ("Show tips" only), drawn before the cuts so the graduation
-  // under each tip still shows as a gap.
-  // (During the launch each tip rides the top of its rising fill: see prv_launch_tip_bottom.)
-  prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top, h_tip_bot);
-  prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top, m_tip_bot);
-
-  // ---- 4. Lines inside the fill (cut, or kept in line color; see CutLines) — strictly inside only ----
-  // "strictly inside" = ty > fill_top (fill has gone above the line)
-  // ty == fill_top means the fill just reached the line from below — no cut yet
-  // (using >= makes the separator appear one slot early; a known trap).
-  // The lines are redrawn in pal.hcut / pal.mcut: the background color (cut, the classic look) or the
-  // line color itself (CutLines off), so the fill never hides them either way.
-  for (int i = 1; i < 12; i++) {
-    int ty = bar_bot - slot_h * i;
-    if (hfill > 0 && ty > h_fill_top && ty < bar_bot) {
-      graphics_context_set_fill_color(ctx, pal.hcut);
-      graphics_fill_rect(ctx, GRect(hx, ty, bw, 1), 0, GCornerNone);
-    }
-    if (mfill > 0 && ty > m_fill_top && ty < bar_bot) {
-      graphics_context_set_fill_color(ctx, pal.mcut);
-      graphics_fill_rect(ctx, GRect(mx, ty, bw, 1), 0, GCornerNone);
-    }
-  }
-
-  // 24h: half-slot cuts on hour bar (strictly inside fill), so each hour of
-  // the 24 still shows as its own block.
-  if (show24 && hfill > 0) {
-    graphics_context_set_fill_color(ctx, pal.hcut);
-    for (int i = 0; i < 12; i++) {
-      int ty = bar_bot - slot_h * i - slot_h / 2;
-      if (ty > bar_top && ty < bar_bot && ty > h_fill_top)
-        graphics_fill_rect(ctx, GRect(hx, ty, bw, 1), 0, GCornerNone);
-    }
-  }
-
-  // ---- 5. Labels ----
-  // Zero-padded digits centred on their line: the text box is centred on the
-  // line and lifted LABEL_DY px. 24h mode labels every second hour (00..24).
-  graphics_context_set_text_color(ctx, pal.hdig);
-  {
-    char buf[12];  // two digits; sized for any int so the compiler can't flag a truncation
-    int step = show24 ? 2 * label_step : label_step;
-    for (int i = 0; i <= max_h; i += step) {
-      int ty = bar_bot - (show24 ? (bar_h * i / 24) : (slot_h * i));
-      int ly = ty - lh / 2 - LABEL_DY;
-      if (ly + lh < bar_top - lh || ly > bar_bot + lh) continue;
-      if (!grads || ty < grad_top - 1) continue;   // launch: shown once the climb reaches its line
-      snprintf(buf, sizeof(buf), "%02d", i);
-      graphics_draw_text(ctx, buf, s_font_label,
-        GRect(0, ly, h_label_w + LABEL_INK_R, lh),   // ink ends exactly at h_label_w
-        GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
-    }
-  }
-  graphics_context_set_text_color(ctx, pal.mdig);
-  {
-    char buf[12];  // two digits; sized for any int so the compiler can't flag a truncation
-    for (int i = 0; i <= 12; i += label_step) {
-      int ty = bar_bot - slot_h * i;
-      int ly = ty - lh / 2 - LABEL_DY;
-      if (ly + lh < bar_top - lh || ly > bar_bot + lh) continue;
-      if (!grads || ty < grad_top - 1) continue;   // launch: shown once the climb reaches its line
-      snprintf(buf, sizeof(buf), "%02d", i * 5);
-      graphics_draw_text(ctx, buf, s_font_label,
-        GRect(m_label_x - LABEL_INK_L, ly, m_label_w + LABEL_INK_L, lh),   // ink starts exactly at m_label_x
-        GTextOverflowModeWordWrap, GTextAlignmentLeft, NULL);
-    }
-  }
-
-  // ---- 6. Date ----
-  graphics_context_set_text_color(ctx, pal.date);
-  graphics_draw_text(ctx, s_date_buf, s_font_date,
-    GRect(0, date_y, w, 40),   // taller than the remaining screen on purpose: Gothic 24 needs ~28px line height
-    GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
-}
-#endif
-
-// ============================================================
-// ROUND DRAW — chalk (180x180) and gabbro (260x260)
-// Labels live in a center column between the bars (chosen 2026-10-11 over a
-// ring of labels at the rim), and each graduation line runs out to the rim.
-// ============================================================
-#if defined(PBL_ROUND)
-// One graduation line: bar spans + outer tick out to the circle edge (inset 2px from the rim).
-// The hour half (left) and minute half (right) take their own line colors.
-// No line is drawn in the centre column, where the digits are.
-static void prv_round_line(GContext *ctx, int ty, int cx, int cy, int r, int hx, int mx, int bw, int nub,
-                           GColor hcol, GColor mcol) {
-  int dy = ty - cy;
-  int chord = (dy*dy < r*r) ? prv_isqrt(r*r - dy*dy) : 0;   // half-width of the circle at this y
-  int lx = cx - chord + 2;
-  int rx = cx + chord - 2;
-  graphics_context_set_stroke_color(ctx, hcol);
-  graphics_draw_line(ctx, GPoint(hx, ty), GPoint(hx + bw - 1, ty));
-  if (lx < hx - 1)       graphics_draw_line(ctx, GPoint(lx, ty), GPoint(hx - 1, ty));
-  if (nub > 0)           graphics_draw_line(ctx, GPoint(hx + bw, ty), GPoint(hx + bw + nub - 1, ty));   // toward the digits
-  graphics_context_set_stroke_color(ctx, mcol);
-  graphics_draw_line(ctx, GPoint(mx, ty), GPoint(mx + bw - 1, ty));
-  if (rx > mx + bw)      graphics_draw_line(ctx, GPoint(mx + bw, ty), GPoint(rx, ty));
-  if (nub > 0)           graphics_draw_line(ctx, GPoint(mx - nub, ty), GPoint(mx - 1, ty));             // toward the digits
-}
-
-// ub_h is the unobstructed height, as in draw_rect(): h at full screen, less while Quick View is up.
-static void draw_round(GContext *ctx, int w, int h, int ub_h) {
-  bool show24 = clock_is_24h_style();   // as in draw_rect()
-  int cx = w / 2, cy = h / 2, r = w / 2;
-  Pal pal = prv_pal();
-
-  int lh = LABEL_LH;
-  int n = NUM_PX;   // round spacing uses ROUND_X, not the unit u (2026-12-22)
-
-  // Vertical: hand-set per watch, see "Round layout" at the top.
-  // chalk: slot 10, bars 120 tall from y 17. gabbro: slot 13, bars 156 from y 33.
-  int slot_h  = ROUND_SLOT_H;
-  int bar_h   = slot_h * 12;
-  int bar_top = ROUND_BAR_TOP;
-  int bar_bot = bar_top + bar_h;
-  int date_y  = bar_bot + ROUND_DATE_DY + DATE_Y_ADJ;
-
-  // Quick View: the same squish as draw_rect(). The bar top stays where it is at full screen and the
-  // 12 slots shrink to the largest whole size that leaves at least ROUND_X between the 00 labels' ink
-  // and the peek (Sterling, 2026-12-23, as on TallBoy); the date is hidden and the labels thin to every
-  // other line. Whole-pixel slots put the leftover in that gap (15 px on Round 2). The bar widths come
-  // from the full-screen top (width_top), so they do not change either. Until 2026-12-23 the bars sat
-  // on the peek and the leftover went above them, so the top dropped 4 px on Round 2; before
-  // 2026-12-04 the peek covered the round face.
-  int width_top = bar_top;
-  bool quick_view = ub_h < h - 6;   // a few pixels of slack so a 1 px change never triggers it
-  if (quick_view) {
-    slot_h  = (ub_h - ROUND_X - LABEL_INK_B - bar_top) / 12;   // at least x from the 00 labels to the peek
-    if (slot_h < 2) slot_h = 2;
-    bar_h   = slot_h * 12;
-    bar_bot = bar_top + bar_h;
-    date_y  = h + 100;                 // below the screen, so the date is clipped away
-  }
-  int label_step = quick_view ? 2 : 1;
-
-  // Horizontal system: the centre column (bar | nub x | x | n | 2x | n | x | nub x | bar, see ROUND_NUB, ROUND_IN
-  // and ROUND_MID) fixes the bars' inner edges. The outer edge: gabbro's bars are a fixed ROUND_BAR wide; on chalk
-  // the top line's outer tick (rim -> bar) is ROUND_STUB long.
-  int half_mid = ROUND_MID / 2;
-  int inner    = cx - half_mid - n - ROUND_IN - ROUND_NUB;   // inner edge of the hour bar
-#if defined(ROUND_BAR)
-  int bw       = ROUND_BAR;                        // gabbro: fixed width, growing outward toward the rim
-  int hx       = inner - bw;
-  (void)width_top;
-#else
-  int dy_top   = width_top - cy;
-  int chord_top = (dy_top*dy_top < r*r) ? prv_isqrt(r*r - dy_top*dy_top) : 0;
-  int rim_l    = cx - chord_top + 2;               // same 2px rim inset as prv_round_line
-  int hx       = rim_l + ROUND_STUB;               // chalk: the outer edge set by the top line's tick
-  int bw       = inner - hx;
-  if (bw < 4) bw = 4;                              // safety floor if the unit settings ever get too large
-#endif
-  int mx       = cx + half_mid + n + ROUND_IN + ROUND_NUB;
-
-  // Fill heights: same rules as draw_rect().
-  int max_h  = show24 ? 24 : 12;
-  int dh     = show24 ? s_hour : (s_hour % 12 == 0 ? 12 : s_hour % 12);  // 12 o'clock = full bar
-  int hfill  = show24 ? (bar_h * dh / 24) : (slot_h * dh);
-  int mfill  = (slot_h * s_minute) / 5;
-
-  // Launch: same as draw_rect().
-  LaunchFrame lf;
-  prv_launch_frame(&lf);
-  int grad_top = bar_bot - bar_h * lf.scale / 1000;
-  bool grads   = lf.scale > 0;
-  int h_tip_bot = prv_launch_tip_bottom(bar_bot - hfill * lf.fill / 1000, bar_bot - hfill,
-                                        prv_hour_prev_top(bar_bot, bar_h, slot_h, dh, show24), bar_bot);
-  int m_tip_bot = prv_launch_tip_bottom(bar_bot - mfill * lf.fill / 1000, bar_bot - mfill,
-                                        prv_minute_prev_top(bar_bot, slot_h, s_minute), bar_bot);
-  hfill = hfill * lf.fill / 1000;
-  mfill = mfill * lf.fill / 1000;
-  int h_fill_top = bar_bot - hfill;
+  int h_fill_top = bar_bot - hfill;   // bar_bot when the fill is empty
   int m_fill_top = bar_bot - mfill;
 
-  // 0. Unfilled track
-  // (During the launch it rises with the graduations: grad_top is bar_top once they've climbed.)
-  if (grads && !gcolor_equal(pal.hdim, pal.bg)) {
-    prv_fill_track(ctx, GRect(hx, grad_top, bw, bar_bot - grad_top), pal.hdim);
+  // 1. Unfilled track, only where it differs from the background. It rises with the graduations in the launch.
+  if (grads && !gcolor_equal(pal->hdim, pal->bg)) {
+    prv_fill_track(ctx, GRect(g->hx, grad_top, g->bw, bar_bot - grad_top), pal->hdim);
   }
-  if (grads && !gcolor_equal(pal.mdim, pal.bg)) {
-    prv_fill_track(ctx, GRect(mx, grad_top, bw, bar_bot - grad_top), pal.mdim);
+  if (grads && !gcolor_equal(pal->mdim, pal->bg)) {
+    prv_fill_track(ctx, GRect(g->mx, grad_top, g->bw, bar_bot - grad_top), pal->mdim);
   }
 
-  // 1. Graduation lines (12 slots + both borders), before fills
+  // 2. Graduation lines, 00 to 12/60, each once the launch's climb has reached it.
   graphics_context_set_stroke_width(ctx, 1);
   for (int i = 0; i <= 12; i++) {
-    int ty = bar_bot - slot_h * i;
-    if (!grads || ty < grad_top) continue;   // launch: not reached by the climb yet
-    prv_round_line(ctx, ty, cx, cy, r, hx, mx, bw, ROUND_NUB, pal.hline, pal.mline);
+    int ty = bar_bot - g->slot_h * i;
+    if (grads && ty >= grad_top) prv_draw_line(ctx, g, ty, pal->hline, pal->mline);
   }
 
-  // 2. Fills (the line at each fill top stays, see prv_fill_bar)
-  prv_fill_bar(ctx, pal.hlit, hx, bw, h_fill_top, bar_bot);
-  prv_fill_bar(ctx, pal.mlit, mx, bw, m_fill_top, bar_bot);
-  // Tips, before the cuts (same rule as draw_rect)
-  // (During the launch each tip rides the top of its rising fill: see prv_launch_tip_bottom.)
-  prv_draw_tip(ctx, pal.htip, pal.hlit, hx, bw, h_fill_top, h_tip_bot);
-  prv_draw_tip(ctx, pal.mtip, pal.mlit, mx, bw, m_fill_top, m_tip_bot);
+  // 3. Fills, then tips ("Show tips"), before the cuts so the line under a tip still shows. In the launch each
+  // tip rides the top of its rising fill (see prv_launch_tip_bottom).
+  prv_fill_bar(ctx, pal->hlit, g->hx, g->bw, h_fill_top, bar_bot);
+  prv_fill_bar(ctx, pal->mlit, g->mx, g->bw, m_fill_top, bar_bot);
+  prv_draw_tip(ctx, pal->htip, pal->hlit, g->hx, g->bw, h_fill_top, h_tip_bot);
+  prv_draw_tip(ctx, pal->mtip, pal->mlit, g->mx, g->bw, m_fill_top, m_tip_bot);
 
-  // 3. Lines inside the fill, cut or kept (same rule as draw_rect)
-  // The lines are redrawn in pal.hcut / pal.mcut: the background color (cut, the classic look) or the
-  // line color itself (CutLines off), so the fill never hides them either way.
+  // 4. The lines strictly inside each fill, redrawn in pal->hcut / pal->mcut: the background color (cut, the
+  // classic look) or the line's own color (CutLines off), so the fill never hides them. A line the fill has only
+  // just reached (ty == fill_top) is not inside it yet: >= there would cut one slot early.
   for (int i = 1; i < 12; i++) {
-    int ty = bar_bot - slot_h * i;
-    if (hfill > 0 && ty > h_fill_top && ty < bar_bot) {
-      graphics_context_set_fill_color(ctx, pal.hcut);
-      graphics_fill_rect(ctx, GRect(hx, ty, bw, 1), 0, GCornerNone);
+    int ty = bar_bot - g->slot_h * i;
+    if (ty > h_fill_top) {
+      graphics_context_set_fill_color(ctx, pal->hcut);
+      graphics_fill_rect(ctx, GRect(g->hx, ty, g->bw, 1), 0, GCornerNone);
     }
-    if (mfill > 0 && ty > m_fill_top && ty < bar_bot) {
-      graphics_context_set_fill_color(ctx, pal.mcut);
-      graphics_fill_rect(ctx, GRect(mx, ty, bw, 1), 0, GCornerNone);
+    if (ty > m_fill_top) {
+      graphics_context_set_fill_color(ctx, pal->mcut);
+      graphics_fill_rect(ctx, GRect(g->mx, ty, g->bw, 1), 0, GCornerNone);
     }
   }
-  if (show24 && hfill > 0) {
-    graphics_context_set_fill_color(ctx, pal.hcut);
+  // 24h: a cut halfway up each slot too, so each of the 24 hours shows as its own block.
+  if (show24) {
+    graphics_context_set_fill_color(ctx, pal->hcut);
     for (int i = 0; i < 12; i++) {
-      int ty = bar_bot - slot_h * i - slot_h / 2;
-      if (ty > bar_top && ty < bar_bot && ty > h_fill_top)
-        graphics_fill_rect(ctx, GRect(hx, ty, bw, 1), 0, GCornerNone);
+      int ty = bar_bot - g->slot_h * i - g->slot_h / 2;
+      if (ty > h_fill_top) graphics_fill_rect(ctx, GRect(g->hx, ty, g->bw, 1), 0, GCornerNone);
     }
   }
 
-  // 4. Center-column labels: hour right-aligned on the left of center, minute left-aligned on the right
-  // (the +4 px of box width is slack so a slightly wider glyph is not clipped).
-  {
-    char buf[12];  // two digits; sized for any int so the compiler can't flag a truncation
-    int step = (show24 ? 2 : 1) * label_step;
-    graphics_context_set_text_color(ctx, pal.hdig);
-    for (int i = 0; i <= max_h; i += step) {
-      int ty = bar_bot - (show24 ? (bar_h * i / 24) : (slot_h * i));
-      int ly = ty - lh / 2 - LABEL_DY;
-      if (!grads || ty < grad_top - 1) continue;   // launch: shown once the climb reaches its line
-      snprintf(buf, sizeof(buf), "%02d", i);
-      graphics_draw_text(ctx, buf, s_font_label,
-        GRect(cx - half_mid - n - 4 + LABEL_INK_R, ly, n + 4, lh),   // ink ends exactly at cx - half_mid
-        GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
-    }
-    graphics_context_set_text_color(ctx, pal.mdig);
-    for (int i = 0; i <= 12; i += label_step) {
-      int ty = bar_bot - slot_h * i;
-      int ly = ty - lh / 2 - LABEL_DY;
-      if (!grads || ty < grad_top - 1) continue;
-      snprintf(buf, sizeof(buf), "%02d", i * 5);
-      graphics_draw_text(ctx, buf, s_font_label,
-        GRect(cx + half_mid - LABEL_INK_L, ly, n + 4, lh),          // ink starts exactly at cx + half_mid
-        GTextOverflowModeWordWrap, GTextAlignmentLeft, NULL);
-    }
+  // 5. Digits, zero-padded and centred on their lines (the box is centred on the line and lifted LABEL_DY). The
+  // boxes are placed by the digits' ink (LABEL_INK_L, LABEL_INK_R), so every space is measured to the ink. In 24h
+  // mode the hour bar is labelled every second hour (00 to 24). Each label shows once the climb reaches its line.
+  char buf[12];   // two digits; sized for any int so the compiler can't flag a truncation
+  int lh = LABEL_LH, box_w = NUM_PX + 4;   // 4 px of slack so a slightly wider glyph is not clipped
+  int hour_max = show24 ? 24 : 12, hour_step = (show24 ? 2 : 1) * g->label_step;
+  graphics_context_set_text_color(ctx, pal->hdig);
+  for (int i = 0; i <= hour_max; i += hour_step) {
+    int ty = bar_bot - (show24 ? (bar_h * i / 24) : (g->slot_h * i));
+    if (!grads || ty < grad_top - 1) continue;
+    snprintf(buf, sizeof(buf), "%02d", i);
+    graphics_draw_text(ctx, buf, s_font_label,
+                       GRect(g->hour_ink_r + LABEL_INK_R - box_w, ty - lh / 2 - LABEL_DY, box_w, lh),
+                       GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
+  }
+  graphics_context_set_text_color(ctx, pal->mdig);
+  for (int i = 0; i <= 12; i += g->label_step) {
+    int ty = bar_bot - g->slot_h * i;
+    if (!grads || ty < grad_top - 1) continue;
+    snprintf(buf, sizeof(buf), "%02d", i * 5);
+    graphics_draw_text(ctx, buf, s_font_label,
+                       GRect(g->min_ink_l - LABEL_INK_L, ty - lh / 2 - LABEL_DY, box_w, lh),
+                       GTextOverflowModeWordWrap, GTextAlignmentLeft, NULL);
   }
 
-  // 5. Date
-  graphics_context_set_text_color(ctx, pal.date);
-  graphics_draw_text(ctx, s_date_buf, s_font_date,
-    GRect(0, date_y, w, ROUND_DATE_BOX),
-    GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
+  // 6. Date.
+  graphics_context_set_text_color(ctx, pal->date);
+  graphics_draw_text(ctx, s_date_buf, s_font_date, g->date_box,
+                     GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
 }
-#endif
 
 // ============================================================
 // MAIN DRAW CALLBACK
 // ============================================================
-// Clears to the background color, then hands off to the layout for this
-// screen shape.
+// Clears to the background color, works out the layout for this screen shape, and draws the face.
 static void draw_layer(Layer *layer, GContext *ctx) {
   GRect bounds = layer_get_bounds(layer);
-  int w = bounds.size.w, h = bounds.size.h;
+  int ub_h = layer_get_unobstructed_bounds(layer).size.h;
   Pal pal = prv_pal();
   graphics_context_set_fill_color(ctx, pal.bg);
   graphics_fill_rect(ctx, bounds, 0, GCornerNone);
 #if defined(PBL_ROUND)
-  draw_round(ctx, w, h, layer_get_unobstructed_bounds(layer).size.h);
+  Geo g = prv_geo_round(bounds.size.w, bounds.size.h, ub_h);
 #else
-  draw_rect(ctx, w, h, layer_get_unobstructed_bounds(layer).size.h);
+  Geo g = prv_geo_rect(bounds.size.w, bounds.size.h, ub_h);
 #endif
+  prv_draw_face(ctx, &pal, &g);
 }
 
 // Day and month names for the date. Always all caps, as on TallBoy and Radium 2
@@ -961,7 +728,9 @@ static void tick_handler(struct tm *t, TimeUnits u) {
   s_minute = t->tm_min;
   snprintf(s_date_buf, sizeof(s_date_buf), "%s %s %02d",
            s_day_abbr[t->tm_wday], s_month_abbr[t->tm_mon], t->tm_mday);
-#if DEBUG_FIXED_DATE
+#if DEBUG_FIXED_DATE && defined(PBL_PLATFORM_CHALK)
+  snprintf(s_date_buf, sizeof(s_date_buf), "MON MAY 01");
+#elif DEBUG_FIXED_DATE
   snprintf(s_date_buf, sizeof(s_date_buf), "WED MAR 28");
 #endif
   layer_mark_dirty(s_canvas_layer);
@@ -979,15 +748,6 @@ static void prv_read_bool(DictionaryIterator *iter, uint32_t key, bool *out) {
   if (t) *out = (t->value->int32 == 1);
 }
 
-// Settings from the phone. The config page sends all 17 keys on Save, and
-// index.js resends the saved set each time the face starts with the phone
-// connected. A key that is missing leaves its current value. The message keys
-// are generated from appKeys in appinfo.json; never renumber them.
-//
-// The resend on every start usually carries exactly what is already saved, so
-// the settings are written to flash only when something actually changed
-// (2026-12-09). Flash has a limited number of writes; there is no reason to
-// spend one per launch.
 // True if two settings blocks hold the same bytes. A plain loop because the
 // Pebble SDK doesn't export memcmp (it links, then fails at the last step).
 static bool prv_settings_equal(const BarSettings *a, const BarSettings *b) {
@@ -996,6 +756,12 @@ static bool prv_settings_equal(const BarSettings *a, const BarSettings *b) {
   return true;
 }
 
+// Settings from the phone. A Save sends all 18 keys, and index.js resends the
+// saved set each time the face starts with the phone connected. A missing key
+// leaves its current value. The message keys come from appKeys in
+// appinfo.json; never renumber them. The resend at start usually carries what
+// is already saved, so flash is written only when something changed (flash has
+// a limited number of writes).
 static void inbox_received(DictionaryIterator *iter, void *context) {
   BarSettings before;
   memcpy(&before, &s_settings, sizeof(before));   // byte copy, so the compare below sees identical padding
@@ -1132,7 +898,7 @@ static void init(void) {
   connection_service_subscribe((ConnectionHandlers){ .pebble_app_connection_handler = prv_bt_handler });
   app_message_register_inbox_received(inbox_received);
   app_message_register_inbox_dropped(inbox_dropped);
-  // Inbox: the 17 small integer tuples of a full Save need about 190 bytes; 256 leaves room.
+  // Inbox: the 18 integer tuples of a full Save need about 200 bytes; 256 leaves room.
   // Outbox: the watch never sends, so it stays small.
   app_message_open(256, 64);
 }

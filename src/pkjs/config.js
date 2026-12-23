@@ -7,19 +7,17 @@
 //   current:  the saved settings object from index.js (may be empty; missing keys fall back to DEFAULTS).
 // The layout, controls and color picker come from settings_kit.js, which Radium 2, TallBoy and Monogram share, so
 // the faces' settings pages look and work alike. This file holds what is Bar Graph's own: its presets, its color
-// tree, the Style switches (unfilled bars, tips, cut lines), the black & white options and its theme.
-// The presets are the shared 32 (settings_kit.js THEMES), mapped onto Bar Graph's colors below.
-// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and five booleans.
+// tree, its switches (layout, unfilled bars, tips, cut lines, the black & white theme, the Bluetooth buzz) and its
+// look. The presets are the shared 32 (settings_kit.js THEMES), mapped onto Bar Graph's colors below.
+// On Save the page returns one settings object: the twelve colors as '#rrggbb' strings and six booleans.
 // index.js turns it into the AppMessage keys in appinfo.json.
 // ============================================================
 var K = require('./settings_kit');
 
-// Used for any key nothing has saved yet. The colors are the Fire & Ice preset as mapped below (red-orange
-// hours against cyan minutes, lighter digits, lines and tips), Bar Graph's color default since 2026-12-09 at Sterling's
-// word; before, it was Classic (white on black, the 2013 look), still offered as a preset. With "Show unfilled
-// bars" and "Show tips" off (ShowTrack and ShowTips) the dims and tips are not drawn, so a first
-// install shows plain filled bars, as the original did. Those two switches default on for Time 2 and Round 2 only:
-// see trackTipsDefault() below. Black & white watches ignore the colors. main.c prv_default_settings() holds the same values.
+// Used for any key nothing has saved yet; main.c prv_default_settings() holds the same values. The colors are the
+// Fire & Ice preset as mapped below (red-orange hours against cyan minutes, lighter digits, lines and tips), the
+// default since 2026-12-09; Classic (white on black, the 2013 look) is still a preset. Black & white watches ignore
+// the colors. ShowTrack and ShowTips here are overridden per watch by trackTipsDefault() below.
 var DEFAULTS = {
   BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffaa55', MinuteDigitColor: '#aaffff',
   HourLineColor: '#ffaa55', MinuteLineColor: '#aaffff', HourLitColor: '#ff5500', MinuteLitColor: '#00ffff',
@@ -128,9 +126,6 @@ function buildUrl(platform, current) {
     if (typeof def[k] === 'boolean') s[k] = has(k) && isBool(current[k]) ? !!current[k] : def[k];
     else s[k] = has(k) ? current[k] : def[k];
   }
-  // Until 2026-12-09 one switch, "Track and tip" (ShowTrack), drew both the unfilled bars and the tips. Settings
-  // saved before the split have no ShowTips, so it follows a valid saved ShowTrack and anyone who had both on keeps both.
-  if (!has('ShowTips') && has('ShowTrack') && isBool(current.ShowTrack)) s.ShowTips = !!current.ShowTrack;
 
   // ----------------------------------------------------------------
   // PRESETS and COLORS (color watches). Each preset button shows its background, its filled hour and minute
@@ -163,13 +158,12 @@ function buildUrl(platform, current) {
   ]);
 
   // ----------------------------------------------------------------
-  // DISPLAY (black & white watches: aplite, diorite, flint).
+  // STYLE. Color watches: the Style switches, then Presets and Colors. Black & white watches (aplite, diorite,
+  // flint): a Display section with the theme and the unfilled track instead.
   // ----------------------------------------------------------------
-  // Two switches, both off for the classic look (split from one "Track and tip" switch on 2026-12-09 at
-  // Sterling's word, like Radium's separate pace and battery switches):
-  //   ShowTrack, "Show unfilled bars": the unfilled part of each bar in its dim color (gray on black & white).
+  //   ShowTrack, "Show unfilled bars": the unfilled part of each bar in its dim color (dotted gray on black & white).
   //   ShowTips, "Show tips": the latest hour and minute in the tip color. Color watches only: on two colors a
-  //   tip would match its fill, so black & white watches don't show the switch.
+  //   tip would match its fill.
   var look = color
     ? K.section('Style', K.toggle('ShowTrack', 'Show unfilled bars', s.ShowTrack)
         + K.note('Draws the unfilled part of each bar in its dim color.')
@@ -185,7 +179,7 @@ function buildUrl(platform, current) {
     : K.section('Display',
         K.caption('Theme') + K.radios('inv', [{ label: 'White on black', value: 0 }, { label: 'Black on white', value: 1 }], s.InvertBW ? 1 : 0)
         + K.toggle('ShowTrack', 'Show unfilled track', s.ShowTrack)
-        + K.note('The unfilled track is gray on black & white watches (experimental).'));
+        + K.note('Shows the empty part of each bar as a fine gray dot pattern.'));
   // Alerts: the double buzz when the phone disconnects (on by default; skipped in Quiet Time). Same switch, same
   // place, on Radium and TallBoy. Every watch shows it.
   var alerts = K.section('Alerts', K.toggle('BtBuzz', 'Buzz on Bluetooth loss', s.BtBuzz)
@@ -201,8 +195,8 @@ function buildUrl(platform, current) {
   // No 12/24h switch here: the hour bar follows the watch's own setting (Settings > Date & Time), like every
   // face (Sterling, 2026-12-09). The "24-hour bar" toggle that was here is retired.
 
-  // Page script. A value the page doesn't show (Invert on a color watch, ShowTips and CutLines on black & white) is sent back
-  // as saved.
+  // Page script. A value the page doesn't show (Invert on a color watch, ShowTips and CutLines on black & white,
+  // DigitsCenter on round) is sent back as saved.
   // Saved colors that aren't "#rrggbb" (damaged storage) fall back to the default, so nothing odd reaches the page.
   var colors = {};
   for (var i = 0; i < KEYS_ORDER.length; i++) {
