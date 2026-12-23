@@ -21,7 +21,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 **Next steps, in order:**
 
 1. Wrist test of the latest build, including the settings page end to end on the phone: presets, the color tree, Invert and the unfilled track on a black-and-white watch, and that settings reach the watch and survive a restart.
-2. Store assets: screenshots per platform (12-hour time, unfilled bars and tips on) and a banner; the store GIFs predate the December layout changes and need redoing.
+2. Store assets: screenshots per platform and the store GIFs were remade from build 17 on 2026-12-23 (12-hour time, unfilled bars and tips on; launch, then Quick View in and out). A banner is still to do.
 3. Submission, as public 2.0 (Sterling's call on the number).
 
 **Open questions and decisions:**
