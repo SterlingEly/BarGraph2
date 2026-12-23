@@ -31,8 +31,11 @@
 //            each and the centre gap u, which made the bars a little wide and the
 //            lines before them short next to the 2013 original.
 //     Round: centre column = BAR | nub x | x | number n | 2x | number n | x | nub x | BAR.
-//            The bar's outer edge is set by the top graduation line: its
-//            outer tick (rim to bar) is x long (ROUND_STUB).
+//            Round 2's bars are 44 px (ROUND_BAR), the Time 2's width; on the
+//            Time Round the top line's outer tick sets the bar's outer edge.
+//     Rect with "Digits in the center": edge | line u+x | BAR | nub x | x |
+//            number n | 2x | number n | x | nub x | BAR | line u+x | edge,
+//            the round layout with the normal bar width (2026-12-23).
 // - Vertical layout is per platform: 144x168 screens scale from the V1_*
 //   reference values, emery has hand-set values, round screens are computed.
 // - Colors: twelve color settings resolve into a Pal (palette) each frame.
@@ -160,14 +163,18 @@
 //   ROUND_NUB   x   a nub on each line from the bar toward its digits (see below)
 //   ROUND_IN    x   between that nub and the digits
 //   ROUND_MID   2x  between the hour and minute digit columns
-//   ROUND_STUB      the top graduation line's outer tick (rim to bar), which sets the bar's outer edge:
-//                   0 on chalk (the bar's top outer corner meets the rim inset), 2x on gabbro
-// Bars before the inner nub: chalk 29 px, gabbro 46 px (24 and 40 with it). Compared 2026-12-22/23 in the emulator with unlit bars and 12-hour time, top
-// ticks of 0, x and 2x on each (chalk 29 / 24 / 19, gabbro 58 / 52 / 46); Sterling's picks (2026-12-23): tick 0
-// on chalk, 2x on gabbro. Before, the spaces were u/2 and u with tick 0 (chalk 27, gabbro 56).
+//   ROUND_STUB      chalk: the top graduation line's outer tick (rim to bar), which sets the bar's outer edge;
+//                   0, so the bar's top outer corner meets the rim inset (bars 24 px with the inner nub)
+//   ROUND_BAR       gabbro: a fixed bar width of 44 px, the same as the Time 2's, so Round 2 and the Time 2 with
+//                   "Digits in the center" line up span for span (Sterling, 2026-12-23: "For round 2, let's do 1x
+//                   nub and 44px bars"). The bar grows outward, leaving the top line an outer tick of 8 px.
+// History: compared 2026-12-22/23 in the emulator with unlit bars and 12-hour time, top ticks of 0, x and 2x on
+// each (chalk 29 / 24 / 19, gabbro 58 / 52 / 46 before the inner nub); Sterling picked tick 0 on chalk and 2x on
+// gabbro (gabbro bars 40 px with the nub) until the 44 px bars later that day. Before, the spaces were u/2 and u
+// with tick 0 (chalk 27, gabbro 56).
 #if defined(PBL_PLATFORM_GABBRO)
 #define ROUND_X     6
-#define ROUND_STUB  (2 * ROUND_X)
+#define ROUND_BAR   44
 #else
 #define ROUND_X     5
 #define ROUND_STUB  0
@@ -175,7 +182,7 @@
 #define ROUND_IN    ROUND_X
 // Inner nub: each line runs x from the bar toward the digits, then the x space (Sterling's pick, 2026-12-23,
 // "2 for both please!", from variants with no nub, a nub of x, a nub of 2x and a 2x space). It takes its width
-// from the bars: chalk 24 px, gabbro 40 px.
+// from the bars on chalk (24 px); gabbro's bars are a fixed 44 px (ROUND_BAR), so there it pushes them outward.
 #define ROUND_NUB   ROUND_X
 #define ROUND_MID   (2 * ROUND_X)
 
@@ -529,15 +536,18 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   int center  = 2 * x + (w - fixed - 2 * bw);   // odd leftover pixel goes to the center gap
   int hx      = u + n + 3 * x;               // margin + number + space + nub
   int mx      = hx + bw + center;
-  // "Digits in the center" (Sterling, 2026-12-23): the same spacing read from the center out. The centre gap 2x
-  // between the bars becomes the gap between the two digit columns; then digits n, space x, nub 2x, and the bar
-  // where the margin and digits were; the lines run on to the screen edge (where the margin u was). So every span
-  // and the bar width are the same as the normal layout's, mirrored:
-  //   edge | line u | BAR | nub 2x | space x | number n | gap 2x | number n | space x | nub 2x | BAR | line u | edge
+  // "Digits in the center" (Sterling, 2026-12-23): the spacing read from the center out, as on round watches. The
+  // centre gap 2x between the bars becomes the gap between the two digit columns; then digits n, space x, an inner
+  // nub of x, and the bar, the same width as in the normal layout; the lines run on to the screen edge. The inner
+  // nub is x, not the normal layout's 2x, to match Round 2 (Sterling: "2x nub on standard becomes 1x nub on
+  // centered, and the extra space is added to the outer margin"), so the outer line is u + x:
+  //   edge | line u+x | BAR | nub x | space x | number n | gap 2x | number n | space x | nub x | BAR | line u+x | edge
+  // It was an exact mirror (inner nub 2x, outer line u) for a few hours on 2026-12-23 (build 11).
   bool center_digits = s_settings.DigitsCenter;
   if (center_digits) {
-    hx = u;
-    mx = w - u - bw;
+    nub = x;
+    hx  = u + x;
+    mx  = w - u - x - bw;
   }
 #if defined(PBL_PLATFORM_EMERY)
   // emery: hand-set vertical layout for the bigger fonts (locked 2026-10-11).
@@ -601,8 +611,8 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   int m_label_x = mx + bw + 3 * x;   // left edge of minute numbers: past the nub and the space
   int m_label_w = w - m_label_x;
   if (center_digits) {            // inside the bars, past each nub and space
-    h_label_w = hx + bw + 3 * x + n;
-    m_label_x = mx - 3 * x - n;
+    h_label_w = hx + bw + 2 * x + n;   // bar, nub x, space x, number
+    m_label_x = mx - 2 * x - n;
     m_label_w = n + 8;
   }
   int lh = LABEL_LH;
@@ -786,15 +796,23 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   }
   int label_step = quick_view ? 2 : 1;
 
-  // Horizontal system: the top line's outer tick (rim -> bar) is ROUND_STUB long, which fixes the bar's outer edge.
-  // Centre column (bar | x | n | 2x | n | x | bar, see ROUND_IN and ROUND_MID) fixes the inner edge.
+  // Horizontal system: the centre column (bar | nub x | x | n | 2x | n | x | nub x | bar, see ROUND_NUB, ROUND_IN
+  // and ROUND_MID) fixes the bars' inner edges. The outer edge: gabbro's bars are a fixed ROUND_BAR wide; on chalk
+  // the top line's outer tick (rim -> bar) is ROUND_STUB long.
+  int half_mid = ROUND_MID / 2;
+  int inner    = cx - half_mid - n - ROUND_IN - ROUND_NUB;   // inner edge of the hour bar
+#if defined(ROUND_BAR)
+  int bw       = ROUND_BAR;                        // gabbro: fixed width, growing outward toward the rim
+  int hx       = inner - bw;
+  (void)width_top;
+#else
   int dy_top   = width_top - cy;
   int chord_top = (dy_top*dy_top < r*r) ? prv_isqrt(r*r - dy_top*dy_top) : 0;
   int rim_l    = cx - chord_top + 2;               // same 2px rim inset as prv_round_line
-  int hx       = rim_l + ROUND_STUB;
-  int half_mid = ROUND_MID / 2;
-  int bw       = (cx - half_mid - n - ROUND_IN - ROUND_NUB) - hx;  // inner edge of hour bar
+  int hx       = rim_l + ROUND_STUB;               // chalk: the outer edge set by the top line's tick
+  int bw       = inner - hx;
   if (bw < 4) bw = 4;                              // safety floor if the unit settings ever get too large
+#endif
   int mx       = cx + half_mid + n + ROUND_IN + ROUND_NUB;
 
   // Fill heights: same rules as draw_rect().

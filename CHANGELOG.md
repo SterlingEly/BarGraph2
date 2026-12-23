@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Centered digits and Round 2 line up (2026-12-23; internal v2.40)
+- **"Digits in the center" is no longer an exact mirror:** the inner nub is 1x, as on round watches, with the bars the same width as the normal layout; the space freed goes to the outer line. Sterling: "2x nub on standard becomes 1x nub on centered, and the extra space is added to the outer margin/nubs."
+- **Round 2 bars are 44 px**, the Time 2's width, with the 1x inner nub (Sterling: "For round 2, let's do 1x nub and 44px bars"). The bars grew outward; the top line's outer tick is now 8 px.
+
 ### Unfilled bars and tips on Time 2 and Round 2 (2026-12-23; internal v2.39)
 - **New defaults:** "Show unfilled bars" and "Show tips" now start on for Time 2 and Round 2, and stay off on every other watch. Sterling: "colored tips should generally be paired with unfilled bars, as one helps the readability of the other." Saved choices are kept. Mockups and store images show both on everywhere.
 

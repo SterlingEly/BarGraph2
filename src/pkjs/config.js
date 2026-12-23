@@ -193,7 +193,7 @@ function buildUrl(platform, current) {
   // Layout (rect watches only; round watches already have their digits in the center). Sterling, 2026-12-23.
   var round = platform === 'chalk' || platform === 'gabbro';
   var layout = round ? '' : K.section('Layout', K.toggle('DigitsCenter', 'Digits in the center', s.DigitsCenter)
-    + K.note('Puts the numbers between the two bars, as on round watches, with the same spacing mirrored.'));
+    + K.note('Puts the numbers between the two bars, spaced as on round watches.'));
   var body = K.header('Bar Graph', '2')
     + layout
     + look
