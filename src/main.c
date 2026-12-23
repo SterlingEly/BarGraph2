@@ -99,7 +99,7 @@
   #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_18_BOLD
   #define UNIT_PX         14   // layout unit u, px
   #define NUM_PX          14   // width of "00" in Gothic 18 Bold, px (measured in the simulator, 2026-10-14)
-  #define SPACE_PX         7   // spacing unit x (header): emery bars 44, lines and gap 14 (Sterling's pick of 5, 6, 7 on 2026-12-23); gabbro bars 40 at x 6 (ROUND_X)
+  #define SPACE_PX         7   // spacing unit x (header): emery bars 44, lines and gap 14 (Sterling's pick of 5, 6, 7 on 2026-12-23); gabbro uses the same x 7 and 44 px bars (ROUND_X, ROUND_BAR)
   #define DATE_FONT_KEY   FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM
   #define DATE_Y_ADJ       0
   #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
@@ -158,7 +158,7 @@
 // ("WED MAR 28" in Leco 26) cannot sit lower than 28 px from the bottom, or
 // its corners cross the 2 px rim inset, so the slots shrank from 14 to 13 px
 // to make room for the gap (at 14 px the gap could not grow at all).
-// Round spacing, in a unit x like the rect screens' (ROUND_X: 5 px on chalk, 6 on gabbro), following Sterling's
+// Round spacing, in a unit x like the rect screens' (ROUND_X: 5 px on chalk, the same as the 144 px rect screens; 7 on gabbro, the same as the Time 2), following Sterling's
 // rule of 2026-12-22 ("if the space from the digits is 1x... the space between the bars is 2x"):
 //   ROUND_NUB   x   a nub on each line from the bar toward its digits (see below)
 //   ROUND_IN    x   between that nub and the digits
@@ -173,7 +173,7 @@
 // gabbro (gabbro bars 40 px with the nub) until the 44 px bars later that day. Before, the spaces were u/2 and u
 // with tick 0 (chalk 27, gabbro 56).
 #if defined(PBL_PLATFORM_GABBRO)
-#define ROUND_X     6
+#define ROUND_X     7   // the Time 2's x, so Round 2 matches it span for span (Sterling, 2026-12-23; was 6)
 #define ROUND_BAR   44
 #else
 #define ROUND_X     5

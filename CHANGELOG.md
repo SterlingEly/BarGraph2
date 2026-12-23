@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Round 2 matches the Time 2 (2026-12-23; internal v2.41)
+- **Round 2's spacing unit is 7 px**, the Time 2's (was 6): 44 | 7 | 7 | digits | 14 | digits | 7 | 7 | 44, the same as the Time 2 with "Digits in the center". Sterling: "I like parity when reasonable." The top line's outer tick is now 5 px.
+
 ### Centered digits and Round 2 line up (2026-12-23; internal v2.40)
 - **"Digits in the center" is no longer an exact mirror:** the inner nub is 1x, as on round watches, with the bars the same width as the normal layout; the space freed goes to the outer line. Sterling: "2x nub on standard becomes 1x nub on centered, and the extra space is added to the outer margin/nubs."
 - **Round 2 bars are 44 px**, the Time 2's width, with the 1x inner nub (Sterling: "For round 2, let's do 1x nub and 44px bars"). The bars grew outward; the top line's outer tick is now 8 px.
