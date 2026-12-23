@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Digits placed by their ink (2026-12-23; internal v2.37)
+- **Every space next to the digits is now exact in pixels.** The digit glyphs carry blank columns (Gothic 14 Bold: one on the left; Gothic 18 Bold: one each side), which made the minute side of 144 px screens 1 px off (space 6 and margin 11 instead of 5 and 12) and every digit space on the Time 2 1 px wider than the rule (8 instead of 7, margins 13 instead of 14), with the same offsets on round. The digit boxes now shift by those blank columns (`LABEL_INK_L`, `LABEL_INK_R`). Measured after the change on all four screen shapes: margin u, space x, nub 2x and gaps 2x land exactly. Found while checking Sterling's mirrored-layout math ("hoping to confirm the math is all lining up").
+
 ### Round: nubs by the digits (2026-12-23; internal v2.36)
 - **On round watches each graduation line now runs x past the bar's inner edge toward the digits**, with the x space after it, like the nubs on the rect faces. Bars are 24 px on the Time Round (were 29) and 40 on the Round 2 (were 46). Sterling: "2 for both please!", from five variants (no nub, a nub of x, a nub of 2x, a nub of 2x with a shorter Round 2 top tick, a 2x space).
 

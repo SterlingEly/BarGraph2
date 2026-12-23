@@ -101,6 +101,8 @@
   #define DATE_Y_ADJ       0
   #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
   #define LABEL_DY         1   // lift the digit box so the digits' centre sits on the line, px
+  #define LABEL_INK_L      1   // Gothic 18 Bold digits: blank columns left of the ink, px (measured 2026-12-23)
+  #define LABEL_INK_R      1   // ... and right of it; the digit boxes are moved by these so every space counts ink
   #define ROUND_DATE_BOX  34   // gabbro: height reserved for the date under the bars, px
   // gabbro vertical layout (see "Round layout" below): 23 / 7 / 33 px before 2026-12-17.
   #define ROUND_SLOT_H    13   // gabbro: px per slot (bars 156 tall; 14 before 2026-12-17)
@@ -119,6 +121,8 @@
   #define SPACE_PX         5   // spacing unit x (header): 144 px bars 29, lines and gap 10 (Sterling's pick of 4, 5, 6 on 2026-12-23); chalk bars 24
   #define LABEL_LH        16   // digit text box height, px; 12 would clip Gothic 14
   #define LABEL_DY         1   // measured in the simulator: digit centres land exactly on the lines
+  #define LABEL_INK_L      1   // Gothic 14 Bold digits: one blank column left of the ink (measured 2026-12-23)
+  #define LABEL_INK_R      0   // ... and none right of it (see the note in the other branch)
   #define ROUND_DATE_BOX  25   // chalk: height reserved for the date under the bars, px
   // chalk vertical layout (see "Round layout" below): 13 / 9 / 18 px before 2026-12-17.
   #define ROUND_SLOT_H    10   // chalk: px per slot (bars 120 tall)
@@ -642,7 +646,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
       if (!grads || ty < grad_top - 1) continue;   // launch: shown once the climb reaches its line
       snprintf(buf, sizeof(buf), "%02d", i);
       graphics_draw_text(ctx, buf, s_font_label,
-        GRect(0, ly, h_label_w, lh),
+        GRect(0, ly, h_label_w + LABEL_INK_R, lh),   // ink ends exactly at h_label_w
         GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
     }
   }
@@ -656,7 +660,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
       if (!grads || ty < grad_top - 1) continue;   // launch: shown once the climb reaches its line
       snprintf(buf, sizeof(buf), "%02d", i * 5);
       graphics_draw_text(ctx, buf, s_font_label,
-        GRect(m_label_x, ly, m_label_w, lh),
+        GRect(m_label_x - LABEL_INK_L, ly, m_label_w + LABEL_INK_L, lh),   // ink starts exactly at m_label_x
         GTextOverflowModeWordWrap, GTextAlignmentLeft, NULL);
     }
   }
@@ -822,7 +826,7 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
       if (!grads || ty < grad_top - 1) continue;   // launch: shown once the climb reaches its line
       snprintf(buf, sizeof(buf), "%02d", i);
       graphics_draw_text(ctx, buf, s_font_label,
-        GRect(cx - half_mid - n - 4, ly, n + 4, lh),
+        GRect(cx - half_mid - n - 4 + LABEL_INK_R, ly, n + 4, lh),   // ink ends exactly at cx - half_mid
         GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
     }
     graphics_context_set_text_color(ctx, pal.mdig);
@@ -832,7 +836,7 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
       if (!grads || ty < grad_top - 1) continue;
       snprintf(buf, sizeof(buf), "%02d", i * 5);
       graphics_draw_text(ctx, buf, s_font_label,
-        GRect(cx + half_mid, ly, n + 4, lh),
+        GRect(cx + half_mid - LABEL_INK_L, ly, n + 4, lh),          // ink starts exactly at cx + half_mid
         GTextOverflowModeWordWrap, GTextAlignmentLeft, NULL);
     }
   }

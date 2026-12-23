@@ -52,12 +52,12 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.36** (2026-12-23, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
+- **Internal version v2.37** (2026-12-23, digits placed by their ink; v2.36 earlier that day, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.36** (2026-12-23, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing on the same rule; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.37** (2026-12-23, digits placed by their ink; v2.36 earlier that day, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing on the same rule; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 - **Previews and mockups use 12-hour time** (Sterling, 2026-12-23: "I meant when you do proviews and mockups"): the face itself follows the watch's 12/24-hour setting and keeps doing so, but screenshots, comparison images and store art default to 12-hour. The emulator starts in 24-hour: run `pebble emu-time-format --format 12h` for each platform before shooting.
 
@@ -72,6 +72,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 7 | 2026-12-23 | v2.0 / v2.34 | `ff421a9` | Sterling's picks: Time 2 x 7 (bars 44), round top tick 0 (bars 29 on Time Round, 58 on Round 2). |
 | 8 | 2026-12-23 | v2.0 / v2.35 | `98b084f` | Round 2 top tick 2x (bars 46); other screens as build 7. |
 | 9 | 2026-12-23 | v2.0 / v2.36 | `c66c740` | Round: a nub of x on each line toward the digits (bars 24 px on Time Round, 40 on Round 2). |
+| 10 | 2026-12-23 | v2.0 / v2.37 | (this commit) | Digit boxes shifted by the glyphs' blank columns, so every space by the digits is exact (was 1 px off on 144 px minutes, Time 2 and round). |
 - Branch: `master`.
 
 ## Design intent
