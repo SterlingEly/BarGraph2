@@ -96,7 +96,7 @@
   #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_18_BOLD
   #define UNIT_PX         14   // layout unit u, px
   #define NUM_PX          14   // width of "00" in Gothic 18 Bold, px (measured in the simulator, 2026-10-14)
-  #define SPACE_PX         6   // spacing unit x (header), 2026-12-22: emery bars 48, lines and gap 12; gabbro bars 52
+  #define SPACE_PX         7   // spacing unit x (header): emery bars 44, lines and gap 14 (Sterling's pick of 5, 6, 7 on 2026-12-23); gabbro bars 58 at x 6 (ROUND_X)
   #define DATE_FONT_KEY   FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM
   #define DATE_Y_ADJ       0
   #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
@@ -116,7 +116,7 @@
   #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_14_BOLD   // or FONT_KEY_GOTHIC_14 (regular was tried on 2026-10-12 and rejected)
   #define UNIT_PX         12   // layout unit u, px (Sterling's choice, 2026-10-14)
   #define NUM_PX          11   // width of "00" in Gothic 14 Bold, px (measured in the simulator, 2026-10-14)
-  #define SPACE_PX         5   // spacing unit x (header), 2026-12-22: 144 px bars 29, lines and gap 10; chalk bars 24
+  #define SPACE_PX         5   // spacing unit x (header): 144 px bars 29, lines and gap 10 (Sterling's pick of 4, 5, 6 on 2026-12-23); chalk bars 29
   #define LABEL_LH        16   // digit text box height, px; 12 would clip Gothic 14
   #define LABEL_DY         1   // measured in the simulator: digit centres land exactly on the lines
   #define ROUND_DATE_BOX  25   // chalk: height reserved for the date under the bars, px
@@ -151,17 +151,23 @@
 // ("WED MAR 28" in Leco 26) cannot sit lower than 28 px from the bottom, or
 // its corners cross the 2 px rim inset, so the slots shrank from 14 to 13 px
 // to make room for the gap (at 14 px the gap could not grow at all).
-// Round spacing, in the same unit x as the rect screens (SPACE_PX: 5 px on chalk, 6 on gabbro), following
-// Sterling's rule of 2026-12-22 ("if the space from the digits is 1x... the space between the bars is 2x"):
+// Round spacing, in a unit x like the rect screens' (ROUND_X: 5 px on chalk, 6 on gabbro), following Sterling's
+// rule of 2026-12-22 ("if the space from the digits is 1x... the space between the bars is 2x"):
 //   ROUND_IN    x   between a bar and its digits
 //   ROUND_MID   2x  between the hour and minute digit columns
-//   ROUND_STUB  x   the top graduation line's outer tick (rim to bar), which sets the bar's outer edge
-// Bars: chalk 24 px, gabbro 52 px. Tried 2026-12-22 in the emulator: a top tick of 0 (chalk 29, gabbro 58)
-// and of 2x (chalk 19, gabbro 46). Before, the spaces were u/2 and u and the top tick 0 (chalk 27, gabbro 56;
-// a top tick of u, Sterling's first rule, had made chalk's bars 15 px on 2026-10-14).
-#define ROUND_STUB  SPACE_PX
-#define ROUND_IN    SPACE_PX
-#define ROUND_MID   (2 * SPACE_PX)
+//   ROUND_STUB  0   the top graduation line's outer tick (rim to bar): 0, so the bar's top outer corner meets the
+//                   rim inset, and the bar is never wider than the circle allows at its top
+// Bars: chalk 29 px, gabbro 58 px. Compared 2026-12-22/23 in the emulator with unlit bars and 12-hour time: top
+// ticks of x (chalk 24, gabbro 52) and 2x (chalk 19, gabbro 46). Sterling picked tick 0 on chalk ("v1") and was
+// between 0 and 2x on gabbro. Before, the spaces were u/2 and u with tick 0 (chalk 27, gabbro 56).
+#if defined(PBL_PLATFORM_GABBRO)
+#define ROUND_X     6
+#else
+#define ROUND_X     5
+#endif
+#define ROUND_STUB  0
+#define ROUND_IN    ROUND_X
+#define ROUND_MID   (2 * ROUND_X)
 
 #if defined(PBL_ROUND)
 // Integer square root (Newton's method), for the circle chord at a given y.
