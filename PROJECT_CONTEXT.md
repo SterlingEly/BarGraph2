@@ -71,7 +71,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 6 | 2026-12-22 | v2.0 / v2.33 | `63fbb1c` | Round spacing on the same rule: digits x, centre 2x, top tick x (bars 24 px on Time Round, 52 on Round 2). |
 | 7 | 2026-12-23 | v2.0 / v2.34 | `ff421a9` | Sterling's picks: Time 2 x 7 (bars 44), round top tick 0 (bars 29 on Time Round, 58 on Round 2). |
 | 8 | 2026-12-23 | v2.0 / v2.35 | `98b084f` | Round 2 top tick 2x (bars 46); other screens as build 7. |
-| 9 | 2026-12-23 | v2.0 / v2.36 | (this commit) | Round: a nub of x on each line toward the digits (bars 24 px on Time Round, 40 on Round 2). |
+| 9 | 2026-12-23 | v2.0 / v2.36 | `c66c740` | Round: a nub of x on each line toward the digits (bars 24 px on Time Round, 40 on Round 2). |
 - Branch: `master`.
 
 ## Design intent
