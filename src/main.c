@@ -30,7 +30,7 @@
 //            between the bars is 2x". Until then the space and the nub were u/2
 //            each and the centre gap u, which made the bars a little wide and the
 //            lines before them short next to the 2013 original.
-//     Round: centre column = BAR | x | number n | 2x | number n | x | BAR.
+//     Round: centre column = BAR | nub x | x | number n | 2x | number n | x | nub x | BAR.
 //            The bar's outer edge is set by the top graduation line: its
 //            outer tick (rim to bar) is x long (ROUND_STUB).
 // - Vertical layout is per platform: 144x168 screens scale from the V1_*
@@ -96,7 +96,7 @@
   #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_18_BOLD
   #define UNIT_PX         14   // layout unit u, px
   #define NUM_PX          14   // width of "00" in Gothic 18 Bold, px (measured in the simulator, 2026-10-14)
-  #define SPACE_PX         7   // spacing unit x (header): emery bars 44, lines and gap 14 (Sterling's pick of 5, 6, 7 on 2026-12-23); gabbro bars 46 at x 6 (ROUND_X)
+  #define SPACE_PX         7   // spacing unit x (header): emery bars 44, lines and gap 14 (Sterling's pick of 5, 6, 7 on 2026-12-23); gabbro bars 40 at x 6 (ROUND_X)
   #define DATE_FONT_KEY   FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM
   #define DATE_Y_ADJ       0
   #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
@@ -116,7 +116,7 @@
   #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_14_BOLD   // or FONT_KEY_GOTHIC_14 (regular was tried on 2026-10-12 and rejected)
   #define UNIT_PX         12   // layout unit u, px (Sterling's choice, 2026-10-14)
   #define NUM_PX          11   // width of "00" in Gothic 14 Bold, px (measured in the simulator, 2026-10-14)
-  #define SPACE_PX         5   // spacing unit x (header): 144 px bars 29, lines and gap 10 (Sterling's pick of 4, 5, 6 on 2026-12-23); chalk bars 29
+  #define SPACE_PX         5   // spacing unit x (header): 144 px bars 29, lines and gap 10 (Sterling's pick of 4, 5, 6 on 2026-12-23); chalk bars 24
   #define LABEL_LH        16   // digit text box height, px; 12 would clip Gothic 14
   #define LABEL_DY         1   // measured in the simulator: digit centres land exactly on the lines
   #define ROUND_DATE_BOX  25   // chalk: height reserved for the date under the bars, px
@@ -153,11 +153,12 @@
 // to make room for the gap (at 14 px the gap could not grow at all).
 // Round spacing, in a unit x like the rect screens' (ROUND_X: 5 px on chalk, 6 on gabbro), following Sterling's
 // rule of 2026-12-22 ("if the space from the digits is 1x... the space between the bars is 2x"):
-//   ROUND_IN    x   between a bar and its digits
+//   ROUND_NUB   x   a nub on each line from the bar toward its digits (see below)
+//   ROUND_IN    x   between that nub and the digits
 //   ROUND_MID   2x  between the hour and minute digit columns
 //   ROUND_STUB      the top graduation line's outer tick (rim to bar), which sets the bar's outer edge:
 //                   0 on chalk (the bar's top outer corner meets the rim inset), 2x on gabbro
-// Bars: chalk 29 px, gabbro 46 px. Compared 2026-12-22/23 in the emulator with unlit bars and 12-hour time, top
+// Bars before the inner nub: chalk 29 px, gabbro 46 px (24 and 40 with it). Compared 2026-12-22/23 in the emulator with unlit bars and 12-hour time, top
 // ticks of 0, x and 2x on each (chalk 29 / 24 / 19, gabbro 58 / 52 / 46); Sterling's picks (2026-12-23): tick 0
 // on chalk, 2x on gabbro. Before, the spaces were u/2 and u with tick 0 (chalk 27, gabbro 56).
 #if defined(PBL_PLATFORM_GABBRO)
@@ -168,9 +169,10 @@
 #define ROUND_STUB  0
 #endif
 #define ROUND_IN    ROUND_X
-#ifndef ROUND_NUB
-#define ROUND_NUB   0      // inner nub: each line runs this far from the bar toward the digits (0 = none)
-#endif
+// Inner nub: each line runs x from the bar toward the digits, then the x space (Sterling's pick, 2026-12-23,
+// "2 for both please!", from variants with no nub, a nub of x, a nub of 2x and a 2x space). It takes its width
+// from the bars: chalk 24 px, gabbro 40 px.
+#define ROUND_NUB   ROUND_X
 #define ROUND_MID   (2 * ROUND_X)
 
 #if defined(PBL_ROUND)

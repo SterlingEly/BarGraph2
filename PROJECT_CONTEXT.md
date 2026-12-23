@@ -52,12 +52,12 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.35** (2026-12-23, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
+- **Internal version v2.36** (2026-12-23, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.35** (2026-12-23, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing on the same rule; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.36** (2026-12-23, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing on the same rule; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 - **Previews and mockups use 12-hour time** (Sterling, 2026-12-23: "I meant when you do proviews and mockups"): the face itself follows the watch's 12/24-hour setting and keeps doing so, but screenshots, comparison images and store art default to 12-hour. The emulator starts in 24-hour: run `pebble emu-time-format --format 12h` for each platform before shooting.
 
@@ -71,6 +71,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 6 | 2026-12-22 | v2.0 / v2.33 | `63fbb1c` | Round spacing on the same rule: digits x, centre 2x, top tick x (bars 24 px on Time Round, 52 on Round 2). |
 | 7 | 2026-12-23 | v2.0 / v2.34 | `ff421a9` | Sterling's picks: Time 2 x 7 (bars 44), round top tick 0 (bars 29 on Time Round, 58 on Round 2). |
 | 8 | 2026-12-23 | v2.0 / v2.35 | `98b084f` | Round 2 top tick 2x (bars 46); other screens as build 7. |
+| 9 | 2026-12-23 | v2.0 / v2.36 | (this commit) | Round: a nub of x on each line toward the digits (bars 24 px on Time Round, 40 on Round 2). |
 - Branch: `master`.
 
 ## Design intent
@@ -216,16 +217,18 @@ Before v2.25 the 144 px layout was the 2013 geometry (hour bar x 38, bars 30 px,
 **Round screens** (Sterling's rule, 2026-10-14, as adjusted the same night): the digits sit in a centre column between the bars.
 
 ```
-rim | top tick (0 chalk, 2x gabbro) | BAR | x | number n | 2x | number n | x | BAR | top tick | rim
+rim | top tick (0 chalk, 2x gabbro) | BAR | nub x | x | number n | 2x | number n | x | nub x | BAR | top tick | rim
 ```
 
 Since 2026-12-22 round screens use a spacing unit x like the rect screens' (`ROUND_X`: 5 px on chalk, 6 on gabbro), following Sterling's rule ("if the space from the digits is 1x... the space between the bars is 2x"; for round, Sterling: "let's look at a few tweaks on round too and dial in exactly how they should sit for all faces"). The bar's inner edge is fixed by the centre column (`ROUND_IN` x and `ROUND_MID` 2x). Its outer edge is fixed by the **top** graduation line: its outer tick, from the rim (inset 2 px) to the bar, is `ROUND_STUB`: 0 on chalk, so the bar's top outer corner meets the rim inset, and 2x (12 px) on gabbro. Either way the bar is never wider than the circle allows at its top (Sterling's check, 2026-12-23: "key is that bar is not wider than smallest width at top"). Sterling picked these from emulator sheets with unlit bars and 12-hour time on 2026-12-23. The lower lines run from the bar to the rim, so their ticks get longer as the circle widens.
 
 | Top tick (with x and 2x in the centre) | chalk bar width | gabbro bar width |
 |---|---|---|
-| 0 | **29 px (current)** | 58 px |
+| 0 | **29 px** | 58 px |
 | x | 24 px | 52 px |
-| 2x | 19 px | **46 px (current)** |
+| 2x | 19 px | **46 px** |
+
+Those widths are before the inner nub. Since 2026-12-23 each line also runs x from the bar toward the digits (`ROUND_NUB`; Sterling: "2 for both please!", from variants with no nub, a nub of x, a nub of 2x and a 2x space), which takes x from each bar: **chalk 24 px, gabbro 40 px** (current).
 
 Before 2026-12-22 the centre spaces were u/2 and u with a top tick of 0 (`ROUND_TOP_TICK_HALVES`): chalk 27 px, gabbro 56 px. Sterling's first rule (2026-10-14) asked for a one-unit top tick (chalk 15 px, too thin), then half a unit, then "maybe even zero units for the top bar".
 

@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Round: nubs by the digits (2026-12-23; internal v2.36)
+- **On round watches each graduation line now runs x past the bar's inner edge toward the digits**, with the x space after it, like the nubs on the rect faces. Bars are 24 px on the Time Round (were 29) and 40 on the Round 2 (were 46). Sterling: "2 for both please!", from five variants (no nub, a nub of x, a nub of 2x, a nub of 2x with a shorter Round 2 top tick, a 2x space).
+
 ### Round 2 top tick (2026-12-23; internal v2.35)
 - **On the Round 2 the top line now runs 12 px (2x) outside each bar**, so the bars are 46 px wide (were 58 in the build before). Sterling's final picks from the 12-hour sheets with unlit bars: "3 for low rect, 4 for high rect, 2 for round, 4 for round 2", so 144 px x 5, Time 2 x 7 and the Time Round's tick of 0 stay as they are.
 
