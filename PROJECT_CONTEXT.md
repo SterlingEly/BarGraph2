@@ -73,7 +73,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 8 | 2026-12-23 | v2.0 / v2.35 | `98b084f` | Round 2 top tick 2x (bars 46); other screens as build 7. |
 | 9 | 2026-12-23 | v2.0 / v2.36 | `c66c740` | Round: a nub of x on each line toward the digits (bars 24 px on Time Round, 40 on Round 2). |
 | 10 | 2026-12-23 | v2.0 / v2.37 | `eb67a89` | Digit boxes shifted by the glyphs' blank columns, so every space by the digits is exact (was 1 px off on 144 px minutes, Time 2 and round). |
-| 11 | 2026-12-23 | v2.0 / v2.38 | (this commit) | "Digits in the center" setting on rect watches, off by default (the mirrored layout). |
+| 11 | 2026-12-23 | v2.0 / v2.38 | `0f3802c` | "Digits in the center" setting on rect watches, off by default (the mirrored layout). |
 - Branch: `master`.
 
 ## Design intent
