@@ -25,6 +25,7 @@ Development captures, from the 2013 original to the October 2026 layouts, are in
 - "Show unfilled bars", off by default: the unfilled part of each bar in a dim color (on black-and-white watches, a sparse dot grid, one pixel in four)
 - "Show tips", off by default (color watches): the latest hour and minute at the top of each fill in a tip color, the same lighter shade as the digits
 - "Cut lines into filled bars", on by default (color watches): lines inside a filled bar are cut in the background color, the classic look; off keeps each line in its own color across the fill
+- "Digits in the center", off by default (rectangular watches): the numbers between the two bars, as on round watches, with the same spacing mirrored
 - On black-and-white watches: White on black or Black on white
 - The hour bar follows the watch's own 12/24-hour setting (Settings > Date & Time)
 - "Buzz on Bluetooth loss", on by default: a double buzz when the phone disconnects (never during Quiet Time), the same switch as Radium 2 and TallBoy

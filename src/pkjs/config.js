@@ -26,7 +26,8 @@ var DEFAULTS = {
   HourDimColor: '#550000', MinuteDimColor: '#005555', HourTipColor: '#ffaa55', MinuteTipColor: '#aaffff',
   InvertBW: false, ShowTrack: false, ShowTips: false,
   CutLines: true,  // lines inside a filled bar cut in the background color: the classic look
-  BtBuzz: true     // double-buzz when the phone disconnects (2026-12-10, same switch as Radium and TallBoy)
+  BtBuzz: true,    // double-buzz when the phone disconnects (2026-12-10, same switch as Radium and TallBoy)
+  DigitsCenter: false   // rect watches: digits between the bars, as on round (2026-12-23); off keeps them at the sides
 };
 
 // The color keys, in the order each preset lists them below.
@@ -180,7 +181,12 @@ function buildUrl(platform, current) {
   // place, on Radium and TallBoy. Every watch shows it.
   var alerts = K.section('Alerts', K.toggle('BtBuzz', 'Buzz on Bluetooth loss', s.BtBuzz)
     + K.note('Two short buzzes when your phone disconnects. Never during Quiet Time.'));
+  // Layout (rect watches only; round watches already have their digits in the center). Sterling, 2026-12-23.
+  var round = platform === 'chalk' || platform === 'gabbro';
+  var layout = round ? '' : K.section('Layout', K.toggle('DigitsCenter', 'Digits in the center', s.DigitsCenter)
+    + K.note('Puts the numbers between the two bars, as on round watches, with the same spacing mirrored.'));
   var body = K.header('Bar Graph', '2')
+    + layout
     + look
     + alerts;
   // No 12/24h switch here: the hour bar follows the watch's own setting (Settings > Date & Time), like every
@@ -198,7 +204,7 @@ function buildUrl(platform, current) {
   // the script early; writing "<" as \u003c keeps it a plain character inside the string (2026-12-09).
   var json = function (v) { return JSON.stringify(v).replace(/</g, '\\u003c'); };
   var script = 'var SAVED=' + json({ InvertBW: !!s.InvertBW, ShowTrack: !!s.ShowTrack, ShowTips: !!s.ShowTips,
-                                     CutLines: !!s.CutLines }) + ';'
+                                     CutLines: !!s.CutLines, DigitsCenter: !!s.DigitsCenter }) + ';'
     + 'var PRESETS=' + json(presets) + ',KEYS=' + json(KEYS_ORDER) + ';'
     + 'COLORS=' + json(colors) + ';'
     + 'CASCADE={TextAll:["DateColor","HourDigitColor","MinuteDigitColor"],DigitsAll:["HourDigitColor","MinuteDigitColor"],'
@@ -219,7 +225,8 @@ function buildUrl(platform, current) {
     +   'o.InvertBW=document.querySelector(\'input[name="inv"]\')?rad("inv")===1:SAVED.InvertBW;'
     +   'o.ShowTrack=has("ShowTrack")?!!tog("ShowTrack"):SAVED.ShowTrack;'
     +   'o.ShowTips=has("ShowTips")?!!tog("ShowTips"):SAVED.ShowTips;'
-    +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;o.BtBuzz=!!tog("BtBuzz");K.close(o);}'
+    +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;o.BtBuzz=!!tog("BtBuzz");'
+    +   'o.DigitsCenter=has("DigitsCenter")?!!tog("DigitsCenter"):SAVED.DigitsCenter;K.close(o);}'
     // Hide what the switches make irrelevant (Sterling, 2026-12-09: "options that are not relevant ... should be
     // hidden"): the Tips colors only with "Show tips" on, the Unfilled bars colors only with "Show unfilled bars" on.
     // Hidden colors keep their values and are still saved; a preset still sets them.

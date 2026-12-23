@@ -31,6 +31,7 @@
     "MinuteTipColor": 14,
     "CutLines": 15,
     "ShowTips": 16,
-    "BtBuzz": 17
+    "BtBuzz": 17,
+    "DigitsCenter": 18
   }
 }

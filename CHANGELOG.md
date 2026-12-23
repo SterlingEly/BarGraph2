@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### "Digits in the center" (2026-12-23; internal v2.38)
+- **New setting on rectangular watches, off by default:** "Digits in the center" puts the numbers between the two bars, as on round watches. Sterling's rule: the same spacing read from the center out ("The space between bars becomes the space between digits. The space from digit to nub is the same. The width of nub to bar is the same. The bar width is the same. The outer nub outside the bars is the same as the outer margins beyond the digits."). Measured in the emulator: 144 px is 12 | bar 29 | nub 10 | 5 | digits 11 | gap 10 | digits 11 | 5 | nub 10 | bar 29 | 12, and the Time 2 is the same with 14 | 44 | 14 | 7 | 14 | 14. Round watches don't show the switch.
+
 ### Digits placed by their ink (2026-12-23; internal v2.37)
 - **Every space next to the digits is now exact in pixels.** The digit glyphs carry blank columns (Gothic 14 Bold: one on the left; Gothic 18 Bold: one each side), which made the minute side of 144 px screens 1 px off (space 6 and margin 11 instead of 5 and 12) and every digit space on the Time 2 1 px wider than the rule (8 instead of 7, margins 13 instead of 14), with the same offsets on round. The digit boxes now shift by those blank columns (`LABEL_INK_L`, `LABEL_INK_R`). Measured after the change on all four screen shapes: margin u, space x, nub 2x and gaps 2x land exactly. Found while checking Sterling's mirrored-layout math ("hoping to confirm the math is all lining up").
 

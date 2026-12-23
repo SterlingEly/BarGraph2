@@ -223,6 +223,9 @@ typedef struct {
   bool   BtBuzz;                    // "Buzz on Bluetooth loss": double-buzz when the phone disconnects, as
                                     // Radium and TallBoy do (Sterling, 2026-12-10: "Let's give them all the same
                                     // double buzz on BT loss. (Maybe that should be an option?)"). Added 2026-12-10.
+  bool   DigitsCenter;              // "Digits in the center", rect watches: the round layout's arrangement, digits
+                                    // between the bars, by the same spacing read from the center out (see
+                                    // draw_rect). Off by default. Added 2026-12-23 (Sterling).
 } BarSettings;
 
 static BarSettings s_settings;
@@ -253,6 +256,7 @@ static void prv_default_settings(void) {
   s_settings.CutLines    = true;   // classic: lines inside a filled bar are cut in the background color
   s_settings.ShowTips    = false;  // classic look: no tip
   s_settings.BtBuzz      = true;   // buzz when the phone disconnects
+  s_settings.DigitsCenter = false; // digits at the sides, as in 2013
 }
 
 static void prv_save_settings(void) {
@@ -261,7 +265,8 @@ static void prv_save_settings(void) {
 
 // Defaults first, then whatever was saved; a missing key leaves the defaults.
 //
-// Only five stored sizes are read, one per layout this face has written: the current struct; the one
+// Only six stored sizes are read, one per layout this face has written: the current struct; the one
+// from before DigitsCenter was appended on 2026-12-23 (everything up to DigitsCenter); the one
 // from before BtBuzz was appended on 2026-12-10 (everything up to BtBuzz); the one
 // from before ShowTips was appended on 2026-12-09 (everything up to ShowTips); the one from before
 // CutLines was appended earlier that day (everything up to CutLines); and the one from before the two
@@ -273,7 +278,8 @@ static void prv_load_settings(void) {
   prv_default_settings();
   if (!persist_exists(SETTINGS_KEY)) return;
   int size = persist_get_size(SETTINGS_KEY);
-  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, BtBuzz)
+  if (size == (int)sizeof(s_settings) || size == (int)offsetof(BarSettings, DigitsCenter)
+      || size == (int)offsetof(BarSettings, BtBuzz)
       || size == (int)offsetof(BarSettings, ShowTips)
       || size == (int)offsetof(BarSettings, CutLines) || size == (int)offsetof(BarSettings, HourTip)) {
     persist_read_data(SETTINGS_KEY, &s_settings, size);
@@ -484,6 +490,16 @@ static void draw_bar_borders(GContext *ctx,
   if (right_nub) graphics_draw_line(ctx, GPoint(bx + bw, bar_top), GPoint(bx + bw + nub - 1, bar_top));
 }
 
+// One graduation line in the "Digits in the center" layout: from the screen edge across the bar to the end of the
+// nub by the digits, on each side. Rect only.
+static void prv_center_line(GContext *ctx, int ty, int w, int hx, int mx, int bw, int nub,
+                            GColor hcol, GColor mcol) {
+  graphics_context_set_stroke_color(ctx, hcol);
+  graphics_draw_line(ctx, GPoint(0, ty), GPoint(hx + bw + nub - 1, ty));
+  graphics_context_set_stroke_color(ctx, mcol);
+  graphics_draw_line(ctx, GPoint(mx - nub, ty), GPoint(w - 1, ty));
+}
+
 // ub_h is the unobstructed height: h at full screen, less while Quick View (the timeline peek)
 // covers the bottom of the screen.
 static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
@@ -502,6 +518,16 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   int center  = 2 * x + (w - fixed - 2 * bw);   // odd leftover pixel goes to the center gap
   int hx      = u + n + 3 * x;               // margin + number + space + nub
   int mx      = hx + bw + center;
+  // "Digits in the center" (Sterling, 2026-12-23): the same spacing read from the center out. The centre gap 2x
+  // between the bars becomes the gap between the two digit columns; then digits n, space x, nub 2x, and the bar
+  // where the margin and digits were; the lines run on to the screen edge (where the margin u was). So every span
+  // and the bar width are the same as the normal layout's, mirrored:
+  //   edge | line u | BAR | nub 2x | space x | number n | gap 2x | number n | space x | nub 2x | BAR | line u | edge
+  bool center_digits = s_settings.DigitsCenter;
+  if (center_digits) {
+    hx = u;
+    mx = w - u - bw;
+  }
 #if defined(PBL_PLATFORM_EMERY)
   // emery: hand-set vertical layout for the bigger fonts (locked 2026-10-11).
   int bar_bot = EMERY_BAR_BOT;
@@ -563,6 +589,11 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   int h_label_w = u + n;          // right edge of hour numbers = margin u + number n
   int m_label_x = mx + bw + 3 * x;   // left edge of minute numbers: past the nub and the space
   int m_label_w = w - m_label_x;
+  if (center_digits) {            // inside the bars, past each nub and space
+    h_label_w = hx + bw + 3 * x + n;
+    m_label_x = mx - 3 * x - n;
+    m_label_w = n + 8;
+  }
   int lh = LABEL_LH;
 
   // ---- 0. Unfilled track (only when it differs from the background) ----
@@ -581,6 +612,10 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
   for (int i = 1; i < 12; i++) {
     int ty = bar_bot - slot_h * i;
     if (!grads || ty < grad_top) continue;   // launch: not reached by the climb yet
+    if (center_digits) {                     // edge to bar to the nub by the digits, as one line each side
+      prv_center_line(ctx, ty, w, hx, mx, bw, nub, pal.hline, pal.mline);
+      continue;
+    }
     graphics_context_set_stroke_color(ctx, pal.hline);
     graphics_draw_line(ctx, GPoint(hx,           ty), GPoint(hx + bw - 1,           ty));
     graphics_draw_line(ctx, GPoint(hx - nub,     ty), GPoint(hx - 1,                ty));
@@ -591,8 +626,13 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
 
   // ---- 2. Top/bottom border lines ----
   // (Launch: the 00 line comes with the first step of the climb, the top line when the climb reaches it.)
-  draw_bar_borders(ctx, hx, bw, bar_top, bar_bot, true,  false, nub, pal.hline, grads, grad_top <= bar_top);
-  draw_bar_borders(ctx, mx, bw, bar_top, bar_bot, false, true,  nub, pal.mline, grads, grad_top <= bar_top);
+  if (center_digits) {
+    if (grads)                prv_center_line(ctx, bar_bot, w, hx, mx, bw, nub, pal.hline, pal.mline);
+    if (grad_top <= bar_top)  prv_center_line(ctx, bar_top, w, hx, mx, bw, nub, pal.hline, pal.mline);
+  } else {
+    draw_bar_borders(ctx, hx, bw, bar_top, bar_bot, true,  false, nub, pal.hline, grads, grad_top <= bar_top);
+    draw_bar_borders(ctx, mx, bw, bar_top, bar_bot, false, true,  nub, pal.mline, grads, grad_top <= bar_top);
+  }
 
   // ---- 3. Bar fills (cover the tick lines below the fill top; the line at the top stays, see prv_fill_bar) ----
   prv_fill_bar(ctx, pal.hlit, hx, bw, h_fill_top, bar_bot);
@@ -705,7 +745,7 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   Pal pal = prv_pal();
 
   int lh = LABEL_LH;
-  int u = UNIT_PX, n = NUM_PX;
+  int n = NUM_PX;   // round spacing uses ROUND_X, not the unit u (2026-12-22)
 
   // Vertical: hand-set per watch, see "Round layout" at the top.
   // chalk: slot 10, bars 120 tall from y 17. gabbro: slot 13, bars 156 from y 33.
@@ -937,6 +977,7 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
   prv_read_bool(iter,  MESSAGE_KEY_CutLines,         &s_settings.CutLines);
   prv_read_bool(iter,  MESSAGE_KEY_ShowTips,         &s_settings.ShowTips);
   prv_read_bool(iter,  MESSAGE_KEY_BtBuzz,           &s_settings.BtBuzz);
+  prv_read_bool(iter,  MESSAGE_KEY_DigitsCenter,     &s_settings.DigitsCenter);
   if (!prv_settings_equal(&before, &s_settings)) {
     prv_save_settings();
     layer_mark_dirty(s_canvas_layer);
