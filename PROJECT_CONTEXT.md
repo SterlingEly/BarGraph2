@@ -79,7 +79,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 14 | 2026-12-23 | v2.0 / v2.41 | `3f7214d` | Round 2 x 7, the Time 2's, so the two match span for span (top tick 5 px). |
 | 15 | 2026-12-23 | v2.0 / v2.42 | `1ca4c90` | Round date gap 2x (Time Round 10 px, Round 2 14 px); rect stays 1x. |
 | 16 | 2026-12-23 | v2.0 / v2.43 | `2b3d1b8` | Quick View holds the bar top still on every watch, with at least 1x from the 00 labels to the peek (Round 2's top no longer drops 4 px). |
-| 17 | 2026-12-23 | v2.0 / v2.44 | (this commit) | Housekeeping before the store: one drawing routine for both shapes (pixel-identical in the emulator), saved settings under a tidied struct (`SETTINGS_KEY` 3), docs aligned. |
+| 17 | 2026-12-23 | v2.0 / v2.44 | `0dee622` | Housekeeping before the store: one drawing routine for both shapes (pixel-identical in the emulator), saved settings under a tidied struct (`SETTINGS_KEY` 3), docs aligned. |
 - Branch: `master`.
 
 ## Design intent
