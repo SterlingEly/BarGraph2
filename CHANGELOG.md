@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Round 2 top tick (2026-12-23; internal v2.35)
+- **On the Round 2 the top line now runs 12 px (2x) outside each bar**, so the bars are 46 px wide (were 58 in the build before). Sterling's final picks from the 12-hour sheets with unlit bars: "3 for low rect, 4 for high rect, 2 for round, 4 for round 2", so 144 px x 5, Time 2 x 7 and the Time Round's tick of 0 stay as they are.
+
 ### Spacing picks (2026-12-23; internal v2.34)
 - **Sterling's picks from emulator comparisons with unlit bars and 12-hour time:** 144 px screens stay at x 5 (bars 29). The Time 2 goes to x 7: bars 44 px, lines and centre gap 14 ("Time2: x7"). Round watches drop the top line's outer tick to 0, so each bar's top corner meets the rim inset: bars 29 px on the Time Round and 58 on the Round 2 ("Round: v1"; on the Round 2 he was between 0 and 2x, which would be 46 px).
 

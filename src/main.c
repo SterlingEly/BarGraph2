@@ -96,7 +96,7 @@
   #define LABEL_FONT_KEY  FONT_KEY_GOTHIC_18_BOLD
   #define UNIT_PX         14   // layout unit u, px
   #define NUM_PX          14   // width of "00" in Gothic 18 Bold, px (measured in the simulator, 2026-10-14)
-  #define SPACE_PX         7   // spacing unit x (header): emery bars 44, lines and gap 14 (Sterling's pick of 5, 6, 7 on 2026-12-23); gabbro bars 58 at x 6 (ROUND_X)
+  #define SPACE_PX         7   // spacing unit x (header): emery bars 44, lines and gap 14 (Sterling's pick of 5, 6, 7 on 2026-12-23); gabbro bars 46 at x 6 (ROUND_X)
   #define DATE_FONT_KEY   FONT_KEY_LECO_26_BOLD_NUMBERS_AM_PM
   #define DATE_Y_ADJ       0
   #define LABEL_LH        22   // digit text box height, px (Gothic 18 line height plus room)
@@ -155,17 +155,18 @@
 // rule of 2026-12-22 ("if the space from the digits is 1x... the space between the bars is 2x"):
 //   ROUND_IN    x   between a bar and its digits
 //   ROUND_MID   2x  between the hour and minute digit columns
-//   ROUND_STUB  0   the top graduation line's outer tick (rim to bar): 0, so the bar's top outer corner meets the
-//                   rim inset, and the bar is never wider than the circle allows at its top
-// Bars: chalk 29 px, gabbro 58 px. Compared 2026-12-22/23 in the emulator with unlit bars and 12-hour time: top
-// ticks of x (chalk 24, gabbro 52) and 2x (chalk 19, gabbro 46). Sterling picked tick 0 on chalk ("v1") and was
-// between 0 and 2x on gabbro. Before, the spaces were u/2 and u with tick 0 (chalk 27, gabbro 56).
+//   ROUND_STUB      the top graduation line's outer tick (rim to bar), which sets the bar's outer edge:
+//                   0 on chalk (the bar's top outer corner meets the rim inset), 2x on gabbro
+// Bars: chalk 29 px, gabbro 46 px. Compared 2026-12-22/23 in the emulator with unlit bars and 12-hour time, top
+// ticks of 0, x and 2x on each (chalk 29 / 24 / 19, gabbro 58 / 52 / 46); Sterling's picks (2026-12-23): tick 0
+// on chalk, 2x on gabbro. Before, the spaces were u/2 and u with tick 0 (chalk 27, gabbro 56).
 #if defined(PBL_PLATFORM_GABBRO)
 #define ROUND_X     6
+#define ROUND_STUB  (2 * ROUND_X)
 #else
 #define ROUND_X     5
-#endif
 #define ROUND_STUB  0
+#endif
 #define ROUND_IN    ROUND_X
 #define ROUND_MID   (2 * ROUND_X)
 
