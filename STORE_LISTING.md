@@ -26,7 +26,8 @@ FEATURES:
 - 12-hour hour bar, or a 24-hour bar with a half-slot per hour (follows the watch's own 12/24h setting)
 - Full color model: 12 independent color slots (background, date, hour/minute digits, hour/minute tick lines, hour/minute lit and dim fills, hour/minute tips)
 - 32 color presets in four rows (Dark, Light, Color, Special), the same set as Radium 2, TallBoy and Monogram
-- Two optional switches: unfilled bars in a dim color, and tips that pick out the current hour and minute in a lighter shade of each bar
+- Two switches that go together: unfilled bars in a dim color, and tips that pick out the current hour and minute in a lighter shade of each bar (on by default on Time 2 and Round 2)
+- Optional "Digits in the center" layout on rectangular watches: the numbers between the bars, as on round watches
 - Hierarchical settings page: pick a preset, or open the palette picker and customize element by element
 - On B&W models, the same switch draws the empty part of each bar in gray (off = the original 2013 blank-track look)
 - Round layouts with the digits in a column between the bars

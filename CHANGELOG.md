@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Unfilled bars and tips on Time 2 and Round 2 (2026-12-23; internal v2.39)
+- **New defaults:** "Show unfilled bars" and "Show tips" now start on for Time 2 and Round 2, and stay off on every other watch. Sterling: "colored tips should generally be paired with unfilled bars, as one helps the readability of the other." Saved choices are kept. Mockups and store images show both on everywhere.
+
 ### "Digits in the center" (2026-12-23; internal v2.38)
 - **New setting on rectangular watches, off by default:** "Digits in the center" puts the numbers between the two bars, as on round watches. Sterling's rule: the same spacing read from the center out ("The space between bars becomes the space between digits. The space from digit to nub is the same. The width of nub to bar is the same. The bar width is the same. The outer nub outside the bars is the same as the outer margins beyond the digits."). Measured in the emulator: 144 px is 12 | bar 29 | nub 10 | 5 | digits 11 | gap 10 | digits 11 | 5 | nub 10 | bar 29 | 12, and the Time 2 is the same with 14 | 44 | 14 | 7 | 14 | 14. Round watches don't show the switch.
 

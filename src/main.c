@@ -237,6 +237,17 @@ static BarSettings s_settings;
 // dims and tips aren't drawn until someone turns it on, and a first install shows plain filled bars like the
 // original. Black and white watches ignore all twelve colors (see prv_pal()). These must match DEFAULTS in
 // src/pkjs/config.js.
+// Default for "Show unfilled bars" and "Show tips". The two go together: the tip reads as the top of the bar
+// only against the unfilled part, and the unfilled part reads as a bar best with the tip marking where the fill
+// ends. Sterling (2026-12-23): both on for Time 2 (emery) and Round 2 (gabbro), whose big screens have room for
+// them; both off on every other watch, the plain 2013 look. Previews and store images show both on everywhere.
+// src/pkjs/config.js trackTipsDefault() gives the settings page the same answer.
+#if defined(PBL_PLATFORM_EMERY) || defined(PBL_PLATFORM_GABBRO)
+  #define TRACK_TIPS_DEFAULT true
+#else
+  #define TRACK_TIPS_DEFAULT false
+#endif
+
 static void prv_default_settings(void) {
   s_settings.Background  = GColorBlack;
   s_settings.Date        = GColorWhite;
@@ -249,12 +260,12 @@ static void prv_default_settings(void) {
   s_settings.HourDim     = GColorBulgarianRose;  // #550000, shown only with "Show unfilled bars" on (ShowTrack)
   s_settings.MinuteDim   = GColorMidnightGreen;  // #005555
   s_settings.InvertBW    = false;
-  s_settings.ShowTrack   = false;   // classic look: no track, no tip
+  s_settings.ShowTrack   = TRACK_TIPS_DEFAULT;   // on for Time 2 and Round 2 only (see above)
   s_settings.Unused24h   = false;
   s_settings.HourTip     = GColorRajah;    // only with "Show tips" on (ShowTips); the digits' shade of each bar
   s_settings.MinuteTip   = GColorCeleste;
   s_settings.CutLines    = true;   // classic: lines inside a filled bar are cut in the background color
-  s_settings.ShowTips    = false;  // classic look: no tip
+  s_settings.ShowTips    = TRACK_TIPS_DEFAULT;   // paired with ShowTrack
   s_settings.BtBuzz      = true;   // buzz when the phone disconnects
   s_settings.DigitsCenter = false; // digits at the sides, as in 2013
 }

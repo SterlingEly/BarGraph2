@@ -108,6 +108,14 @@ var bad = page('basalt', { ShowTrack: 'false', BtBuzz: '0', InvertBW: 'false' })
 assert.ok(bad.indexOf('"ShowTrack":false') >= 0, 'a damaged ShowTrack shows as the default, off');
 assert.ok(bad.indexOf('"ShowTips":false') >= 0, 'tips do not follow a damaged ShowTrack');
 assert.ok(bad.indexOf('id="BtBuzz" checked') >= 0, 'a damaged BtBuzz shows as the default, on');
+// 2026-12-23: unfilled bars and tips default on for Time 2 and Round 2 only, and a saved value still wins.
+assert.ok(page('emery', {}).indexOf('"ShowTrack":true,"ShowTips":true') >= 0, 'Time 2 defaults both on');
+assert.ok(page('gabbro', {}).indexOf('"ShowTrack":true,"ShowTips":true') >= 0, 'Round 2 defaults both on');
+['basalt', 'chalk', 'diorite', 'flint', 'aplite'].forEach(function (p) {
+  assert.ok(page(p, {}).indexOf('"ShowTrack":false,"ShowTips":false') >= 0, p + ' defaults both off');
+});
+assert.ok(page('emery', { ShowTrack: false, ShowTips: false }).indexOf('"ShowTrack":false,"ShowTips":false') >= 0,
+  'a saved choice beats the Time 2 default');
 var good = page('basalt', { ShowTrack: 1, BtBuzz: 0 });
 assert.ok(good.indexOf('"ShowTrack":true') >= 0 && good.indexOf('"ShowTips":true') >= 0, 'the watch form 1 counts');
 assert.ok(good.indexOf('id="BtBuzz">') >= 0, 'the watch form 0 counts');

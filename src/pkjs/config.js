@@ -17,9 +17,9 @@ var K = require('./settings_kit');
 // Used for any key nothing has saved yet. The colors are the Fire & Ice preset as mapped below (red-orange
 // hours against cyan minutes, lighter digits, lines and tips), Bar Graph's color default since 2026-12-09 at Sterling's
 // word; before, it was Classic (white on black, the 2013 look), still offered as a preset. With "Show unfilled
-// bars" and "Show tips" off (ShowTrack and ShowTips, the defaults) the dims and tips are not drawn, so a first
-// install shows plain filled bars, as
-// the original did. Black & white watches ignore the colors. main.c prv_default_settings() holds the same values.
+// bars" and "Show tips" off (ShowTrack and ShowTips) the dims and tips are not drawn, so a first
+// install shows plain filled bars, as the original did. Those two switches default on for Time 2 and Round 2 only:
+// see trackTipsDefault() below. Black & white watches ignore the colors. main.c prv_default_settings() holds the same values.
 var DEFAULTS = {
   BackgroundColor: '#000000', DateColor: '#ffffff', HourDigitColor: '#ffaa55', MinuteDigitColor: '#aaffff',
   HourLineColor: '#ffaa55', MinuteLineColor: '#aaffff', HourLitColor: '#ff5500', MinuteLitColor: '#00ffff',
@@ -105,6 +105,13 @@ var PRESETS = K.THEMES.map(function(t, i) {
                                t.lH, t.lM, t.dH, t.dM, tipFor(hourDigit, t.lH, dark), tipFor(minuteDigit, t.lM, dark)] };
 });
 
+// "Show unfilled bars" and "Show tips" go together: the tip reads as the top of the bar only against the unfilled
+// part, and the unfilled part reads best with the tip marking the fill. Sterling (2026-12-23): both on by default for
+// Time 2 (emery) and Round 2 (gabbro), both off on every other watch. main.c TRACK_TIPS_DEFAULT says the same.
+function trackTipsDefault(platform) {
+  return platform === 'emery' || platform === 'gabbro';
+}
+
 function buildUrl(platform, current) {
   var color = K.isColor(platform);
   current = current || {};
@@ -114,10 +121,12 @@ function buildUrl(platform, current) {
   // with no change then turned it on for real (round 2 review: BG2-LUM2-01 / AR2-BAR-01).
   var isBool = function (v) { return v === true || v === false || v === 1 || v === 0; };
   var has = function (k) { return Object.prototype.hasOwnProperty.call(current, k); };
-  var s = {}, k;
-  for (k in DEFAULTS) {
-    if (typeof DEFAULTS[k] === 'boolean') s[k] = has(k) && isBool(current[k]) ? !!current[k] : DEFAULTS[k];
-    else s[k] = has(k) ? current[k] : DEFAULTS[k];
+  var s = {}, k, def = {};
+  for (k in DEFAULTS) def[k] = DEFAULTS[k];
+  def.ShowTrack = def.ShowTips = trackTipsDefault(platform);
+  for (k in def) {
+    if (typeof def[k] === 'boolean') s[k] = has(k) && isBool(current[k]) ? !!current[k] : def[k];
+    else s[k] = has(k) ? current[k] : def[k];
   }
   // Until 2026-12-09 one switch, "Track and tip" (ShowTrack), drew both the unfilled bars and the tips. Settings
   // saved before the split have no ShowTips, so it follows a valid saved ShowTrack and anyone who had both on keeps both.
