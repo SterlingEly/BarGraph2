@@ -168,6 +168,9 @@
 #define ROUND_STUB  0
 #endif
 #define ROUND_IN    ROUND_X
+#ifndef ROUND_NUB
+#define ROUND_NUB   0      // inner nub: each line runs this far from the bar toward the digits (0 = none)
+#endif
 #define ROUND_MID   (2 * ROUND_X)
 
 #if defined(PBL_ROUND)
@@ -673,7 +676,7 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
 // One graduation line: bar spans + outer tick out to the circle edge (inset 2px from the rim).
 // The hour half (left) and minute half (right) take their own line colors.
 // No line is drawn in the centre column, where the digits are.
-static void prv_round_line(GContext *ctx, int ty, int cx, int cy, int r, int hx, int mx, int bw,
+static void prv_round_line(GContext *ctx, int ty, int cx, int cy, int r, int hx, int mx, int bw, int nub,
                            GColor hcol, GColor mcol) {
   int dy = ty - cy;
   int chord = (dy*dy < r*r) ? prv_isqrt(r*r - dy*dy) : 0;   // half-width of the circle at this y
@@ -682,9 +685,11 @@ static void prv_round_line(GContext *ctx, int ty, int cx, int cy, int r, int hx,
   graphics_context_set_stroke_color(ctx, hcol);
   graphics_draw_line(ctx, GPoint(hx, ty), GPoint(hx + bw - 1, ty));
   if (lx < hx - 1)       graphics_draw_line(ctx, GPoint(lx, ty), GPoint(hx - 1, ty));
+  if (nub > 0)           graphics_draw_line(ctx, GPoint(hx + bw, ty), GPoint(hx + bw + nub - 1, ty));   // toward the digits
   graphics_context_set_stroke_color(ctx, mcol);
   graphics_draw_line(ctx, GPoint(mx, ty), GPoint(mx + bw - 1, ty));
   if (rx > mx + bw)      graphics_draw_line(ctx, GPoint(mx + bw, ty), GPoint(rx, ty));
+  if (nub > 0)           graphics_draw_line(ctx, GPoint(mx - nub, ty), GPoint(mx - 1, ty));             // toward the digits
 }
 
 // ub_h is the unobstructed height, as in draw_rect(): h at full screen, less while Quick View is up.
@@ -731,9 +736,9 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   int rim_l    = cx - chord_top + 2;               // same 2px rim inset as prv_round_line
   int hx       = rim_l + ROUND_STUB;
   int half_mid = ROUND_MID / 2;
-  int bw       = (cx - half_mid - n - ROUND_IN) - hx;  // inner edge of hour bar
+  int bw       = (cx - half_mid - n - ROUND_IN - ROUND_NUB) - hx;  // inner edge of hour bar
   if (bw < 4) bw = 4;                              // safety floor if the unit settings ever get too large
-  int mx       = cx + half_mid + n + ROUND_IN;
+  int mx       = cx + half_mid + n + ROUND_IN + ROUND_NUB;
 
   // Fill heights: same rules as draw_rect().
   int max_h  = show24 ? 24 : 12;
@@ -769,7 +774,7 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   for (int i = 0; i <= 12; i++) {
     int ty = bar_bot - slot_h * i;
     if (!grads || ty < grad_top) continue;   // launch: not reached by the climb yet
-    prv_round_line(ctx, ty, cx, cy, r, hx, mx, bw, pal.hline, pal.mline);
+    prv_round_line(ctx, ty, cx, cy, r, hx, mx, bw, ROUND_NUB, pal.hline, pal.mline);
   }
 
   // 2. Fills (the line at each fill top stays, see prv_fill_bar)
