@@ -76,7 +76,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 11 | 2026-12-23 | v2.0 / v2.38 | `0f3802c` | "Digits in the center" setting on rect watches, off by default (the mirrored layout). |
 | 12 | 2026-12-23 | v2.0 / v2.39 | `c68afa4` | "Show unfilled bars" and "Show tips" on by default for Time 2 and Round 2, off elsewhere. |
 | 13 | 2026-12-23 | v2.0 / v2.40 | `835fdef` | "Digits in the center" takes a 1x inner nub (outer line u+x); Round 2 bars 44 px with a 1x inner nub. |
-| 14 | 2026-12-23 | v2.0 / v2.41 | (this commit) | Round 2 x 7, the Time 2's, so the two match span for span (top tick 5 px). |
+| 14 | 2026-12-23 | v2.0 / v2.41 | `3f7214d` | Round 2 x 7, the Time 2's, so the two match span for span (top tick 5 px). |
 - Branch: `master`.
 
 ## Design intent
