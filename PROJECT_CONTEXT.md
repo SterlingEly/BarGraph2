@@ -68,7 +68,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 4 | 2026-12-22 | v2.0 / v2.31 | `5751fd1` | Unfilled bars on black and white are a sparse dot grid (darker); settings kit 9. |
 | 5 | 2026-12-22 | v2.0 / v2.32 | `9991af7` | Rect bar spacing: digits 1x, lines 2x, centre gap 2x (bars 29 px on 144 px screens, 48 on Time 2). |
 | 6 | 2026-12-22 | v2.0 / v2.33 | `63fbb1c` | Round spacing on the same rule: digits x, centre 2x, top tick x (bars 24 px on Time Round, 52 on Round 2). |
-| 7 | 2026-12-23 | v2.0 / v2.34 | (this commit) | Sterling's picks: Time 2 x 7 (bars 44), round top tick 0 (bars 29 on Time Round, 58 on Round 2). |
+| 7 | 2026-12-23 | v2.0 / v2.34 | `ff421a9` | Sterling's picks: Time 2 x 7 (bars 44), round top tick 0 (bars 29 on Time Round, 58 on Round 2). |
 - Branch: `master`.
 
 ## Design intent
