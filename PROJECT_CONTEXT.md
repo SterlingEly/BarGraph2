@@ -59,6 +59,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
 - **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.34** (2026-12-23, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing on the same rule; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
+- **Previews and mockups use 12-hour time** (Sterling, 2026-12-23: "I meant when you do proviews and mockups"): the face itself follows the watch's 12/24-hour setting and keeps doing so, but screenshots, comparison images and store art default to 12-hour. The emulator starts in 24-hour: run `pebble emu-time-format --format 12h` for each platform before shooting.
 
 | Build | Date | Public / internal | Commit | Notes |
 |---|---|---|---|---|
