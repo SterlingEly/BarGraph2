@@ -52,12 +52,12 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.41** (2026-12-23, Round 2 x 7 to match the Time 2; v2.40 earlier that day, 1x inner nub for "Digits in the center" and 44 px Round 2 bars; v2.39 earlier that day, unfilled bars and tips on by default for Time 2 and Round 2; v2.38 earlier that day, "Digits in the center"; v2.37 earlier that day, digits placed by their ink; v2.36 earlier that day, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
+- **Internal version v2.42** (2026-12-23, 2x date gap on round; v2.41 earlier that day, Round 2 x 7 to match the Time 2; v2.40 earlier that day, 1x inner nub for "Digits in the center" and 44 px Round 2 bars; v2.39 earlier that day, unfilled bars and tips on by default for Time 2 and Round 2; v2.38 earlier that day, "Digits in the center"; v2.37 earlier that day, digits placed by their ink; v2.36 earlier that day, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white; v2.30 earlier that day; v2.29 on 2026-12-21, v2.28 on 2026-12-04). Internal versions count development changes; the public release will be **2.0**, which is what `appinfo.json` says (`versionLabel 2.0`, `versionCode 2`).
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.41** (2026-12-23, Round 2 x 7 to match the Time 2; v2.40 earlier that day, 1x inner nub for "Digits in the center" and 44 px Round 2 bars; v2.39 earlier that day, unfilled bars and tips on by default for Time 2 and Round 2; v2.38 earlier that day, "Digits in the center" setting; v2.37 earlier that day, digits placed by their ink; v2.36 earlier that day, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing on the same rule; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.42** (2026-12-23, 2x date gap on round; v2.41 earlier that day, Round 2 x 7 to match the Time 2; v2.40 earlier that day, 1x inner nub for "Digits in the center" and 44 px Round 2 bars; v2.39 earlier that day, unfilled bars and tips on by default for Time 2 and Round 2; v2.38 earlier that day, "Digits in the center" setting; v2.37 earlier that day, digits placed by their ink; v2.36 earlier that day, round inner nub; v2.35 earlier that day, Round 2 top tick 2x; v2.34 earlier that day, Sterling's spacing picks; v2.33 on 2026-12-22, round spacing on the same rule; v2.32 earlier that day, bar spacing; v2.31 earlier that day, darker unfilled bars on black and white, settings kit 9; v2.30 earlier that day, settings kit 8; v2.29 on 2026-12-21; it was v2.28 before the December work was counted).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 - **Previews and mockups use 12-hour time** (Sterling, 2026-12-23: "I meant when you do proviews and mockups"): the face itself follows the watch's 12/24-hour setting and keeps doing so, but screenshots, comparison images and store art default to 12-hour. The emulator starts in 24-hour: run `pebble emu-time-format --format 12h` for each platform before shooting.
 
@@ -77,6 +77,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 12 | 2026-12-23 | v2.0 / v2.39 | `c68afa4` | "Show unfilled bars" and "Show tips" on by default for Time 2 and Round 2, off elsewhere. |
 | 13 | 2026-12-23 | v2.0 / v2.40 | `835fdef` | "Digits in the center" takes a 1x inner nub (outer line u+x); Round 2 bars 44 px with a 1x inner nub. |
 | 14 | 2026-12-23 | v2.0 / v2.41 | `3f7214d` | Round 2 x 7, the Time 2's, so the two match span for span (top tick 5 px). |
+| 15 | 2026-12-23 | v2.0 / v2.42 | (this commit) | Round date gap 2x (Time Round 10 px, Round 2 14 px); rect stays 1x. |
 - Branch: `master`.
 
 ## Design intent
@@ -247,17 +248,19 @@ Before v2.26 the round bars were 28 px on chalk (scaled by width on gabbro) with
 |---|---|---|---|---|
 | 144×168 | y 140 | 11 px | y 8 | y 144 + `DATE_Y_ADJ` (aplite/basalt/diorite 140, flint 144) |
 | emery | y 191 | 15 px | y 11 | y 196 |
-| chalk | y 137 | 10 px | y 17 | y 149 |
-| gabbro | y 189 | 13 px | y 33 | y 206 |
+| chalk | y 137 | 10 px | y 17 | y 145 (y 149 before 2026-12-23) |
+| gabbro | y 189 | 13 px | y 33 | y 201 (y 206 before 2026-12-23) |
 
 **Spacing rule (Sterling, 2026-12-17):** "top/bottom margins should be equal, with the rest going between date and graph", and that gap ideally "pretty much equivalent with the top and bottom margins". Measured on the ink with the widest date (`DEBUG_FIXED_DATE`), at the centre line on round screens, as top margin / graph-to-date gap / bottom margin:
 
-| Screens | Before (2026-12-17) | Now |
-|---|---|---|
-| 144×168 (all four) | 4 / 4 / 5 | 4 / 5 / 4 |
-| emery | 7 / 6 / 6 | 6 / 7 / 6 |
-| chalk | 13 / 9 / 18 | 13 / 14 / 13 |
-| gabbro | 23 / 7 / 33 | 28 / 19 / 28 |
+| Screens | Before (2026-12-17) | 2026-12-17 | Now (2026-12-23) |
+|---|---|---|---|
+| 144×168 (all four) | 4 / 4 / 5 | 4 / 5 / 4 | 4 / 5 / 4 |
+| emery | 7 / 6 / 6 | 6 / 7 / 6 | 6 / 7 / 6 |
+| chalk | 13 / 9 / 18 | 13 / 14 / 13 | 13 / 10 / 17 |
+| gabbro | 23 / 7 / 33 | 28 / 19 / 28 | 28 / 14 / 33 |
+
+**Date gap rule (Sterling, 2026-12-23):** the gap from the 00 labels to the date is **1x on rect** (5 px on 144 px, 7 on the Time 2; it already was, "seemingly by coincidence") and **2x on round** (10 px on the Time Round, 14 on Round 2), because the circle already gives round screens extra room above and below. It is close to splitting the difference between the old round gaps and the rect ones (Sterling: "split the difference nudge AND nearly give a 2x gap for round"). The widest dates now clear the curved edge by about 6 px at their bottom corners (6.5 on chalk, 6.2 on gabbro; they were 3 and 2.3). The widest, found by measuring every date: "MON MAY 01" (85 px, Gothic 18 Bold) on chalk and "WED MAR 02" / "WED MAR 28" (158 px, Leco 26) on gabbro.
 
 The gap runs from the bottom of the 00 labels to the top of the date (from the 00 line it is 4 px more on 144×168, 5 on the rest). On gabbro the widest date ("WED MAR 28", Leco 26) can't sit lower than 28 px from the bottom without its corners crossing the 2 px rim inset, so equal margins left no room for a bigger gap at 14 px slots; the slots went to 13 px (bars 156 tall instead of 168). The bars start lower there, where the circle is wider, so under the top tick rule (`ROUND_STUB`) they are a few pixels wider.
 

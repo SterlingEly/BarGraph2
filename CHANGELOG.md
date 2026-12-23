@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Round date gap 2x (2026-12-23; internal v2.42)
+- **The date moved up on round watches:** 4 px on the Time Round and 5 px on Round 2, so the gap from the 00 labels to the date is 2x (10 and 14 px). Rect watches keep their 1x gap. The widest dates now sit about 6 px from the curved edge (it was 2 to 3 px). Sterling: "Def go with the 2x date gap on round."
+
 ### Round 2 matches the Time 2 (2026-12-23; internal v2.41)
 - **Round 2's spacing unit is 7 px**, the Time 2's (was 6): 44 | 7 | 7 | digits | 14 | digits | 7 | 7 | 44, the same as the Time 2 with "Digits in the center". Sterling: "I like parity when reasonable." The top line's outer tick is now 5 px.
 

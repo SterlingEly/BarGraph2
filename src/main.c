@@ -110,7 +110,8 @@
   // gabbro vertical layout (see "Round layout" below): 23 / 7 / 33 px before 2026-12-17.
   #define ROUND_SLOT_H    13   // gabbro: px per slot (bars 156 tall; 14 before 2026-12-17)
   #define ROUND_BAR_TOP   33   // gabbro: y of the 12/60 line
-  #define ROUND_DATE_DY   17   // gabbro: date text box top, px below the 00 line
+  #define ROUND_DATE_DY   12   // gabbro: date text box top, px below the 00 line; puts the date ink 2x (14 px)
+                               // below the 00 labels (17 before 2026-12-23: 19 px)
   // emery: 6 px above the 12/60 labels, 7 px from the 00 labels to the date,
   // 6 px below the date (7 / 6 / 6 before 2026-12-17, when the bars moved up 1 px).
   #define EMERY_BAR_BOT  191   // emery: y of the 00 line
@@ -130,7 +131,8 @@
   // chalk vertical layout (see "Round layout" below): 13 / 9 / 18 px before 2026-12-17.
   #define ROUND_SLOT_H    10   // chalk: px per slot (bars 120 tall)
   #define ROUND_BAR_TOP   17   // chalk: y of the 12/60 line
-  #define ROUND_DATE_DY    9   // chalk: date text box top, px below the 00 line (before DATE_Y_ADJ)
+  #define ROUND_DATE_DY    5   // chalk: date text box top, px below the 00 line (before DATE_Y_ADJ); puts the date
+                               // ink 2x (10 px) below the 00 labels (9 before 2026-12-23: 14 px)
   #if defined(PBL_PLATFORM_FLINT)
     // flint: Leco 20 date. Layout locked on 2026-10-11.
     #define DATE_FONT_KEY FONT_KEY_LECO_20_BOLD_NUMBERS
@@ -150,14 +152,18 @@
 #endif
 
 // Round layout (chalk, gabbro)
-// Vertical: hand-set per watch (ROUND_SLOT_H, ROUND_BAR_TOP, ROUND_DATE_DY
-// above) to the spacing rule in the 144x168 notes: the margin above the
-// graph's top labels equals the margin below the date, measured at the
-// screen's centre line, and the rest goes between the 00 labels and the date.
-// chalk: 13 / 14 / 13 px. gabbro: 28 / 19 / 28 px. On gabbro the widest date
-// ("WED MAR 28" in Leco 26) cannot sit lower than 28 px from the bottom, or
-// its corners cross the 2 px rim inset, so the slots shrank from 14 to 13 px
-// to make room for the gap (at 14 px the gap could not grow at all).
+// Vertical: hand-set per watch (ROUND_SLOT_H, ROUND_BAR_TOP, ROUND_DATE_DY above).
+// Date gap rule (Sterling, 2026-12-23): the ink gap from the 00 labels to the
+// date is 1x on rect screens (5 px on 144 px, 7 on the Time 2, which they
+// already were) and 2x on round screens, where the circle already gives the
+// top and bottom extra room: chalk 10 px, gabbro 14 px. Measured at the
+// screen's centre line: chalk 13 above the labels / 10 gap / 17 below the
+// date; gabbro 28 / 14 / 33. The widest dates ("MON MAY 01" in Gothic 18 Bold
+// on chalk, "WED MAR 02" and "WED MAR 28" in Leco 26 on gabbro) clear the
+// curved edge by about 6 px at their bottom corners (3 and 2 px before).
+// History: from 2026-12-17 the margins above and below were equal (chalk
+// 13 / 14 / 13, gabbro 28 / 19 / 28), which put the widest gabbro date 2 px
+// from the edge; the gabbro slots shrank from 14 to 13 px for that layout.
 // Round spacing, in a unit x like the rect screens' (ROUND_X: 5 px on chalk, the same as the 144 px rect screens; 7 on gabbro, the same as the Time 2), following Sterling's
 // rule of 2026-12-22 ("if the space from the digits is 1x... the space between the bars is 2x"):
 //   ROUND_NUB   x   a nub on each line from the bar toward its digits (see below)
