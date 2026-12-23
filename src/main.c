@@ -106,6 +106,7 @@
   #define LABEL_DY         1   // lift the digit box so the digits' centre sits on the line, px
   #define LABEL_INK_L      1   // Gothic 18 Bold digits: blank columns left of the ink, px (measured 2026-12-23)
   #define LABEL_INK_R      1   // ... and right of it; the digit boxes are moved by these so every space counts ink
+  #define LABEL_INK_B      5   // ... and how far the 00 label's ink reaches below its line, px (measured 2026-12-23)
   #define ROUND_DATE_BOX  34   // gabbro: height reserved for the date under the bars, px
   // gabbro vertical layout (see "Round layout" below): 23 / 7 / 33 px before 2026-12-17.
   #define ROUND_SLOT_H    13   // gabbro: px per slot (bars 156 tall; 14 before 2026-12-17)
@@ -127,6 +128,7 @@
   #define LABEL_DY         1   // measured in the simulator: digit centres land exactly on the lines
   #define LABEL_INK_L      1   // Gothic 14 Bold digits: one blank column left of the ink (measured 2026-12-23)
   #define LABEL_INK_R      0   // ... and none right of it (see the note in the other branch)
+  #define LABEL_INK_B      4   // ... and how far the 00 label's ink reaches below its line, px
   #define ROUND_DATE_BOX  25   // chalk: height reserved for the date under the bars, px
   // chalk vertical layout (see "Round layout" below): 13 / 9 / 18 px before 2026-12-17.
   #define ROUND_SLOT_H    10   // chalk: px per slot (bars 120 tall)
@@ -568,15 +570,19 @@ static void draw_rect(GContext *ctx, int w, int h, int ub_h) {
 #endif
 
   // Quick View: rather than let the peek cover the bottom of the bars, squish them into the space
-  // above it. The bar tops stay where they are and the 12 slots shrink to fit between them and the
-  // peek, leaving the same margin below the bars as above. The date sits where the peek is, so it
+  // above it. The bar tops stay where they are and the 12 slots shrink to the largest whole size that
+  // leaves at least x between the 00 labels' ink and the peek, as TallBoy leaves one unit under its
+  // digits (Sterling, 2026-12-23: "ideally the top stays still and the bottom moves to compress to meet
+  // it", with "Yes, 1x" for the gap). Whole-pixel slots put the leftover in that gap: 10 px on 144 px
+  // screens and on the Time 2. Until then the bottom margin matched the top one, which gave the same
+  // result on these screens. The date sits where the peek is, so it
   // is not drawn. Shorter slots no longer leave room for a label on every line, so the labels
   // thin to every other line (see label_step below); the bar fills still move a slot per hour and
   // per five minutes, so the time reads the same.
   bool quick_view = ub_h < h - 6;   // a few pixels of slack so a 1 px change never triggers it
   if (quick_view) {
     int top = bar_bot - slot_h * 12;
-    slot_h  = (ub_h - 2 * top) / 12;   // bottom margin (ub_h - new bar_bot) equals top margin
+    slot_h  = (ub_h - x - LABEL_INK_B - top) / 12;   // at least x from the 00 labels' ink to the peek
     bar_bot = top + slot_h * 12;
     date_y  = h + 100;                 // below the screen, so the date is clipped away
   }
@@ -781,23 +787,21 @@ static void draw_round(GContext *ctx, int w, int h, int ub_h) {
   int bar_top = ROUND_BAR_TOP;
   int bar_bot = bar_top + bar_h;
   int date_y  = bar_bot + ROUND_DATE_DY + DATE_Y_ADJ;
-  int dgap    = (4 * h) / 180;   // Quick View only: gap kept under the 00 labels (4 px on chalk, scaled)
 
-  // Quick View: the same squish as draw_rect(). The 12 slots shrink to fit between the full-screen
-  // bar top and the peek, the date is hidden and the labels thin to every other line. Below the
-  // bars there is only room for the "00" labels (centred on the bottom line, so half a label hangs
-  // below it) plus the usual bars-to-date gap: a margin as tall as the top one looked too loose
-  // (Sterling, 2026-12-04). The bars sit on that gap, so the pixels lost to whole-pixel slots go
-  // above them; the bar widths still come from the full-screen top (width_top), so they do not
-  // change. Before 2026-12-04 the peek covered the round face.
+  // Quick View: the same squish as draw_rect(). The bar top stays where it is at full screen and the
+  // 12 slots shrink to the largest whole size that leaves at least ROUND_X between the 00 labels' ink
+  // and the peek (Sterling, 2026-12-23, as on TallBoy); the date is hidden and the labels thin to every
+  // other line. Whole-pixel slots put the leftover in that gap (15 px on Round 2). The bar widths come
+  // from the full-screen top (width_top), so they do not change either. Until 2026-12-23 the bars sat
+  // on the peek and the leftover went above them, so the top dropped 4 px on Round 2; before
+  // 2026-12-04 the peek covered the round face.
   int width_top = bar_top;
   bool quick_view = ub_h < h - 6;   // a few pixels of slack so a 1 px change never triggers it
   if (quick_view) {
-    slot_h  = (ub_h - dgap - lh / 2 - bar_top) / 12;
+    slot_h  = (ub_h - ROUND_X - LABEL_INK_B - bar_top) / 12;   // at least x from the 00 labels to the peek
     if (slot_h < 2) slot_h = 2;
     bar_h   = slot_h * 12;
-    bar_bot = ub_h - dgap - lh / 2;
-    bar_top = bar_bot - bar_h;
+    bar_bot = bar_top + bar_h;
     date_y  = h + 100;                 // below the screen, so the date is clipped away
   }
   int label_step = quick_view ? 2 : 1;

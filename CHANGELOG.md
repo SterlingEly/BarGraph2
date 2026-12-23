@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Quick View holds the top still (2026-12-23; internal v2.43)
+- **The graph's top no longer moves when Quick View comes up:** only the bottom rises, leaving at least 1x between the 00 labels and the peek, as TallBoy does with its digits. Rect watches look the same as before (10 px gap); on Round 2 the top used to drop 4 px and now stays put (15 px gap). Sterling: "Yes, 1x".
+
 ### Round date gap 2x (2026-12-23; internal v2.42)
 - **The date moved up on round watches:** 4 px on the Time Round and 5 px on Round 2, so the gap from the 00 labels to the date is 2x (10 and 14 px). Rect watches keep their 1x gap. The widest dates now sit about 6 px from the curved edge (it was 2 to 3 px). Sterling: "Def go with the 2x date gap on round."
 
