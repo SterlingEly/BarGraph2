@@ -18,6 +18,8 @@
 // saved value may linger on the phone, but toMessage() sends only the keys below, so it never reaches the watch.
 // ============================================================
 var buildUrl = require('./config').buildUrl;
+// The conversion to the watch's values (message.js), shared with the settings page's live preview.
+var Msg = require('./message');
 
 // localStorage key for the saved settings object (JSON).
 var STORE = 'bg2_settings';
@@ -77,18 +79,14 @@ function merge(base, incoming) {
   return out;
 }
 
-// Settings object -> AppMessage dictionary. Only well-formed values are
-// sent; anything else is left out, and the watch keeps its current value for
-// a missing key.
+// Settings object -> AppMessage dictionary. Only well-formed values of the
+// keys above are sent; anything else is left out, and the watch keeps its
+// current value for a missing key. The conversion itself is message.js's.
 function toMessage(s) {
-  var m = {}, i;
-  for (i = 0; i < COLOR_KEYS.length; i++) {
-    if (isColor(s[COLOR_KEYS[i]])) m[COLOR_KEYS[i]] = parseInt(s[COLOR_KEYS[i]].slice(1), 16);
-  }
-  for (i = 0; i < BOOL_KEYS.length; i++) {
-    if (has(s, BOOL_KEYS[i]) && isBool(s[BOOL_KEYS[i]])) m[BOOL_KEYS[i]] = s[BOOL_KEYS[i]] ? 1 : 0;
-  }
-  return m;
+  var t = {}, i;
+  for (i = 0; i < COLOR_KEYS.length; i++) if (isColor(s[COLOR_KEYS[i]])) t[COLOR_KEYS[i]] = s[COLOR_KEYS[i]];
+  for (i = 0; i < BOOL_KEYS.length; i++) if (has(s, BOOL_KEYS[i]) && isBool(s[BOOL_KEYS[i]])) t[BOOL_KEYS[i]] = !!s[BOOL_KEYS[i]];
+  return Msg.settingsMessage(t);
 }
 
 function send(s) {

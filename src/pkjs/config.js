@@ -13,6 +13,7 @@
 // index.js turns it into the AppMessage keys in appinfo.json.
 // ============================================================
 var K = require('./settings_kit');
+var Preview = require('./preview');   // the live preview at the top of the page
 
 // Used for any key nothing has saved yet; main.c prv_default_settings() holds the same values. The colors are the
 // Fire & Ice preset as mapped below (red-orange hours against cyan minutes, lighter digits, lines and tips), the
@@ -188,7 +189,11 @@ function buildUrl(platform, current) {
   var round = platform === 'chalk' || platform === 'gabbro';
   var layout = round ? '' : K.section('Layout', K.toggle('DigitsCenter', 'Digits in the center', s.DigitsCenter)
     + K.note('Puts the numbers between the two bars, spaced as on round watches.'));
+  // The live preview (preview.js): the face drawn by its own code, pinned at the top of the page. Only watches with a
+  // preview build get one; the rest of the page is the same either way.
+  var pv = Preview.previewParts(platform);
   var body = K.header('Bar Graph', '2')
+    + (pv ? pv.html : '')
     + layout
     + look
     + alerts;
@@ -224,12 +229,14 @@ function buildUrl(platform, current) {
     +   'K.split("UnfilledAll",c.HourDimColor,c.MinuteDimColor);K.split("LinesAll",c.HourLineColor,c.MinuteLineColor);}'
     + 'function applyPreset(i){for(var j=0;j<KEYS.length;j++)COLORS[KEYS[j]]=PRESETS[i][j];K.paintAll();}'
     + 'function has(id){return !!document.getElementById(id);}'
-    + 'function save(){var o={},k;for(k in COLORS)o[k]=COLORS[k];'
+    // collect() reads the page into the settings object; Save sends it, and the live preview draws it.
+    + 'function collect(){var o={},k;for(k in COLORS)o[k]=COLORS[k];'
     +   'o.InvertBW=document.querySelector(\'input[name="inv"]\')?rad("inv")===1:SAVED.InvertBW;'
     +   'o.ShowTrack=has("ShowTrack")?!!tog("ShowTrack"):SAVED.ShowTrack;'
     +   'o.ShowTips=has("ShowTips")?!!tog("ShowTips"):SAVED.ShowTips;'
     +   'o.CutLines=has("CutLines")?!!tog("CutLines"):SAVED.CutLines;o.BtBuzz=!!tog("BtBuzz");'
-    +   'o.DigitsCenter=has("DigitsCenter")?!!tog("DigitsCenter"):SAVED.DigitsCenter;K.close(o);}'
+    +   'o.DigitsCenter=has("DigitsCenter")?!!tog("DigitsCenter"):SAVED.DigitsCenter;return o;}'
+    + 'function save(){K.close(collect());}'
     // Hide what the switches make irrelevant (Sterling, 2026-12-09: "options that are not relevant ... should be
     // hidden"): the Tips colors only with "Show tips" on, the Unfilled bars colors only with "Show unfilled bars" on.
     // Hidden colors keep their values and are still saved; a preset still sets them.
@@ -238,7 +245,8 @@ function buildUrl(platform, current) {
     +   'vis("fd-tips",t);vis("kd-tips",t);vis("fd-unfilled",u);vis("kd-unfilled",u);}'
     + 'Array.prototype.forEach.call(document.querySelectorAll("#ShowTips,#ShowTrack"),'
     +   'function(e){e.addEventListener("change",relevance);});'
-    + 'relevance();K.paintAll();';
+    + 'relevance();K.paintAll();'
+    + (pv ? pv.script : '');
 
   return K.dataUrl(K.page({
     title: 'Bar Graph 2',
@@ -247,7 +255,8 @@ function buildUrl(platform, current) {
     theme: { accent: '#22aa88', ink: '#000000',   // black ink: 7:1 on this teal (white was under 3:1)
              css: 'h1{font-weight:800}'
                 + 'h1:after{content:"";display:block;width:64px;height:6px;margin:6px 0 8px;'
-                + 'background:linear-gradient(90deg,#22aa88 46%,transparent 46%,transparent 54%,#22aa88 54%)}' },
+                + 'background:linear-gradient(90deg,#22aa88 46%,transparent 46%,transparent 54%,#22aa88 54%)}'
+                + (pv ? pv.css : '') },
     body: body,
     script: script,
     colors: color

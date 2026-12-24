@@ -23,6 +23,7 @@ Development captures, from the 2013 original to the October 2026 layouts, are in
 - Twelve color settings on color watches (background, date, and for each bar its digits, lines, fill, tip and unfilled part), set one by one or by group from a 64-color palette
 - "Show unfilled bars" and "Show tips", a pair: the empty part of each bar in a dim color, and the latest hour and minute marked at the top of each fill. On by default on the Time 2 and Round 2, off on other watches. Black-and-white watches show the unfilled part as a fine gray dot grid and have no tips
 - "Cut lines into filled bars", on by default (color watches): lines inside a fill are cut in the background color, the classic look; off keeps each line in its own color
+- A live preview at the top of the settings page: the face drawn by its own code, redrawn as you change colors and switches (sample data; see `tools/preview/README.md`)
 - "Digits in the center", off by default (rectangular watches): the numbers between the bars, as on round watches, with the same bar width
 - White on black or black on white on black-and-white watches
 - "Buzz on Bluetooth loss", on by default: a double buzz when the phone disconnects, never during Quiet Time (the same switch as Radium 2 and TallBoy)

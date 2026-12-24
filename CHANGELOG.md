@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Live preview on the settings page (2026-12-24; internal v2.45; preview, not on master)
+- **The settings page now shows the face at the top and redraws it as you change things**, as TallBoy's does (Sterling: "we should roll out live config to all faces"). The preview is Bar Graph's own `src/main.c` built as WebAssembly with a small stand-in for the SDK (`tools/preview/`, shared with TallBoy and Radium), so it is the watch's own bars, ticks and text, at 8:40 on Wed Sep 30, labelled as sample data. It stays pinned at the top on black, with a button for 1:1 pixels or half size. All seven watches; each build is about 36 KB in the app (gzipped), and the page carries only its own watch's.
+- `src/pkjs/message.js`: the conversion to the watch's values (colors as 0xRRGGBB, switches as 1 or 0), shared by `index.js` (which still sends only the keys it knows) and the preview. `config.js`: `save()` is split into `collect()` and `save()`.
+
 ### Housekeeping before the store (2026-12-23; internal v2.44)
 - **One drawing routine for every watch:** the rect and round layouts each work out where everything sits (`prv_geo_rect()`, `prv_geo_round()`), and `prv_draw_face()` draws the face for both; only the graduation line itself differs by shape. About 200 fewer lines, the palette resolved once a frame instead of twice, and the emulator screenshots of all seven platforms (12h, 24h, Quick View, both layouts) are pixel for pixel the same as before.
 - **Saved settings tidied:** the struct no longer carries the retired 24-hour byte, the fields are grouped (colors, then switches), and it is saved under a new key (3). Settings from a development build (key 2) are deleted at start; the phone resends its saved copy when the face starts, so nothing is lost while the phone is connected. The page no longer copies an old "Show unfilled bars" into "Show tips" for settings from before the two were split.

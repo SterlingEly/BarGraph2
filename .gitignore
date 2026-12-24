@@ -2,3 +2,5 @@
 # Ignore build generated files
 build
 .lock-waf_*
+tools/preview/fonts.inc
+tools/preview/*.wasm

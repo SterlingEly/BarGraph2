@@ -21,7 +21,8 @@ function load(stored) {
   var sandbox = {
     console: { log: function () {} },
     // config.js only builds the page URL; a stub that echoes its inputs is enough.
-    require: function () {
+    require: function (name) {
+      if (name === './message') return require('../src/pkjs/message.js');
       return { buildUrl: function (p, s) { return JSON.stringify({ platform: p, settings: s }); } };
     },
     localStorage: {

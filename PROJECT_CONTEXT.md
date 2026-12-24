@@ -52,12 +52,12 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
 - **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.44** (2026-12-23, the housekeeping pass before the store). Every internal version and test build is in the build table below and in `CHANGELOG.md`.
+- **Internal version v2.45** (2026-12-24, live preview on the settings page; preview branch until Sterling's go; v2.44 on 2026-12-23, the housekeeping pass before the store). Every internal version and test build is in the build table below and in `CHANGELOG.md`.
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.44**.
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.45**.
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 - **Previews and mockups use 12-hour time** (Sterling, 2026-12-23: "I meant when you do proviews and mockups"): the face itself follows the watch's 12/24-hour setting and keeps doing so, but screenshots, comparison images and store art default to 12-hour. The emulator starts in 24-hour: run `pebble emu-time-format --format 12h` for each platform before shooting.
 
@@ -80,6 +80,7 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 | 15 | 2026-12-23 | v2.0 / v2.42 | `1ca4c90` | Round date gap 2x (Time Round 10 px, Round 2 14 px); rect stays 1x. |
 | 16 | 2026-12-23 | v2.0 / v2.43 | `2b3d1b8` | Quick View holds the bar top still on every watch, with at least 1x from the 00 labels to the peek (Round 2's top no longer drops 4 px). |
 | 17 | 2026-12-23 | v2.0 / v2.44 | `0dee622` | Housekeeping before the store: one drawing routine for both shapes (pixel-identical in the emulator), saved settings under a tidied struct (`SETTINGS_KEY` 3), docs aligned. |
+| 18 | 2026-12-24 | v2.0 / v2.45 | (this commit) | Preview: live preview at the top of the settings page, all seven watches (tools/preview, shared with TallBoy and Radium). Side branch. |
 - Branch: `master`.
 
 ## Design intent
