@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Preview kit kept in step (2026-12-25; no version change)
+- The shared preview files (`tools/preview/shim.c`, `src/pkjs/preview.js`) match TallBoy's and Radium's again: clear sample weather and a log of drawn strings for tests. Bar Graph draws no weather, so its preview looks the same; no new build.
+
 ### Live preview on the settings page (2026-12-24; internal v2.45; preview, not on master)
 - **The settings page now shows the face at the top and redraws it as you change things**, as TallBoy's does (Sterling: "we should roll out live config to all faces"). The preview is Bar Graph's own `src/main.c` built as WebAssembly with a small stand-in for the SDK (`tools/preview/`, shared with TallBoy and Radium), so it is the watch's own bars, ticks and text, at 8:40 on Wed Sep 30, labelled as sample data. It stays pinned at the top on black, with a button for 1:1 pixels or half size. All seven watches; each build is about 36 KB in the app (gzipped), and the page carries only its own watch's.
 - `src/pkjs/message.js`: the conversion to the watch's values (colors as 0xRRGGBB, switches as 1 or 0), shared by `index.js` (which still sends only the keys it knows) and the preview. `config.js`: `save()` is split into `collect()` and `save()`.
