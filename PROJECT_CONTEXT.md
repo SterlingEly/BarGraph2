@@ -100,7 +100,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | 17 | 2026-12-23 | v2.0 / v2.44 | `0dee622` | Housekeeping before the store: one drawing routine for both shapes (pixel-identical in the emulator), saved settings under a tidied struct (`SETTINGS_KEY` 3), docs aligned. |
 | 18 | 2026-12-24 | v2.0 / v2.45 | `d4317bc` | Preview: live preview at the top of the settings page, all seven watches (tools/preview, shared with TallBoy and Radium). Side branch. |
 | 19 | 2026-12-28 | v2.0 / v2.46 | `f1a7719` | Preview: launch climb 0–0.75 s, bars 0.5–1.25 s (was 0–0.5 and 0.3–1.1 s). Side branch; build 17 stays the store candidate. |
-| 20 | 2026-12-28 | v2.0 / v2.47 | (this commit) | Preview: gentler launch ease-out (quadratic), no stall before the landing. Side branch; build 17 stays the store candidate. |
+| 20 | 2026-12-28 | v2.0 / v2.47 | `11d4ebc` | Preview: gentler launch ease-out (quadratic), no stall before the landing. Side branch; build 17 stays the store candidate. |
 - Branch: `master`.
 
 ## Design intent
