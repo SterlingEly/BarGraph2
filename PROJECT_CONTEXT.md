@@ -12,6 +12,24 @@ The original Bar Graph was designed by Sterling Ely in 2013 and implemented by C
 
 ---
 
+## Timeline and predecessors
+
+Sterling Ely is Bar Graph's designer, from the 2013 original on. Main milestones (the full dated timeline, with sources, is in `docs/timeline.md`; the README's "History and credits" has the same list):
+
+| When | What |
+|---|---|
+| April 2013 (day unknown, on or before the 24th) | Sterling posts the design on the Pebble forums (thread 4872) and draws the face's background. |
+| 24–25 April 2013 | Cameron MacFarland (distantcam) has it running (screenshot dated Wed, Apr 24) and commits it to [distantcam/pebble](https://github.com/distantcam/pebble/tree/master/bargraph) ("From a design by Sterling B Ely on the pebble forums"). |
+| 2 August 2013 | Moved to [distantcam/Watchface-BarGraph](https://github.com/distantcam/Watchface-BarGraph), which this repository forks. |
+| 20 February 2014 | SDK 2.0 port and Pebble App Store listing. |
+| 5 March 2014 | v2.1.1, configurable invert; Cameron's last update. |
+| 7 March – 7 April 2026 | Bar Graph 2: fork, first rebuild (March 8), rewritten to the 2013 face (April 1), 144×168 geometry locked (April 7). |
+| 11 October 2026 | All platforms' layouts approved; color model and 32-preset settings page. |
+| December 2026 | Own app ID, shared presets, launch animation, phone installs, builds 1–18, store screenshots and banners, live preview. |
+| not yet | First store release (planned v2.0). |
+
+The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) · [Rebble App Store](https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5). The store listing thanks Cameron and links it.
+
 ## Current state and next steps (2026-12-23)
 
 > **Live.** Start here when continuing the face.

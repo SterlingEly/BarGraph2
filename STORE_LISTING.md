@@ -38,11 +38,11 @@ PLATFORMS:
 Pebble Classic/Steel · Pebble Time/Steel · Pebble Time Round · Pebble 2 · Pebble Time 2 · Pebble 2 Duo · Pebble Round 2
 
 ---
-2013: Original Bar Graph design by Sterling Ely
-2013–2014: Implementation by Cameron MacFarland (distantcam)
+2013: Bar Graph designed by Sterling Ely
+2013: Original built by Cameron MacFarland (distantcam); on the store from 2014
 2026: Bar Graph 2 rebuilt and expanded by Sterling Ely & Claude (Anthropic)
 
-The original Bar Graph (2014) is still on the store: https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5
+Thanks to Cameron MacFarland for building the original Bar Graph from my design. It's still on the store: https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5 (Rebble: https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5)
 
 Feedback is appreciated: please hit me up at @sterlingely on Twitter/X with any bugs or feature requests!
 
