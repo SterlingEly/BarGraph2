@@ -401,13 +401,15 @@ static time_t    s_launch_sec0  = 0;       // when the launch started (seconds a
 static uint16_t  s_launch_ms0   = 0;
 static AppTimer *s_launch_timer = NULL;
 
-// Cubic ease-out, 1 - (1 - x)^3: fast at first, landing gently. x and result in 0..1000; every product stays
-// under 2^31 (1000^2 at most), so it's safe on the watch's 32-bit math.
+// Quadratic ease-out, 1 - (1 - x)^2: fast at first, landing gently. x and result in 0..1000; every product stays
+// under 2^31 (1000^2 at most), so it's safe on the watch's 32-bit math. Until 2026-12-28 this was the cubic
+// 1 - (1 - x)^3, whose last stretch barely moved, so the launch seemed to stall just before it landed (Sterling, on
+// Radium's launch, which shares the curve: "the slowdown curve may be too slow at the end… it's probably universal").
 static int prv_ease_out(int x) {
   if (x <= 0) return 0;
   if (x >= 1000) return 1000;
   int u = 1000 - x;
-  return 1000 - (u * u / 1000) * u / 1000;
+  return 1000 - u * u / 1000;
 }
 
 // Progress of a motion that starts at t0 ms and lasts len ms, eased, at the current launch time.

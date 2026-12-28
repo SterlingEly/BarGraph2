@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Preview: a gentler landing (2026-12-28; internal v2.47; preview, not on master)
+- **The launch's curve is a gentler ease-out** (quadratic, was cubic), so the bars keep moving to the end instead of seeming to stall just before they land. Sterling, on Radium's launch, which shares the curve: "the slowdown curve may be too slow at the end… it's probably universal".
+
 ### Preview: a longer, less overlapped launch (2026-12-28; internal v2.46; preview, not on master)
 - **The graduations climb for 0.75 s, and the bars rise from 0.5 to 1.25 s** (was 0.5 s, and 0.3 to 1.1 s). Sterling, comparing mockups of Bar Graph and Radium each way, picked staggered for both, then: "make each even longer and overlap less… maybe something like .75 sec each with .25 sec overlap". Radium's launch now uses the same timing after its 0.1 s hold.
 

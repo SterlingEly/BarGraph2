@@ -33,7 +33,7 @@ The full dated history of Bar Graph, from Sterling Ely's 2013 design to Bar Grap
 | 22–23 December 2026 | Builds 3–17: settings kit 8 and 9, unit-grid spacing on rect and round, "Digits in the center", Quick View holding the bar tops still, and a housekeeping pass before the store (build 17). Store screenshots and GIFs made from build 17. |
 | 24 December 2026 | Build 18 (preview): a live preview of the face at the top of the settings page, for all seven watches. |
 | 25 December 2026 | Store banners made for all seven watches. |
-| 28 December 2026 | Build 19 (preview): a longer, less overlapped launch, the climb 0–0.75 s and the bars 0.5–1.25 s, shared with Radium. |
+| 28 December 2026 | Builds 19–20 (previews): a longer, less overlapped launch, the climb 0–0.75 s and the bars 0.5–1.25 s, on a gentler ease-out, shared with Radium. |
 | not yet | First store release of Bar Graph 2 (planned as v2.0). |
 
 Build-by-build detail is in [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md) (build table and version history) and [CHANGELOG.md](../CHANGELOG.md).
