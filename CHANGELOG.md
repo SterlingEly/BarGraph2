@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Preview: a longer, less overlapped launch (2026-12-28; internal v2.46; preview, not on master)
+- **The graduations climb for 0.75 s, and the bars rise from 0.5 to 1.25 s** (was 0.5 s, and 0.3 to 1.1 s). Sterling, comparing mockups of Bar Graph and Radium each way, picked staggered for both, then: "make each even longer and overlap less… maybe something like .75 sec each with .25 sec overlap". Radium's launch now uses the same timing after its 0.1 s hold.
+
 ### Preview kit kept in step (2026-12-25; no version change)
 - The shared preview files (`tools/preview/shim.c`, `src/pkjs/preview.js`) match TallBoy's and Radium's again: clear sample weather and a log of drawn strings for tests. Bar Graph draws no weather, so its preview looks the same; no new build.
 

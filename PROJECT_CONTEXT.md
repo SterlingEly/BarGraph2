@@ -75,7 +75,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.45**.
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.46** (2026-12-28, longer staggered launch, preview).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 - **Previews and mockups use 12-hour time** (Sterling, 2026-12-23: "I meant when you do proviews and mockups"): the face itself follows the watch's 12/24-hour setting and keeps doing so, but screenshots, comparison images and store art default to 12-hour. The emulator starts in 24-hour: run `pebble emu-time-format --format 12h` for each platform before shooting.
 
@@ -99,6 +99,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | 16 | 2026-12-23 | v2.0 / v2.43 | `2b3d1b8` | Quick View holds the bar top still on every watch, with at least 1x from the 00 labels to the peek (Round 2's top no longer drops 4 px). |
 | 17 | 2026-12-23 | v2.0 / v2.44 | `0dee622` | Housekeeping before the store: one drawing routine for both shapes (pixel-identical in the emulator), saved settings under a tidied struct (`SETTINGS_KEY` 3), docs aligned. |
 | 18 | 2026-12-24 | v2.0 / v2.45 | `d4317bc` | Preview: live preview at the top of the settings page, all seven watches (tools/preview, shared with TallBoy and Radium). Side branch. |
+| 19 | 2026-12-28 | v2.0 / v2.46 | (this commit) | Preview: launch climb 0–0.75 s, bars 0.5–1.25 s (was 0–0.5 and 0.3–1.1 s). Side branch; build 17 stays the store candidate. |
 - Branch: `master`.
 
 ## Design intent
@@ -199,7 +200,7 @@ One full-screen layer; `draw_layer()` clears to the background color, works out 
 5. **24-hour mode:** extra half-slot lines in the hour fill (same cut color), so each of the 24 hours shows as its own block.
 6. **Digits**, then **the date**.
 
-**Launch animation (2026-12-10).** For 1.1 s after the window loads, `prv_launch_frame()` hands both layouts two progress values (0–1000): `scale`, which raises the graduations, labels and unfilled track from the 00 line over 500 ms (ease-out cubic), and `fill`, which raises both fills from 300 ms over 800 ms. Lines and labels above the climbing scale are skipped, the top border appears only when the climb reaches it, and each tip keeps its finished height while riding the top of its rising fill (`prv_launch_tip_bottom()`). An `AppTimer` steps every 33 ms and places each frame by elapsed real time, as in Radium's launch, so a slow draw drops frames rather than stretching the animation. Outside the launch both values are 1000 and the face draws as before. `DEBUG_LAUNCH_TAP 1` makes each tap advance one 33 ms frame, for emulator frame captures; it must be 0 in a release.
+**Launch animation (2026-12-10; timing 2026-12-28).** For 1.25 s after the window loads, `prv_launch_frame()` hands both layouts two progress values (0–1000): `scale`, which raises the graduations, labels and unfilled track from the 00 line over 750 ms (ease-out cubic), and `fill`, which raises both fills from 500 ms over 750 ms (Sterling, 2026-12-28: "make each even longer and overlap less… maybe something like .75 sec each with .25 sec overlap"; it was 500 ms, and 300 ms over 800 ms, a 1.1 s launch, through build 18). Lines and labels above the climbing scale are skipped, the top border appears only when the climb reaches it, and each tip keeps its finished height while riding the top of its rising fill (`prv_launch_tip_bottom()`). An `AppTimer` steps every 33 ms and places each frame by elapsed real time, as in Radium's launch, so a slow draw drops frames rather than stretching the animation. Outside the launch both values are 1000 and the face draws as before. `DEBUG_LAUNCH_TAP 1` makes each tap advance one 33 ms frame, for emulator frame captures; it must be 0 in a release.
 
 ### Fill math
 

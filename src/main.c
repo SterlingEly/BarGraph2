@@ -377,13 +377,16 @@ static char     s_date_buf[16];   // "WED DEC 16" is 10 characters plus the term
 //
 // Both motions ease out (fast start, gentle landing). The fill starts before the climb ends, so the two
 // read as one movement. Everything has landed LAUNCH_T_FILL_AT + LAUNCH_T_FILL ms after the face opens.
+// Sterling, 2026-12-28, after mockups of Bar Graph and Radium each way: "Both staggered", then "make each even
+// longer and overlap less… maybe something like .75 sec each with .25 sec overlap": the climb 0-0.75 s and the
+// fills 0.5-1.25 s (until then 0-0.5 s and 0.3-1.1 s). Radium's launch uses the same timing after its 0.1 s hold.
 //
 // Like Radium's launch, it runs on a timer that redraws every LAUNCH_FRAME_MS, and each frame is placed by
 // the real time since launch, not by a frame count, so a slow draw drops a frame instead of stretching it.
 #define LAUNCH_FRAME_MS    33     // ~30 frames a second
-#define LAUNCH_T_SCALE     500    // the graduations climb to the top
-#define LAUNCH_T_FILL_AT   300    // the fills start rising (overlapping the climb)
-#define LAUNCH_T_FILL      800    // the fills rise to the time
+#define LAUNCH_T_SCALE     750    // the graduations climb to the top
+#define LAUNCH_T_FILL_AT   500    // the fills start rising (overlapping the climb)
+#define LAUNCH_T_FILL      750    // the fills rise to the time
 #define LAUNCH_T_TOTAL     (LAUNCH_T_FILL_AT + LAUNCH_T_FILL)
 
 // What one frame of the launch shows, each as progress in 0..1000. Both are 1000 when no launch is running.
