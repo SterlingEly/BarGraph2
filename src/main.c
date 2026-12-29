@@ -379,18 +379,29 @@ static char     s_date_buf[16];   // "WED DEC 16" is 10 characters plus the term
 // read as one movement. Everything has landed LAUNCH_T_FILL_AT + LAUNCH_T_FILL ms after the face opens.
 // Sterling, 2026-12-28, after mockups of Bar Graph and Radium each way: "Both staggered", then "make each even
 // longer and overlap less… maybe something like .75 sec each with .25 sec overlap": the climb 0-0.75 s and the
-// fills 0.5-1.25 s (until then 0-0.5 s and 0.3-1.1 s). Radium's launch uses the same timing after its 0.1 s hold.
+// fills 0.5-1.25 s (until then 0-0.5 s and 0.3-1.1 s). Radium's launch uses the same timing after its hold.
+//
+// Sterling, 2026-12-29, after slow-motion video on the watch: the time seemed to slide in from the left at the start,
+// and if that was ours, "probably better to slide from the bottom before growing the bars". The slide was the
+// watch's own: when a watchface opens, the system moves the face's first frames in sideways (a shutter on rect
+// watches, a port hole on round ones), about 0.2 s. So the launch now opens on an empty screen for LAUNCH_T_HOLD,
+// while that plays, then the date slides up from below the bottom edge, and the climb starts just before it lands.
+// Everything else keeps its timing, moved later by the hold and the date's slide.
 //
 // Like Radium's launch, it runs on a timer that redraws every LAUNCH_FRAME_MS, and each frame is placed by
 // the real time since launch, not by a frame count, so a slow draw drops a frame instead of stretching it.
 #define LAUNCH_FRAME_MS    33     // ~30 frames a second
+#define LAUNCH_T_HOLD      200    // an empty screen while the watch's own opening slide plays
+#define LAUNCH_T_DATE      300    // the date slides up into place, from the end of the hold
+#define LAUNCH_T_SCALE_AT  400    // the graduations start to climb (overlapping the date's last 0.1 s)
 #define LAUNCH_T_SCALE     750    // the graduations climb to the top
-#define LAUNCH_T_FILL_AT   500    // the fills start rising (overlapping the climb)
+#define LAUNCH_T_FILL_AT   (LAUNCH_T_SCALE_AT + 500)   // the fills start rising (overlapping the climb)
 #define LAUNCH_T_FILL      750    // the fills rise to the time
-#define LAUNCH_T_TOTAL     (LAUNCH_T_FILL_AT + LAUNCH_T_FILL)
+#define LAUNCH_T_TOTAL     (LAUNCH_T_FILL_AT + LAUNCH_T_FILL)   // 1.65 s
 
-// What one frame of the launch shows, each as progress in 0..1000. Both are 1000 when no launch is running.
+// What one frame of the launch shows, each as progress in 0..1000. All are 1000 when no launch is running.
 typedef struct {
+  int date;    // how far the date has slid up from below the screen into its place (0: not on screen yet)
   int scale;   // how far up the bars the graduations, labels and unfilled track have climbed
   int fill;    // how much of its height each fill has risen
 } LaunchFrame;
@@ -418,9 +429,10 @@ static int prv_launch_progress(int t0, int len) {
 }
 
 static void prv_launch_frame(LaunchFrame *lf) {
-  lf->scale = lf->fill = 1000;               // the finished face
+  lf->date = lf->scale = lf->fill = 1000;    // the finished face
   if (!s_launch_on) return;
-  lf->scale = prv_launch_progress(0, LAUNCH_T_SCALE);
+  lf->date  = prv_launch_progress(LAUNCH_T_HOLD, LAUNCH_T_DATE);
+  lf->scale = prv_launch_progress(LAUNCH_T_SCALE_AT, LAUNCH_T_SCALE);
   lf->fill  = prv_launch_progress(LAUNCH_T_FILL_AT, LAUNCH_T_FILL);
 }
 
@@ -448,6 +460,7 @@ typedef struct {
   int hour_ink_r;          // x where the hour digits' ink ends (they are right-aligned to it)
   int min_ink_l;           // x where the minute digits' ink starts (left-aligned)
   GRect date_box;          // the date's text box; off screen while Quick View covers it
+  int h;                   // screen height (the launch slides the date up from this bottom edge)
   int nub;                 // each line's nub: rect, away from the bar on the digits' side; round and centered
                            // digits, from the bar toward the digits
 #if defined(PBL_ROUND)
@@ -488,6 +501,7 @@ static bool prv_quick_view(Geo *g, int h, int ub_h, int x) {
 // extra space is added to the outer margin").
 static Geo prv_geo_rect(int w, int h, int ub_h) {
   Geo g;
+  g.h = h;
   int u = UNIT_PX, n = NUM_PX, x = SPACE_PX;
   int fixed = 2 * u + 2 * n + 8 * x;      // margins, numbers, spaces (x), nubs (2x) and the centre gap (2x)
   g.bw  = (w - fixed) / 2;
@@ -549,6 +563,7 @@ static void prv_draw_line(GContext *ctx, const Geo *g, int ty, GColor hcol, GCol
 // line's outer tick (ROUND_STUB) sets the bar's outer edge. Vertical: hand-set (see "Round layout" at the top).
 static Geo prv_geo_round(int w, int h, int ub_h) {
   Geo g;
+  g.h = h;
   int n = NUM_PX;
   g.cx = w / 2;  g.cy = h / 2;  g.r = w / 2;
   g.slot_h  = ROUND_SLOT_H;
@@ -614,7 +629,7 @@ static void prv_draw_face(GContext *ctx, const Pal *pal, const Geo *g) {
   LaunchFrame lf;
   prv_launch_frame(&lf);
   int grad_top = bar_bot - bar_h * lf.scale / 1000;   // lines, labels and track show from here down
-  bool grads   = lf.scale > 0;                         // the first frame shows nothing but the date
+  bool grads   = lf.scale > 0;                         // nothing but the date until the climb starts
   int h_tip_bot = prv_launch_tip_bottom(bar_bot - hfill * lf.fill / 1000, bar_bot - hfill,
                                         prv_hour_prev_top(bar_bot, bar_h, g->slot_h, dh, show24), bar_bot);
   int m_tip_bot = prv_launch_tip_bottom(bar_bot - mfill * lf.fill / 1000, bar_bot - mfill,
@@ -694,10 +709,16 @@ static void prv_draw_face(GContext *ctx, const Pal *pal, const Geo *g) {
                        GTextOverflowModeWordWrap, GTextAlignmentLeft, NULL);
   }
 
-  // 6. Date.
-  graphics_context_set_text_color(ctx, pal->date);
-  graphics_draw_text(ctx, s_date_buf, s_font_date, g->date_box,
-                     GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
+  // 6. Date. In the launch it slides up from just below the screen's bottom edge (h) to its place; before its slide
+  //    starts (lf.date 0) it's left out, so the screen is empty while the watch's own opening slide plays.
+  if (lf.date > 0) {
+    GRect db = g->date_box;
+    int below = g->h - db.origin.y;                          // distance from the bottom edge to the date's place
+    db.origin.y += below * (1000 - lf.date) / 1000;          // under 2^31: a few hundred px times 1000
+    graphics_context_set_text_color(ctx, pal->date);
+    graphics_draw_text(ctx, s_date_buf, s_font_date, db,
+                       GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
+  }
 }
 
 // ============================================================

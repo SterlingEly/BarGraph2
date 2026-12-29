@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Preview: the date slides up (2026-12-29; internal v2.48; preview, not on master)
+- **The launch opens on an empty screen for 0.2 s, then the date slides up from the bottom (0.2 to 0.5 s) before the bars build** (climb 0.4 to 1.15 s, fills 0.9 to 1.65 s; 1.65 s in all). Sterling, from slow-motion video, asked whether the time sliding in from the left was ours: "If that's under our control, probably better to slide from the bottom before growing the bars". The sideways slide is the watch's own opening animation (about 0.2 s), which carried the face's first frames in; the empty screen now covers it.
+
 ### Preview: a gentler landing (2026-12-28; internal v2.47; preview, not on master)
 - **The launch's curve is a gentler ease-out** (quadratic, was cubic), so the bars keep moving to the end instead of seeming to stall just before they land. Sterling, on Radium's launch, which shares the curve: "the slowdown curve may be too slow at the end… it's probably universal".
 
