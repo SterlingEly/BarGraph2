@@ -101,7 +101,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | 18 | 2026-12-24 | v2.0 / v2.45 | `d4317bc` | Preview: live preview at the top of the settings page, all seven watches (tools/preview, shared with TallBoy and Radium). Side branch. |
 | 19 | 2026-12-28 | v2.0 / v2.46 | `f1a7719` | Preview: launch climb 0–0.75 s, bars 0.5–1.25 s (was 0–0.5 and 0.3–1.1 s). Side branch; build 17 stays the store candidate. |
 | 20 | 2026-12-28 | v2.0 / v2.47 | `11d4ebc` | Preview: gentler launch ease-out (quadratic), no stall before the landing. Side branch; build 17 stays the store candidate. |
-| 21 | 2026-12-29 | v2.0 / v2.48 | (this commit) | Preview: 0.2 s empty screen during the watch's own opening slide, then the date slides up from the bottom before the bars build; 1.65 s launch. Side branch; build 17 stays the store candidate. |
+| 21 | 2026-12-29 | v2.0 / v2.48 | `9ae43cb` | Preview: 0.2 s empty screen during the watch's own opening slide, then the date slides up from the bottom before the bars build; 1.65 s launch. Side branch; build 17 stays the store candidate. |
 - Branch: `master`.
 
 ## Design intent
