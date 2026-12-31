@@ -4,6 +4,10 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Preview: a fresh-launch intro and a coming-back intro (2026-12-31; internal v2.49; preview, not on master)
+- **Same treatment as Radium:** the launch starts when the watch says the face has landed (no guessed hold), moves at a flat speed, and the launch reason picks the intro. Fresh (picked in the watchface list, or opened from the phone): the date slides up (0 to 0.3 s), the graduations and unfilled track climb (0.2 to 0.8 s), the fills rise (0.6 to 1.2 s): 1.2 s. Every other way in (back from the menu, Timeline or an app, a timeout; also start-up): the date, graduations and track are in the first frame and ride in with the watch's animation, then only the fills rise (0 to 0.6 s). Sterling: "bar graph gets the same split treatment".
+- The settings page's live preview plays the fresh intro.
+
 ### Preview: the date slides up (2026-12-29; internal v2.48; preview, not on master)
 - **The launch opens on an empty screen for 0.2 s, then the date slides up from the bottom (0.2 to 0.5 s) before the bars build** (climb 0.4 to 1.15 s, fills 0.9 to 1.65 s; 1.65 s in all). Sterling, from slow-motion video, asked whether the time sliding in from the left was ours: "If that's under our control, probably better to slide from the bottom before growing the bars". The sideways slide is the watch's own opening animation (about 0.2 s), which carried the face's first frames in; the empty screen now covers it.
 

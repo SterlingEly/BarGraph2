@@ -369,13 +369,14 @@ static char     s_date_buf[16];   // "WED DEC 16" is 10 characters plus the term
 // LAUNCH ANIMATION
 // ============================================================
 // When the face opens it builds itself instead of popping in (designed with Sterling on 2026-12-07 and
-// 2026-12-08: "build from the bottom"). The first frame shows only the date. Then the graduations climb
+// 2026-12-08: "build from the bottom"). The fresh intro's first frame is empty (it showed only the date until
+// 2026-12-29); then the date slides up and the graduations climb
 // from the 00 line to the top, each line and its label appearing as the climb passes it, with the unfilled
 // track ("Show unfilled bars") rising behind them. Partway up, the fills start rising from the bottom to the
 // time; each tip ("Show tips") rides the top of its fill all the way up. The top border closes the frame
 // when the climb reaches it.
 //
-// Both motions ease out (fast start, gentle landing). The fill starts before the climb ends, so the two
+// The motions eased out until 2026-12-31 and move at a flat speed now. The fill starts before the climb ends, so the two
 // read as one movement. Everything has landed LAUNCH_T_FILL_AT + LAUNCH_T_FILL ms after the face opens.
 // Sterling, 2026-12-28, after mockups of Bar Graph and Radium each way: "Both staggered", then "make each even
 // longer and overlap less… maybe something like .75 sec each with .25 sec overlap": the climb 0-0.75 s and the
@@ -384,20 +385,33 @@ static char     s_date_buf[16];   // "WED DEC 16" is 10 characters plus the term
 // Sterling, 2026-12-29, after slow-motion video on the watch: the time seemed to slide in from the left at the start,
 // and if that was ours, "probably better to slide from the bottom before growing the bars". The slide was the
 // watch's own: when a watchface opens, the system moves the face's first frames in sideways (a shutter on rect
-// watches, a port hole on round ones), about 0.2 s. So the launch now opens on an empty screen for LAUNCH_T_HOLD,
+// watches, a port hole on round ones), about 0.2 s. So the launch then opened on an empty screen for 0.2 s (LAUNCH_T_HOLD, until 2026-12-31),
 // while that plays, then the date slides up from below the bottom edge, and the climb starts just before it lands.
 // Everything else keeps its timing, moved later by the hold and the date's slide.
+//
+// Sterling, 2026-12-31, with Radium (see its notes): no guessed hold, a flat speed, and two intros by how the face was
+// opened. The watch holds the face's first frame while its opening animation plays and tells the app when the face
+// has landed (did_focus); the launch's clock starts there (prv_launch_go). The launch reason, known before the first
+// frame, picks the intro: picked in the watchface list or opened from the phone (no opening animation), the fresh
+// intro from black: the date slides up (0-0.3 s), the graduations climb (0.2-0.8 s), the fills rise (0.6-1.2 s),
+// 1.2 s in all. Every other way in (back from the menu, Timeline or an app, a timeout; also start-up), the date,
+// graduations and unfilled track are drawn in the first frame so they ride in with the watch's animation, then only
+// the fills rise (0-0.6 s). Each motion moves at a flat speed. His words: "Full two cycle animation for fresh
+// launches, lit only for menu resumes", "Flat", then "can we try .6 sec for each lap, keeping the .2 sec overlap",
+// and "bar graph gets the same split treatment".
 //
 // Like Radium's launch, it runs on a timer that redraws every LAUNCH_FRAME_MS, and each frame is placed by
 // the real time since launch, not by a frame count, so a slow draw drops a frame instead of stretching it.
 #define LAUNCH_FRAME_MS    33     // ~30 frames a second
-#define LAUNCH_T_HOLD      200    // an empty screen while the watch's own opening slide plays
-#define LAUNCH_T_DATE      300    // the date slides up into place, from the end of the hold
-#define LAUNCH_T_SCALE_AT  400    // the graduations start to climb (overlapping the date's last 0.1 s)
-#define LAUNCH_T_SCALE     750    // the graduations climb to the top
-#define LAUNCH_T_FILL_AT   (LAUNCH_T_SCALE_AT + 500)   // the fills start rising (overlapping the climb)
-#define LAUNCH_T_FILL      750    // the fills rise to the time
-#define LAUNCH_T_TOTAL     (LAUNCH_T_FILL_AT + LAUNCH_T_FILL)   // 1.65 s
+// Times in ms from when the face has landed. Fresh intro: date, climb, fills; coming back: the fills alone.
+#define LAUNCH_T_DATE      300    // fresh: the date slides up into place
+#define LAUNCH_T_SCALE_AT  200    // fresh: the graduations start to climb (overlapping the date's last 0.1 s)
+#define LAUNCH_T_SCALE     600    // fresh: the graduations climb to the top
+#define LAUNCH_T_FILL_AT_FRESH (LAUNCH_T_SCALE_AT + 400)   // fresh: the fills start rising (0.2 s overlap)
+#define LAUNCH_T_FILL      600    // the fills rise to the time (on every launch)
+#define LAUNCH_T_FILL_AT   (s_launch_preload ? 0 : LAUNCH_T_FILL_AT_FRESH)
+#define LAUNCH_T_TOTAL     (LAUNCH_T_FILL_AT + LAUNCH_T_FILL)   // 1.2 s fresh, 0.6 s coming back
+#define LAUNCH_LAND_SAFETY_MS 1500   // start anyway if the "landed" signal hasn't come by then
 
 // What one frame of the launch shows, each as progress in 0..1000. All are 1000 when no launch is running.
 typedef struct {
@@ -411,28 +425,30 @@ static int       s_launch_ms    = 0;       // ms since launch, as of the last fr
 static time_t    s_launch_sec0  = 0;       // when the launch started (seconds and ms)
 static uint16_t  s_launch_ms0   = 0;
 static AppTimer *s_launch_timer = NULL;
+static bool      s_launch_preload = false;   // this launch starts with the date, scale and track drawn
+static bool      s_launch_wait  = false;   // first frame shown, waiting for the face to land
+static AppTimer *s_land_safety  = NULL;    // starts the launch anyway if the landed signal never comes
 
-// Quadratic ease-out, 1 - (1 - x)^2: fast at first, landing gently. x and result in 0..1000; every product stays
-// under 2^31 (1000^2 at most), so it's safe on the watch's 32-bit math. Until 2026-12-28 this was the cubic
-// 1 - (1 - x)^3, whose last stretch barely moved, so the launch seemed to stall just before it landed (Sterling, on
-// Radium's launch, which shares the curve: "the slowdown curve may be too slow at the end… it's probably universal").
-static int prv_ease_out(int x) {
+// Flat speed: progress is simply the share of the time gone, clamped to 0..1000 (Sterling, 2026-12-31: "Flat").
+// Until then the launch eased out (quadratic since 2026-12-28, cubic before), which moved fastest at the very start.
+static int prv_launch_linear(int x) {
   if (x <= 0) return 0;
   if (x >= 1000) return 1000;
-  int u = 1000 - x;
-  return 1000 - u * u / 1000;
+  return x;
 }
 
-// Progress of a motion that starts at t0 ms and lasts len ms, eased, at the current launch time.
+// Progress of a motion that starts at t0 ms and lasts len ms, at a flat speed, at the current launch time.
 static int prv_launch_progress(int t0, int len) {
-  return prv_ease_out((s_launch_ms - t0) * 1000 / len);
+  return prv_launch_linear((s_launch_ms - t0) * 1000 / len);
 }
 
 static void prv_launch_frame(LaunchFrame *lf) {
   lf->date = lf->scale = lf->fill = 1000;    // the finished face
   if (!s_launch_on) return;
-  lf->date  = prv_launch_progress(LAUNCH_T_HOLD, LAUNCH_T_DATE);
-  lf->scale = prv_launch_progress(LAUNCH_T_SCALE_AT, LAUNCH_T_SCALE);
+  if (!s_launch_preload) {                   // fresh: the date and the graduations come in first
+    lf->date  = prv_launch_progress(0, LAUNCH_T_DATE);
+    lf->scale = prv_launch_progress(LAUNCH_T_SCALE_AT, LAUNCH_T_SCALE);
+  }
   lf->fill  = prv_launch_progress(LAUNCH_T_FILL_AT, LAUNCH_T_FILL);
 }
 
@@ -855,21 +871,53 @@ static void prv_launch_tap(AccelAxisType axis, int32_t direction) {
 }
 #endif
 
-static void prv_launch_start(void) {
-  s_launch_ms = 0;
-  s_launch_on = true;
-#if DEBUG_LAUNCH_TAP
-  accel_tap_service_subscribe(prv_launch_tap);
-#else
+// The face has landed (or the safety timer fired): the launch's clock starts. The first frame (s_launch_ms 0) has
+// been on screen since the window loaded; it is the picture the watch's opening animation moved in.
+static void prv_launch_go(void *unused) {
+  s_land_safety = NULL;
+  if (!s_launch_wait) return;
+  s_launch_wait = false;
+#if !DEBUG_LAUNCH_TAP
   time_ms(&s_launch_sec0, &s_launch_ms0);
   s_launch_timer = app_timer_register(LAUNCH_FRAME_MS, prv_launch_step, NULL);
-  if (!s_launch_timer) s_launch_on = false;   // no timer: show the finished face rather than the first frame
+  if (!s_launch_timer) { s_launch_on = false;  layer_mark_dirty(s_canvas_layer); }   // no timer: the finished face
+#endif
+}
+
+// Focus has fully changed, after the watch's own animation (or at once, with none). Gaining it at launch is the
+// signal that the face has landed.
+static void prv_did_focus(bool in_focus) {
+  if (!in_focus || !s_launch_wait) return;
+  if (s_land_safety) { app_timer_cancel(s_land_safety); s_land_safety = NULL; }
+  prv_launch_go(NULL);
+}
+
+static void prv_launch_start(void) {
+  // Fresh launch (picked in the watchface list, or opened from the phone): the whole intro from black. Every other
+  // way in: the date, graduations and track are pre-drawn. See "LAUNCH ANIMATION".
+  AppLaunchReason why = launch_reason();
+  s_launch_preload = !(why == APP_LAUNCH_USER || why == APP_LAUNCH_PHONE);
+  s_launch_ms = 0;
+  s_launch_on = true;
+  s_launch_wait = true;
+#if DEBUG_LAUNCH_TAP
+  accel_tap_service_subscribe(prv_launch_tap);
+  s_launch_wait = false;                      // the test hook steps the launch itself
+#else
+  app_focus_service_subscribe_handlers((AppFocusHandlers){ .did_focus = prv_did_focus });
+  s_land_safety = app_timer_register(LAUNCH_LAND_SAFETY_MS, prv_launch_go, NULL);
+  if (!s_land_safety) { s_launch_wait = true;  prv_launch_go(NULL); }   // no timer: start now
 #endif
 }
 
 static void prv_launch_stop(void) {
   if (s_launch_timer) { app_timer_cancel(s_launch_timer); s_launch_timer = NULL; }
+  if (s_land_safety)  { app_timer_cancel(s_land_safety);  s_land_safety  = NULL; }
+  s_launch_wait = false;
   s_launch_on = false;
+#if !DEBUG_LAUNCH_TAP
+  app_focus_service_unsubscribe();
+#endif
 #if DEBUG_LAUNCH_TAP
   accel_tap_service_unsubscribe();   // the test hook's tap subscription (round 2 review: AR2-BAR-06)
 #endif

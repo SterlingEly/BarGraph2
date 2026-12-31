@@ -75,7 +75,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.48** (2026-12-29, empty 0.2 s then the date slides up before the bars, preview; v2.47 on 2026-12-28, gentler launch ease, preview; v2.46 earlier that day, longer staggered launch, preview).
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.49** (2026-12-31, intro split by launch reason, started on landing, flat speed, preview; v2.48 on 2026-12-29, empty 0.2 s then the date slides up before the bars, preview; v2.47 on 2026-12-28, gentler launch ease, preview; v2.46 earlier that day, longer staggered launch, preview).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 - **Previews and mockups use 12-hour time** (Sterling, 2026-12-23: "I meant when you do proviews and mockups"): the face itself follows the watch's 12/24-hour setting and keeps doing so, but screenshots, comparison images and store art default to 12-hour. The emulator starts in 24-hour: run `pebble emu-time-format --format 12h` for each platform before shooting.
 
@@ -102,6 +102,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | 19 | 2026-12-28 | v2.0 / v2.46 | `f1a7719` | Preview: launch climb 0–0.75 s, bars 0.5–1.25 s (was 0–0.5 and 0.3–1.1 s). Side branch; build 17 stays the store candidate. |
 | 20 | 2026-12-28 | v2.0 / v2.47 | `11d4ebc` | Preview: gentler launch ease-out (quadratic), no stall before the landing. Side branch; build 17 stays the store candidate. |
 | 21 | 2026-12-29 | v2.0 / v2.48 | `9ae43cb` | Preview: 0.2 s empty screen during the watch's own opening slide, then the date slides up from the bottom before the bars build; 1.65 s launch. Side branch; build 17 stays the store candidate. |
+| 22 | 2026-12-31 | v2.0 / v2.49 | (this commit) | Preview: launch starts on the landed signal, flat speed, split by launch reason. Fresh: date 0-0.3 s, climb 0.2-0.8 s, fills 0.6-1.2 s. Coming back: date and scale pre-drawn, fills 0-0.6 s. Side branch; build 17 stays the store candidate. |
 - Branch: `master`.
 
 ## Design intent
