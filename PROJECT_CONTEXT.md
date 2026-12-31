@@ -39,7 +39,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 **Next steps, in order:**
 
 1. Wrist test of the latest build, including the settings page end to end on the phone: presets, the color tree, Invert and the unfilled track on a black-and-white watch, and that settings reach the watch and survive a restart.
-2. Store assets: screenshots per platform and the store GIFs were remade from build 17 on 2026-12-23 (12-hour time, unfilled bars and tips on; launch, then Quick View in and out). A banner is still to do.
+2. Store build and assets: the newest build is the store candidate (Sterling, 2026-12-31: "clearly the latter bar graph will be [the] one for the store… We will make new assets when we settle on the final"). The screenshots, GIFs and banners made from builds 17 and 20 (2026-12-23 to 12-29) are placeholders; new ones get made from the final build.
 3. Submission, as public 2.0 (Sterling's call on the number).
 
 **Open questions and decisions:**
@@ -102,7 +102,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | 19 | 2026-12-28 | v2.0 / v2.46 | `f1a7719` | Preview: launch climb 0–0.75 s, bars 0.5–1.25 s (was 0–0.5 and 0.3–1.1 s). Side branch; build 17 stays the store candidate. |
 | 20 | 2026-12-28 | v2.0 / v2.47 | `11d4ebc` | Preview: gentler launch ease-out (quadratic), no stall before the landing. Side branch; build 17 stays the store candidate. |
 | 21 | 2026-12-29 | v2.0 / v2.48 | `9ae43cb` | Preview: 0.2 s empty screen during the watch's own opening slide, then the date slides up from the bottom before the bars build; 1.65 s launch. Side branch; build 17 stays the store candidate. |
-| 22 | 2026-12-31 | v2.0 / v2.49 | `854d3c7` | Preview: launch starts on the landed signal, flat speed, split by launch reason. Fresh: date 0-0.3 s, climb 0.2-0.8 s, fills 0.6-1.2 s. Coming back: date and scale pre-drawn, fills 0-0.6 s. Side branch; build 17 stays the store candidate. |
+| 22 | 2026-12-31 | v2.0 / v2.49 | `854d3c7` | Preview: launch starts on the landed signal, flat speed, split by launch reason. Fresh: date 0-0.3 s, climb 0.2-0.8 s, fills 0.6-1.2 s. Coming back: date and scale pre-drawn, fills 0-0.6 s. Side branch; from now on the newest build is the store candidate. |
 - Branch: `master`.
 
 ## Design intent
