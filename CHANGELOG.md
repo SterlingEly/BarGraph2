@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Preview: smaller package (2026-12-31; internal v2.50; preview, not on master)
+- **The .pbw no longer carries `pebble-js-app.js.map`**, the source map the SDK writes next to the phone code. It only maps phone-side error traces back to source lines, and since the live settings preview it was about 360 KB, close to half the package; the package is now about 0.42 MB, was 0.78 MB. `wscript` drops it from the bundle (`leave_out_js_source_map`); the map is still written to `build/` for debugging. The watch code is unchanged, and the build installs and runs on the Classic and Time Round emulators (Pebble's 2016 firmware).
+
 ### Preview: a fresh-launch intro and a coming-back intro (2026-12-31; internal v2.49; preview, not on master)
 - **Same treatment as Radium:** the launch starts when the watch says the face has landed (no guessed hold), moves at a flat speed, and the launch reason picks the intro. Fresh (picked in the watchface list, or opened from the phone): the date slides up (0 to 0.3 s), the graduations and unfilled track climb (0.2 to 0.8 s), the fills rise (0.6 to 1.2 s): 1.2 s. Every other way in (back from the menu, Timeline or an app, a timeout; also start-up): the date, graduations and track are in the first frame and ride in with the watch's animation, then only the fills rise (0 to 0.6 s). Sterling: "bar graph gets the same split treatment".
 - The settings page's live preview plays the fresh intro.
