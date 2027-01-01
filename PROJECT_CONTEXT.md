@@ -38,7 +38,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 
 **Next steps, in order:**
 
-1. Done 2027-01-01: build 26 released as public 2.0 on both stores ([Pebble](https://apps.repebble.com/6b37cae1efe9a20009ea2d26) · [Rebble](https://apps.rebble.io/en_US/application/6b37cae1efe9a20009ea2d26)), with store GIFs and theme screenshots from build 26 (and 2-3 extra stills per watch on the Pebble store). A new banner per watch, in Radium 2's style, made by `tools/store/banner.py`, went on both listings the same day with Sterling's OK. Next: on-watch shots for the listing (a good photo or a realistic mockup), shown to Sterling before they go up.
+1. Done 2027-01-01: build 26 released as public 2.0 on both stores ([Pebble](https://apps.repebble.com/6b37cae1efe9a20009ea2d26) · [Rebble](https://apps.rebble.io/en_US/application/6b37cae1efe9a20009ea2d26)), with store GIFs and theme screenshots from build 26 (and 2-3 extra stills per watch on the Pebble store). A new banner per watch, in Radium 2's style, made by `tools/store/banner.py`, went on both listings the same day with Sterling's OK. Next: on-watch photos for the listing, which Sterling will take (the drawn mockups from `tools/store/mockup.py` didn't look right).
 2. A wrist check of build 26, above all the settings page end to end on the phone (presets, the color tree, the unfilled bars on a black-and-white watch, settings surviving a restart).
 3. After the release: the open round 3 ideas (a smaller preview package, BG-CD3-05; Rainbow's mapping, BG-CD3-02; section order and the pinned preview size, BG-CD3-07/08; the preview build script outside root, BG3-04).
 
