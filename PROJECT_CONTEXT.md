@@ -106,7 +106,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | 23 | 2026-12-31 | v2.0 / v2.50 | `689b6c3` | Preview: the .pbw leaves out the phone code's source map (0.42 MB, was 0.78). Same face. Side branch; store candidate. |
 | 24 | 2027-01-01 | v2.0 / v2.52 | `8f415bd` | Self review before round 3 and the settings page's line under the name (kit 11). Watch face unchanged apart from the cleanup in the CHANGELOG. |
 | 25 | 2027-01-01 | v2.0 / v2.53 | `98e4f5c` | Settings page: switches keep their 44 px size (kit 12). Watch face unchanged. |
-| 26 | 2027-01-01 | v2.0 / v2.54 | (this commit) | Round 3 fixes: listing reads "like a chart"; the unfilled bar shows on Solar, Amber, Cobalt, Ocean and Sapphire; focus wakeups stop after the launch. The store build. |
+| 26 | 2027-01-01 | v2.0 / v2.54 | `93dfdcf` | Round 3 fixes: listing reads "like a chart"; the unfilled bar shows on Solar, Amber, Cobalt, Ocean and Sapphire; focus wakeups stop after the launch. The store build. |
 - Branch: `main`. The default branch was renamed from `master` to `main` on 2026-12-31 (Sterling); older entries below say `master` because that was its name then.
 
 ## Design intent
