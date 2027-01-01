@@ -10,13 +10,13 @@ Time as a bar chart: hours fill the left bar, minutes the right. The 2013 classi
 
 ## Full Description
 
-Time as a bar chart. The left bar fills to the hour, the right bar fills to the minute, and the date sits below. Read the time like a chart.
+Read the time like a chart. The left bar fills to the hour, the right bar fills to the minute, and the date sits below.
 
 Bar Graph 2 rebuilds the 2013 classic for every Pebble, round and high-resolution screens included, with 32 color presets, full custom colors and a live preview of the face right in its settings.
 
 ---
 HIGHLIGHTS:
-- Reads like a chart: two bars with labeled tick marks that show through the fill
+- Two bars with labeled tick marks that show through the fill
 - Made for every Pebble, with a layout tuned for each screen, round ones included
 - 32 color presets, or pick the color of every part yourself
 - Live preview: the settings page shows the face, drawn by its own code, and redraws it as you change things
