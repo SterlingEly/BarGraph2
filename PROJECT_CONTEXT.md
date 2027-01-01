@@ -34,7 +34,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 
 > **Live.** Start here when continuing the face.
 
-**Where things stand.** `master` holds internal v2.50 (build 23): the builds made on the side branch `claude/project-thread-30dkkr` were merged into `master` on 2026-12-31 on Sterling's word ("Yes, merge all three"). Ready for the first store release (public 2.0) once it passes the wrist test. The December work is done and tidied: Fire & Ice default colors; digits, lines and tips a shade lighter than their bars; "Show unfilled bars" and "Show tips" as a pair (on by default on the Time 2 and Round 2); "Cut lines into filled bars"; "Digits in the center" on rect watches; the hour bar following the watch's 12/24-hour setting; the launch animation; the Bluetooth buzz; the spacing system with Sterling's picks (x 5 on 144 px screens and the Time Round, x 7 on the Time 2 and Round 2); the date gap rule (x on rect, 2x on round); and Quick View holding the bar top still. The housekeeping pass of 2026-12-23 merged the rect and round drawing into one routine (`prv_draw_face()`, checked pixel for pixel against the build before it) and moved the saved settings to a tidied struct under `SETTINGS_KEY` 3. Emulator-checked on all seven platforms; Sterling has worn earlier builds (2026-12-21 to 12-23).
+**Where things stand.** `main` holds internal v2.50 (build 23): the builds made on the side branch `claude/project-thread-30dkkr` were merged into the default branch on 2026-12-31 on Sterling's word ("Yes, merge all three"). Ready for the first store release (public 2.0) once it passes the wrist test. The December work is done and tidied: Fire & Ice default colors; digits, lines and tips a shade lighter than their bars; "Show unfilled bars" and "Show tips" as a pair (on by default on the Time 2 and Round 2); "Cut lines into filled bars"; "Digits in the center" on rect watches; the hour bar following the watch's 12/24-hour setting; the launch animation; the Bluetooth buzz; the spacing system with Sterling's picks (x 5 on 144 px screens and the Time Round, x 7 on the Time 2 and Round 2); the date gap rule (x on rect, 2x on round); and Quick View holding the bar top still. The housekeeping pass of 2026-12-23 merged the rect and round drawing into one routine (`prv_draw_face()`, checked pixel for pixel against the build before it) and moved the saved settings to a tidied struct under `SETTINGS_KEY` 3. Emulator-checked on all seven platforms; Sterling has worn earlier builds (2026-12-21 to 12-23).
 
 **Next steps, in order:**
 
@@ -51,7 +51,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | `health` capability in `appinfo.json` | **Removed 2026-12-09** on Sterling's word ("don't wanna ask for stuff we don't need") | — |
 | Timeline Quick View | The bar top stays still and the slots shrink to leave at least x above the peek (Sterling, 2026-12-23); labels thin to every other line and the date hides. Checked in the emulator; the Time Round emulator shows no Quick View | A look on a watch |
 | License | GPL-3.0-or-later for code (`LICENSE`), CC BY-SA 4.0 for images and docs | — |
-| Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; stale. Not merged | Check anything against current `master` before using it |
+| Lumen's review branch `lumen/pebble-audit-2026-12-02` | Written against an older `master`; stale. Not merged | Check anything against current `main` before using it |
 | `CONTEXT_SEED.md` | Deprecated March 2026 snapshot, kept for history | Keep or delete; nothing depends on it |
 
 **Known issues (brought current 2026-12-23)** (see also "Known bugs and traps"):
@@ -104,7 +104,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | 21 | 2026-12-29 | v2.0 / v2.48 | `9ae43cb` | Preview: 0.2 s empty screen during the watch's own opening slide, then the date slides up from the bottom before the bars build; 1.65 s launch. Side branch; build 17 stays the store candidate. |
 | 22 | 2026-12-31 | v2.0 / v2.49 | `854d3c7` | Preview: launch starts on the landed signal, flat speed, split by launch reason. Fresh: date 0-0.3 s, climb 0.2-0.8 s, fills 0.6-1.2 s. Coming back: date and scale pre-drawn, fills 0-0.6 s. Side branch; from now on the newest build is the store candidate. |
 | 23 | 2026-12-31 | v2.0 / v2.50 | `689b6c3` | Preview: the .pbw leaves out the phone code's source map (0.42 MB, was 0.78). Same face. Side branch; store candidate. |
-- Branch: `master`.
+- Branch: `main`. The default branch was renamed from `master` to `main` on 2026-12-31 (Sterling); older entries below say `master` because that was its name then.
 
 ## Design intent
 
@@ -137,7 +137,7 @@ Sterling makes every design call. Layout, geometry and look changes go to him as
 ## Repository structure and code map
 
 ```
-SterlingEly/BarGraph2 (master)
+SterlingEly/BarGraph2 (main)
 ├── PROJECT_CONTEXT.md   ← this file (technical record)
 ├── README.md            ← human overview
 ├── STORE_LISTING.md     ← store listing (unpublished: the file is the listing)
@@ -174,9 +174,9 @@ SterlingEly/BarGraph2 (master)
 
 > **Stable.**
 
-**CloudPebble** (how the face has been built and tested so far): import from GitHub `master`; CloudPebble generates its own build script. No font or image resources need registering: the face uses only system fonts, and `appinfo.json` declares an empty `resources` block. Menu icons, if wanted in the CloudPebble project, are added in its UI.
+**CloudPebble** (how the face has been built and tested so far): import from GitHub `main`; CloudPebble generates its own build script. No font or image resources need registering: the face uses only system fonts, and `appinfo.json` declares an empty `resources` block. Menu icons, if wanted in the CloudPebble project, are added in its UI.
 
-**Local SDK:** `pebble build`, then for example `pebble install --emulator basalt`. `master` builds for all seven platforms with SDK 4.47.3 (built from PebbleOS source; last checked 2026-12-03); the tree at `96ada87` also built for five platforms with the older SDK 4.3 (aplite, basalt, chalk, diorite, emery). Lumen built a review branch with the official SDK 4.44 on 2026-12-02.
+**Local SDK:** `pebble build`, then for example `pebble install --emulator basalt`. `main` builds for all seven platforms with SDK 4.47.3 (built from PebbleOS source; last checked 2026-12-03); the tree at `96ada87` also built for five platforms with the older SDK 4.3 (aplite, basalt, chalk, diorite, emery). Lumen built a review branch with the official SDK 4.44 on 2026-12-02.
 
 **Installing from the phone, no computer (2026-12-21):** put the built `.pbw` somewhere the phone can open files, open it there and choose the Pebble app; it installs on the connected watch. Checked on iPhone with Pixel Sampler and Bar Graph. The Pebble app on iPhone refuses a `.pbw` whose `appinfo.json` has no `resources` block ("error side loading app"), even when the face uses no resources, so the manifest keeps an empty one (`"resources": { "media": [] }`) and `wscript` stops the build with a clear message if it is ever missing.
 

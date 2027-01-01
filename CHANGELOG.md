@@ -4,26 +4,26 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
-### Preview: smaller package (2026-12-31; internal v2.50; preview, not on master)
+### Preview: smaller package (2026-12-31; internal v2.50; preview, side branch until 2026-12-31)
 - **The .pbw no longer carries `pebble-js-app.js.map`**, the source map the SDK writes next to the phone code. It only maps phone-side error traces back to source lines, and since the live settings preview it was about 360 KB, close to half the package; the package is now about 0.42 MB, was 0.78 MB. `wscript` drops it from the bundle (`leave_out_js_source_map`); the map is still written to `build/` for debugging. The watch code is unchanged, and the build installs and runs on the Classic and Time Round emulators (Pebble's 2016 firmware).
 
-### Preview: a fresh-launch intro and a coming-back intro (2026-12-31; internal v2.49; preview, not on master)
+### Preview: a fresh-launch intro and a coming-back intro (2026-12-31; internal v2.49; preview, side branch until 2026-12-31)
 - **Same treatment as Radium:** the launch starts when the watch says the face has landed (no guessed hold), moves at a flat speed, and the launch reason picks the intro. Fresh (picked in the watchface list, or opened from the phone): the date slides up (0 to 0.3 s), the graduations and unfilled track climb (0.2 to 0.8 s), the fills rise (0.6 to 1.2 s): 1.2 s. Every other way in (back from the menu, Timeline or an app, a timeout; also start-up): the date, graduations and track are in the first frame and ride in with the watch's animation, then only the fills rise (0 to 0.6 s). Sterling: "bar graph gets the same split treatment".
 - The settings page's live preview plays the fresh intro.
 
-### Preview: the date slides up (2026-12-29; internal v2.48; preview, not on master)
+### Preview: the date slides up (2026-12-29; internal v2.48; preview, side branch until 2026-12-31)
 - **The launch opens on an empty screen for 0.2 s, then the date slides up from the bottom (0.2 to 0.5 s) before the bars build** (climb 0.4 to 1.15 s, fills 0.9 to 1.65 s; 1.65 s in all). Sterling, from slow-motion video, asked whether the time sliding in from the left was ours: "If that's under our control, probably better to slide from the bottom before growing the bars". The sideways slide is the watch's own opening animation (about 0.2 s), which carried the face's first frames in; the empty screen now covers it.
 
-### Preview: a gentler landing (2026-12-28; internal v2.47; preview, not on master)
+### Preview: a gentler landing (2026-12-28; internal v2.47; preview, side branch until 2026-12-31)
 - **The launch's curve is a gentler ease-out** (quadratic, was cubic), so the bars keep moving to the end instead of seeming to stall just before they land. Sterling, on Radium's launch, which shares the curve: "the slowdown curve may be too slow at the end… it's probably universal".
 
-### Preview: a longer, less overlapped launch (2026-12-28; internal v2.46; preview, not on master)
+### Preview: a longer, less overlapped launch (2026-12-28; internal v2.46; preview, side branch until 2026-12-31)
 - **The graduations climb for 0.75 s, and the bars rise from 0.5 to 1.25 s** (was 0.5 s, and 0.3 to 1.1 s). Sterling, comparing mockups of Bar Graph and Radium each way, picked staggered for both, then: "make each even longer and overlap less… maybe something like .75 sec each with .25 sec overlap". Radium's launch now uses the same timing after its 0.1 s hold.
 
 ### Preview kit kept in step (2026-12-25; no version change)
 - The shared preview files (`tools/preview/shim.c`, `src/pkjs/preview.js`) match TallBoy's and Radium's again: clear sample weather and a log of drawn strings for tests. Bar Graph draws no weather, so its preview looks the same; no new build.
 
-### Live preview on the settings page (2026-12-24; internal v2.45; preview, not on master)
+### Live preview on the settings page (2026-12-24; internal v2.45; preview, side branch until 2026-12-31)
 - **The settings page now shows the face at the top and redraws it as you change things**, as TallBoy's does (Sterling: "we should roll out live config to all faces"). The preview is Bar Graph's own `src/main.c` built as WebAssembly with a small stand-in for the SDK (`tools/preview/`, shared with TallBoy and Radium), so it is the watch's own bars, ticks and text, at 8:40 on Wed Sep 30, labelled as sample data. It stays pinned at the top on black, with a button for 1:1 pixels or half size. All seven watches; each build is about 36 KB in the app (gzipped), and the page carries only its own watch's.
 - `src/pkjs/message.js`: the conversion to the watch's values (colors as 0xRRGGBB, switches as 1 or 0), shared by `index.js` (which still sends only the keys it knows) and the preview. `config.js`: `save()` is split into `collect()` and `save()`.
 

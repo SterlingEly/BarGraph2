@@ -28,7 +28,7 @@
 ## 3. CURRENT STATUS
 
 - **NOT YET in the app store** (as of March 2026)
-- GitHub repo: https://github.com/SterlingEly/BarGraph2 (branch: `master`)
+- GitHub repo: https://github.com/SterlingEly/BarGraph2 (branch: `main`)
 - Working state but not submitted
 
 ---
@@ -36,7 +36,7 @@
 ## 4. REPO STRUCTURE
 
 ```
-SterlingEly/BarGraph2 (master)
+SterlingEly/BarGraph2 (main)
 ├── appinfo.json (or package.json — check current repo)
 └── src/
     ├── main.c       ← SHA: 886dee8dccf9e160ba8eec293b69273d3ffa7b69
@@ -155,7 +155,7 @@ Derived from Radium 2. Color pickers for BarLit, BarDim, Background, DateText, r
 1. No resources/media block in appinfo.json — causes build errors
 2. Menu icons via CloudPebble UI only
 3. No tilde (~) in resource filenames
-4. CloudPebble imports from GitHub master
+4. CloudPebble imports from GitHub main
 
 ---
 
@@ -197,7 +197,7 @@ Derived from Radium 2. Color pickers for BarLit, BarDim, Background, DateText, r
 
 ```
 Repo:         https://github.com/SterlingEly/BarGraph2
-Branch:       master
+Branch:       main
 Store status: NOT SUBMITTED
 Version:      2.0 (versionCode 2)
 SETTINGS_KEY: 1

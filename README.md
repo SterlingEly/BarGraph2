@@ -49,7 +49,7 @@ Layouts have been checked in the emulator on all seven platforms; development bu
 
 ## Try it
 
-- **CloudPebble:** import this repository (`master`) at https://cloudpebble.repebble.com, build, and run it in an emulator. No resources need adding; the face uses only system fonts.
+- **CloudPebble:** import this repository (`main`) at https://cloudpebble.repebble.com, build, and run it in an emulator. No resources need adding; the face uses only system fonts.
 - **Pebble SDK:** `pebble build`, then `pebble install --emulator basalt` (or any platform above).
 
 Source: `src/main.c` (the watchface), `src/pkjs/index.js` (phone side), `src/pkjs/config.js` (settings page, on `src/pkjs/settings_kit.js`, the settings kit shared with Radium 2, TallBoy and Monogram), `appinfo.json` (manifest and message keys).
