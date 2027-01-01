@@ -160,7 +160,7 @@ function buildUrl(platform, current) {
 
   // ----------------------------------------------------------------
   // STYLE. Color watches: the Style switches, then Presets and Colors. Black & white watches (aplite, diorite,
-  // flint): a Display section with the theme and the unfilled track instead.
+  // flint): a Display section with the theme and the same "Show unfilled bars" switch instead.
   // ----------------------------------------------------------------
   //   ShowTrack, "Show unfilled bars": the unfilled part of each bar in its dim color (dotted gray on black & white).
   //   ShowTips, "Show tips": the latest hour and minute in the tip color. Color watches only: on two colors a
@@ -179,7 +179,7 @@ function buildUrl(platform, current) {
       + K.section('Presets', K.presetGrid(presetRows)) + K.section('Colors', colorTree)
     : K.section('Display',
         K.caption('Theme') + K.radios('inv', [{ label: 'White on black', value: 0 }, { label: 'Black on white', value: 1 }], s.InvertBW ? 1 : 0)
-        + K.toggle('ShowTrack', 'Show unfilled track', s.ShowTrack)
+        + K.toggle('ShowTrack', 'Show unfilled bars', s.ShowTrack)
         + K.note('Shows the empty part of each bar as a fine gray dot pattern.'));
   // Alerts: the double buzz when the phone disconnects (on by default; skipped in Quiet Time). Same switch, same
   // place, on Radium and TallBoy. Every watch shows it.

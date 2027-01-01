@@ -368,37 +368,19 @@ static char     s_date_buf[16];   // "WED DEC 16" is 10 characters plus the term
 // ============================================================
 // LAUNCH ANIMATION
 // ============================================================
-// When the face opens it builds itself instead of popping in (designed with Sterling on 2026-12-07 and
-// 2026-12-08: "build from the bottom"). The fresh intro's first frame is empty (it showed only the date until
-// 2026-12-29); then the date slides up and the graduations climb
-// from the 00 line to the top, each line and its label appearing as the climb passes it, with the unfilled
-// track ("Show unfilled bars") rising behind them. Partway up, the fills start rising from the bottom to the
-// time; each tip ("Show tips") rides the top of its fill all the way up. The top border closes the frame
-// when the climb reaches it.
-//
-// The motions eased out until 2026-12-31 and move at a flat speed now. The fill starts before the climb ends, so the two
-// read as one movement. Everything has landed LAUNCH_T_FILL_AT + LAUNCH_T_FILL ms after the face opens.
-// Sterling, 2026-12-28, after mockups of Bar Graph and Radium each way: "Both staggered", then "make each even
-// longer and overlap less… maybe something like .75 sec each with .25 sec overlap": the climb 0-0.75 s and the
-// fills 0.5-1.25 s (until then 0-0.5 s and 0.3-1.1 s). Radium's launch uses the same timing after its hold.
-//
-// Sterling, 2026-12-29, after slow-motion video on the watch: the time seemed to slide in from the left at the start,
-// and if that was ours, "probably better to slide from the bottom before growing the bars". The slide was the
-// watch's own: when a watchface opens, the system moves the face's first frames in sideways (a shutter on rect
-// watches, a port hole on round ones), about 0.2 s. So the launch then opened on an empty screen for 0.2 s (LAUNCH_T_HOLD, until 2026-12-31),
-// while that plays, then the date slides up from below the bottom edge, and the climb starts just before it lands.
-// Everything else keeps its timing, moved later by the hold and the date's slide.
-//
-// Sterling, 2026-12-31, with Radium (see its notes): no guessed hold, a flat speed, and two intros by how the face was
-// opened. The watch holds the face's first frame while its opening animation plays and tells the app when the face
-// has landed (did_focus); the launch's clock starts there (prv_launch_go). The launch reason, known before the first
-// frame, picks the intro: picked in the watchface list or opened from the phone (no opening animation), the fresh
-// intro from black: the date slides up (0-0.3 s), the graduations climb (0.2-0.8 s), the fills rise (0.6-1.2 s),
-// 1.2 s in all. Every other way in (back from the menu, Timeline or an app, a timeout; also start-up), the date,
-// graduations and unfilled track are drawn in the first frame so they ride in with the watch's animation, then only
-// the fills rise (0-0.6 s). Each motion moves at a flat speed. His words: "Full two cycle animation for fresh
-// launches, lit only for menu resumes", "Flat", then "can we try .6 sec for each lap, keeping the .2 sec overlap",
-// and "bar graph gets the same split treatment".
+// When the face opens it builds itself instead of popping in ("build from the bottom", Sterling, 2026-12-07).
+// How it was opened picks one of two intros (prv_launch_start reads the launch reason, known before the first frame):
+//  - Fresh (picked in the watchface list, or opened from the phone; neither has a system opening animation): from
+//    black, the date slides up (0-0.3 s), the graduations climb from the 00 line to the top with the unfilled track
+//    rising behind them (0.2-0.8 s), and the fills rise to the time, each tip riding its fill (0.6-1.2 s).
+//  - Any other way in (back from the menu, Timeline or an app, a timeout, start-up): the date, graduations and track
+//    are whole in the first frame, so they ride in with the system's opening animation, and only the fills rise
+//    (0-0.6 s).
+// Every motion moves at a flat speed. The system holds the face's first frame while its opening animation plays and
+// says when the face has landed (did_focus); the launch clock starts then (prv_launch_go), or after
+// LAUNCH_LAND_SAFETY_MS if the signal never comes. The timing is Sterling's, tuned on the wrist (2026-12-28 to
+// 2026-12-31: "Both staggered", "Flat", ".6 sec for each lap, keeping the .2 sec overlap"); CHANGELOG.md has each
+// step and the approaches it replaced.
 //
 // Like Radium's launch, it runs on a timer that redraws every LAUNCH_FRAME_MS, and each frame is placed by
 // the real time since launch, not by a frame count, so a slow draw drops a frame instead of stretching it.
@@ -915,11 +897,10 @@ static void prv_launch_stop(void) {
   if (s_land_safety)  { app_timer_cancel(s_land_safety);  s_land_safety  = NULL; }
   s_launch_wait = false;
   s_launch_on = false;
-#if !DEBUG_LAUNCH_TAP
-  app_focus_service_unsubscribe();
-#endif
 #if DEBUG_LAUNCH_TAP
   accel_tap_service_unsubscribe();   // the test hook's tap subscription (round 2 review: AR2-BAR-06)
+#else
+  app_focus_service_unsubscribe();
 #endif
 }
 

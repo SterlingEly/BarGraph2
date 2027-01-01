@@ -4,6 +4,11 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Self review before round 3 (2027-01-01; internal v2.51)
+- **Settings page: the same switch has the same name on every watch.** Black-and-white watches called it "Show unfilled track"; it is "Show unfilled bars" everywhere now.
+- **Settings kit 10**, the copy Radium and TallBoy ship (it adds their main plus extra pickers, which Bar Graph doesn't use), so all three copies are identical again.
+- **Tidier code, same face:** the launch notes in `main.c` say what the intro does now and leave the history to this file; the test hook's subscribe and unsubscribe read as one `#if`/`#else`. The preview build of `main.c` came out byte for byte the same.
+
 ### Preview: smaller package (2026-12-31; internal v2.50; preview, side branch until 2026-12-31)
 - **The .pbw no longer carries `pebble-js-app.js.map`**, the source map the SDK writes next to the phone code. It only maps phone-side error traces back to source lines, and since the live settings preview it was about 360 KB, close to half the package; the package is now about 0.42 MB, was 0.78 MB. `wscript` drops it from the bundle (`leave_out_js_source_map`); the map is still written to `build/` for debugging. The watch code is unchanged, and the build installs and runs on the Classic and Time Round emulators (Pebble's 2016 firmware).
 
