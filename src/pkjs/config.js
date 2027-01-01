@@ -250,12 +250,11 @@ function buildUrl(platform, current) {
 
   return K.dataUrl(K.page({
     title: 'Bar Graph 2',
-    // Bar Graph's theme: its green-teal accent, and the title underlined by two short bars, one per column,
-    // like the face's hour and minute bars.
+    // Bar Graph's theme: its green-teal accent, and the line under the name running from the default hour color
+    // to the default minute color (Fire & Ice: red-orange #ff5500 to cyan #00ffff), like the face's two bars.
     theme: { accent: '#22aa88', ink: '#000000',   // black ink: 7:1 on this teal (white was under 3:1)
              css: 'h1{font-weight:800}'
-                + 'h1:after{content:"";display:block;width:64px;height:6px;margin:6px 0 8px;'
-                + 'background:linear-gradient(90deg,#22aa88 46%,transparent 46%,transparent 54%,#22aa88 54%)}'
+                + (color ? '.rule{background:linear-gradient(90deg,#ff5500,#00ffff)}' : '')   // black & white: plain teal
                 + (pv ? pv.css : '') },
     body: body,
     script: script,

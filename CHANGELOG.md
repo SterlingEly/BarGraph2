@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Settings page: a line under the name (2027-01-01; internal v2.52; build 24)
+- **Every settings page now has a full-width line between the name and the preview**, the same 3 px line on all three faces, each in its own color and treatment (Sterling: "let's do the full width lines for all… keep them simple with the same size line for all and differentiate by color / treatment"). Here it is running from the default hour color to the default minute color (red-orange to cyan; plain teal on black-and-white watches). It comes from settings kit 11, the copy all three faces ship. Bar Graph's two short bars under the name are gone.
+
 ### Self review before round 3 (2027-01-01; internal v2.51)
 - **Settings page: the same switch has the same name on every watch.** Black-and-white watches called it "Show unfilled track"; it is "Show unfilled bars" everywhere now.
 - **Settings kit 10**, the copy Radium and TallBoy ship (it adds their main plus extra pickers, which Bar Graph doesn't use), so all three copies are identical again.
