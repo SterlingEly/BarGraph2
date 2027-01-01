@@ -610,7 +610,7 @@ Pinned `main` at `8294efde1f83b46aeedaa0f533c8a4dbc893a310` (internal v2.53/buil
 
 ## Arlo — Round 3 review, 2027-01-01
 
-Round 3 full peer review (Arlo, coordinating; four review passes: Bar Graph deep review, Radium/TallBoy review, lighter repos + cross-repo consistency, and a build & test pass on SDK 4.44, 37/37 platform builds passing). Review only: no code was changed. Settled items from earlier rounds were not re-reported; known open items appear only where this round adds new evidence, marked as such. Full working notes: Silver Codex, working-memory/pebble-peer-review-2027-01-01-arlo.md.
+Round 3 full peer review (Arlo, coordinating; four review passes: Bar Graph deep review, Radium/TallBoy review, lighter repos + cross-repo consistency, and a build & test pass on SDK 4.44, 37/37 platform builds passing). Review only: no code was changed. Settled items from earlier rounds were not re-reported; known open items appear only where this round adds new evidence, marked as such. Full working notes are kept with the project's private design notes.
 
 Repo: `~/workspace/pebble-round3/BarGraph2`, branch `main`, head `8294efd`.
 Scope: release review for the first public release (v2.0, planned afternoon of 2027-01-01).
@@ -707,9 +707,8 @@ all evidence in the repo (and in this review) is emulator / host / jsdom level.
   appinfo.json `versionLabel` "2.0", `versionCode` 2; there is no package.json in this
   repo (the manifest is appinfo.json). Both store links (Pebble and Rebble) are present
   wherever a released listing is linked (original Bar Graph, Radium 2, Pixel Sampler);
-  Bar Graph 2 itself is correctly shown as unpublished with no invented URL. A grep of
-  the whole tree for 'codex', 'drive.google' and 'silver' (case-insensitive) found no
-  matches: no Silver Codex or Google Drive links anywhere. `node tests/pkjs.test.js`
+  Bar Graph 2 itself is correctly shown as unpublished with no invented URL. A search
+  of the whole tree found no links to private project records or file stores. `node tests/pkjs.test.js`
   passes. Credits and lineage in README.md match PROJECT_CONTEXT.md.
 
 ## Findings
@@ -830,7 +829,7 @@ markup; page-basalt.html 76,800 bytes with it.
 - low: 6 (BG3-02 to BG3-07)
 - total: 7 findings
 
-### Cross-repo items touching this repo (full text in the Codex round-3 entry)
+### Cross-repo items touching this repo (full text in the round 3 design notes)
 - **XR3-04 · docs · low:** Section order: Bar Graph's Layout section sits after Alerts; the kit header's stated shared order puts face-own sections before Health/Save. TallBoy diverges further (color block before Info Display).
 - **XR3-05 · design · low:** Preset contrast, computed across all 32: Scarlet lit minutes 2.71:1 and GoldEye lit hours 2.85:1 fall below the faces' own 3:1 readable threshold; five presets' dim colors sit at ~1.0-1.2:1 vs background (effectively invisible, incl. Solar at 1.02, also RD3-05).
 - **XR3-06 · design · low:** Scarlet vs Inferno are near-twin presets on the watch itself.
@@ -859,4 +858,4 @@ Each entry: id · type · severity · platforms, then where, expected vs actual,
 - **BG-CD3-07 · design · low (subjective) · settings page, Time 2 and Round 2.** The pinned preview at 1:1 is 228 / 260 CSS px tall plus its note, about a third of a 390 x 844 phone screen, for the whole scroll. Half size is one tap away and remembered, so this is a first-impression question only. Idea: start emery and gabbro at half size, or shrink the pinned box once the page scrolls.
 - **BG-CD3-08 · design · low (subjective) · settings page, color watches.** Order is Layout, Style, Presets, Colors, Alerts. Presets are what most people touch first and the switches only refine them; Presets directly under the preview, then Style and Colors, would put the big visual choice first. Sterling's call; keep the order in step across the three faces if changed.
 
-Not repeated, though this round agrees with each still open: the known items in the round 3 prompt (the dot grid off by default on black and white, keyboard fixes untried on a phone, store assets to be remade), and BG-CD-01 (pale tips, accepted by design for Fire & Ice). Checked and fine: no Codex or Drive links anywhere in the repo; both store links for the original Bar Graph and the siblings; Pixel Sampler's two store IDs differ on purpose (verified in the store records); date buffer, inbox size (18 tuples, about 200 of 256 bytes) and settings writes only on change; the emulator's 12/24 h switch shows at the next minute tick (the face reads the setting each draw).
+Not repeated, though this round agrees with each still open: the known items in the round 3 prompt (the dot grid off by default on black and white, keyboard fixes untried on a phone, store assets to be remade), and BG-CD-01 (pale tips, accepted by design for Fire & Ice). Checked and fine: no links to private project records anywhere in the repo; both store links for the original Bar Graph and the siblings; Pixel Sampler's two store IDs differ on purpose (verified in the store records); date buffer, inbox size (18 tuples, about 200 of 256 bytes) and settings writes only on change; the emulator's 12/24 h switch shows at the next minute tick (the face reads the setting each draw).
