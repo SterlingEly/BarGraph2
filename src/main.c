@@ -371,7 +371,7 @@ static char     s_date_buf[16];   // "WED DEC 16" is 10 characters plus the term
 // When the face opens it builds itself instead of popping in ("build from the bottom", Sterling, 2026-12-07).
 // How it was opened picks one of two intros (prv_launch_start reads the launch reason, known before the first frame):
 //  - Fresh (picked in the watchface list, or opened from the phone; neither has a system opening animation): from
-//    black, the date slides up (0-0.3 s), the graduations climb from the 00 line to the top with the unfilled track
+//    the background color, the date slides up (0-0.3 s), the graduations climb from the 00 line to the top with the unfilled track
 //    rising behind them (0.2-0.8 s), and the fills rise to the time, each tip riding its fill (0.6-1.2 s).
 //  - Any other way in (back from the menu, Timeline or an app, a timeout, start-up): the date, graduations and track
 //    are whole in the first frame, so they ride in with the system's opening animation, and only the fills rise
@@ -860,6 +860,11 @@ static void prv_launch_go(void *unused) {
   if (!s_launch_wait) return;
   s_launch_wait = false;
 #if !DEBUG_LAUNCH_TAP
+  // The focus signal has done its one job, so stop listening: otherwise every later focus change (a notification
+  // covering the face and leaving) would wake the app for nothing (round 3 review, 2027-01-01). Safe from inside
+  // prv_did_focus: the OS picks the next handler before it calls this one. prv_launch_stop's unsubscribe is then
+  // a no-op.
+  app_focus_service_unsubscribe();
   time_ms(&s_launch_sec0, &s_launch_ms0);
   s_launch_timer = app_timer_register(LAUNCH_FRAME_MS, prv_launch_step, NULL);
   if (!s_launch_timer) { s_launch_on = false;  layer_mark_dirty(s_canvas_layer); }   // no timer: the finished face
@@ -875,7 +880,7 @@ static void prv_did_focus(bool in_focus) {
 }
 
 static void prv_launch_start(void) {
-  // Fresh launch (picked in the watchface list, or opened from the phone): the whole intro from black. Every other
+  // Fresh launch (picked in the watchface list, or opened from the phone): the whole intro from the background color. Every other
   // way in: the date, graduations and track are pre-drawn. See "LAUNCH ANIMATION".
   AppLaunchReason why = launch_reason();
   s_launch_preload = !(why == APP_LAUNCH_USER || why == APP_LAUNCH_PHONE);

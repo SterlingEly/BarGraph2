@@ -94,6 +94,22 @@ function tipFor(digit, col, dark) {
   var t = shade(col, dark);
   return contrast(t, col) >= TIP_MIN ? t : shade(col, !dark);
 }
+// The unfilled bar (round 3 review, 2027-01-01): a few shared themes have a dim color that all but vanishes on
+// their own background (Solar 1.02:1, Amber 1.04:1, Cobalt and Ocean 1.13:1 hour side, Sapphire 1.14:1 minute
+// side), and "Show unfilled bars" is on by default on Time 2 and Round 2. There the dim color takes one palette
+// level toward its own fill, channel by channel, so the track shows and keeps the bar's hue (Amber's #ffffaa
+// becomes #ffaa55, Cobalt's #000055 becomes #0055aa). Only Bar Graph draws a track, so the kit's themes stay
+// as they are for the other faces; the other 26 presets keep their dim color unchanged.
+var TRACK_MIN = 1.15;   // contrast against the background below which the unfilled bar doesn't show
+function toward(hex, target) {   // every channel one level (00, 55, aa, ff) toward the target's channel
+  var a = parseInt(hex.slice(1), 16), b = parseInt(target.slice(1), 16), out = '#';
+  [16, 8, 0].forEach(function(bits) {
+    var x = Math.round((a >> bits & 255) / 85), y = Math.round((b >> bits & 255) / 85);
+    out += ('0' + ((x + (y > x) - (y < x)) * 85).toString(16)).slice(-2);
+  });
+  return out;
+}
+function trackFor(dim, fill, bg) { return contrast(dim, bg) >= TRACK_MIN ? dim : toward(dim, fill); }
 var PRESETS = K.THEMES.map(function(t, i) {
   if (i === 3) return { label: 'Classic', v: ['#000000', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff',
                                               '#ffffff', '#ffffff', '#555555', '#555555', '#aaaaaa', '#aaaaaa'] };
@@ -101,7 +117,7 @@ var PRESETS = K.THEMES.map(function(t, i) {
   var hourDigit = readable(t.bg, shade(t.lH, dark), t.lH, t.tt), minuteDigit = readable(t.bg, shade(t.lM, dark), t.lM, t.tt);
   return { label: t.label, v: [t.bg, t.tt, hourDigit, minuteDigit,
                                hourDigit, minuteDigit,   // lines match the digits
-                               t.lH, t.lM, t.dH, t.dM, tipFor(hourDigit, t.lH, dark), tipFor(minuteDigit, t.lM, dark)] };
+                               t.lH, t.lM, trackFor(t.dH, t.lH, t.bg), trackFor(t.dM, t.lM, t.bg), tipFor(hourDigit, t.lH, dark), tipFor(minuteDigit, t.lM, dark)] };
 });
 
 // "Show unfilled bars" and "Show tips" go together: the tip reads as the top of the bar only against the unfilled

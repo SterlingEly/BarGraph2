@@ -30,24 +30,24 @@ Sterling Ely is Bar Graph's designer, from the 2013 original on. Main milestones
 
 The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) · [Rebble App Store](https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5). The store listing thanks Cameron and links it.
 
-## Current state and next steps (2026-12-23)
+## Current state and next steps (2027-01-01)
 
 > **Live.** Start here when continuing the face.
 
-**Where things stand.** `main` holds internal v2.50 (build 23): the builds made on the side branch `claude/project-thread-30dkkr` were merged into the default branch on 2026-12-31 on Sterling's word ("Yes, merge all three"). Ready for the first store release (public 2.0) once it passes the wrist test. The December work is done and tidied: Fire & Ice default colors; digits, lines and tips a shade lighter than their bars; "Show unfilled bars" and "Show tips" as a pair (on by default on the Time 2 and Round 2); "Cut lines into filled bars"; "Digits in the center" on rect watches; the hour bar following the watch's 12/24-hour setting; the launch animation; the Bluetooth buzz; the spacing system with Sterling's picks (x 5 on 144 px screens and the Time Round, x 7 on the Time 2 and Round 2); the date gap rule (x on rect, 2x on round); and Quick View holding the bar top still. The housekeeping pass of 2026-12-23 merged the rect and round drawing into one routine (`prv_draw_face()`, checked pixel for pixel against the build before it) and moved the saved settings to a tidied struct under `SETTINGS_KEY` 3. Emulator-checked on all seven platforms; Sterling has worn earlier builds (2026-12-21 to 12-23).
+**Where things stand.** `main` holds internal v2.54 (build 26), the store build for the first public release, 2.0 (2027-01-01). The side-branch builds were merged into the default branch on 2026-12-31 on Sterling's word ("Yes, merge all three"); round 3 peer review (Arlo, Lumen, Claude Duet, 2027-01-01) found no release blockers, and build 26 takes its small fixes (the listing wording, the faint unfilled bar on five presets, the focus wakeups). The December work is done and tidied: Fire & Ice default colors; digits, lines and tips a shade lighter than their bars; "Show unfilled bars" and "Show tips" as a pair (on by default on the Time 2 and Round 2); "Cut lines into filled bars"; "Digits in the center" on rect watches; the hour bar following the watch's 12/24-hour setting; the launch animation; the Bluetooth buzz; the spacing system with Sterling's picks (x 5 on 144 px screens and the Time Round, x 7 on the Time 2 and Round 2); the date gap rule (x on rect, 2x on round); and Quick View holding the bar top still. The housekeeping pass of 2026-12-23 merged the rect and round drawing into one routine (`prv_draw_face()`, checked pixel for pixel against the build before it) and moved the saved settings to a tidied struct under `SETTINGS_KEY` 3. Emulator-checked on all seven platforms; Sterling has worn earlier builds (2026-12-21 to 12-23).
 
 **Next steps, in order:**
 
-1. Wrist test of the latest build, including the settings page end to end on the phone: presets, the color tree, Invert and the unfilled track on a black-and-white watch, and that settings reach the watch and survive a restart.
-2. Store build and assets: the newest build is the store candidate (Sterling, 2026-12-31: "clearly the latter bar graph will be [the] one for the store… We will make new assets when we settle on the final"). The screenshots, GIFs and banners made from builds 17 and 20 (2026-12-23 to 12-29) are placeholders; new ones get made from the final build.
-3. Submission, as public 2.0 (Sterling's call on the number).
+1. Submission of build 26 as public 2.0 to the Rebble and Pebble stores (2027-01-01), with store GIFs and theme screenshots made from build 26. Then add both store links here, to `README.md` and to `STORE_LISTING.md`.
+2. A wrist check of build 26, above all the settings page end to end on the phone (presets, the color tree, the unfilled bars on a black-and-white watch, settings surviving a restart).
+3. After the release: the open round 3 ideas (a smaller preview package, BG-CD3-05; Rainbow's mapping, BG-CD3-02; section order and the pinned preview size, BG-CD3-07/08; the preview build script outside root, BG3-04).
 
 **Open questions and decisions:**
 
 | Question | State | What would settle it |
 |---|---|---|
 | Battery/step ring? | Not in the current build. Sterling leaned **no ring** (2026-10-12) and floated small bars in the side gutters instead | Sterling's call |
-| Gray unfilled track on black-and-white watches ("Show unfilled bars") | Off by default. Seen on a watch 2026-12-22 as a checkerboard, too bright; now a sparse dot grid (one pixel in four), not yet seen on a watch | The wrist test |
+| Gray unfilled track on black-and-white watches ("Show unfilled bars") | Off by default. Seen on a watch 2026-12-22 as a checkerboard, too bright; now a sparse dot grid (one pixel in four), which Sterling reports looks good on his Classic (2027-01-01) | — |
 | `health` capability in `appinfo.json` | **Removed 2026-12-09** on Sterling's word ("don't wanna ask for stuff we don't need") | — |
 | Timeline Quick View | The bar top stays still and the slots shrink to leave at least x above the peek (Sterling, 2026-12-23); labels thin to every other line and the date hides. Checked in the emulator; the Time Round emulator shows no Quick View | A look on a watch |
 | License | GPL-3.0-or-later for code (`LICENSE`), CC BY-SA 4.0 for images and docs | — |
@@ -56,7 +56,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 
 **Known issues (brought current 2026-12-23)** (see also "Known bugs and traps"):
 
-- Builds up to 16 have been worn (2026-12-21 to 12-23); build 17 (the housekeeping pass) has not.
+- Builds have been worn since 2026-12-21, most recently build 25 on the Classic (2027-01-01); build 26 differs only in the fixes listed under v2.54 in `CHANGELOG.md`.
 - If the phone cannot report the platform, the settings page shows the color section, even on a black-and-white watch (by design in the shared settings kit: offering color costs nothing on a B&W watch; since kit v3 such a page is not offered heart rate, which Bar Graph doesn't use anyway).
 - Settings page keyboard focus (shared kit, BG2-LUM-02): fixed in kit 4 (2026-12-09). Presets, swatches, fold rows and palette cells take Tab, Enter and Space, Escape closes the picker, and focus shows an outline. Checked by parsing the page only; not yet tried in a phone browser or screen reader.
 - Not tested on a watch: 24-hour mode since the unit layout, and the config page on a real phone since kit 9. Settings saved by a development build (key 2) are deleted when build 17 starts; the phone resends its saved copy at start, so nothing is lost while the phone is connected.
@@ -69,13 +69,13 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 ## Current status
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
-- **Not yet submitted** to any store. No store listing URL exists; `STORE_LISTING.md` is the listing until it is.
-- **Internal version v2.45** (2026-12-24, live preview on the settings page; preview branch until Sterling's go; v2.44 on 2026-12-23, the housekeeping pass before the store). Every internal version and test build is in the build table below and in `CHANGELOG.md`.
+- **Being submitted** to the Rebble and Pebble stores (2027-01-01). Until the listings are live, `STORE_LISTING.md` is the listing.
+- **Internal version v2.54** (build 26, 2027-01-01, the store build). Every internal version and test build is in the build table below and in `CHANGELOG.md`.
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
 
 - **Public version** changes only when Sterling puts a new version in the store. Planned first release: **2.0** (Sterling may make it a little higher; his call).
-- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.53** (2027-01-01, settings page switches fixed, build 25; v2.52 2027-01-01, the line under the name on the settings page, build 24; v2.51 2027-01-01, self review before round 3; v2.50 2026-12-31, package without the phone-code source map, preview; v2.49 2026-12-31, intro split by launch reason, started on landing, flat speed, preview; v2.48 on 2026-12-29, empty 0.2 s then the date slides up before the bars, preview; v2.47 on 2026-12-28, gentler launch ease, preview; v2.46 earlier that day, longer staggered launch, preview).
+- **Internal version** is the development checkpoint and moves with the work (commits), so it runs ahead of the public number. Both are tracked and both can be referred to. Internal is now **v2.54** (2027-01-01, round 3 fixes, build 26; v2.53 2027-01-01, settings page switches fixed, build 25; v2.52 2027-01-01, the line under the name on the settings page, build 24; v2.51 2027-01-01, self review before round 3; v2.50 2026-12-31, package without the phone-code source map, preview; v2.49 2026-12-31, intro split by launch reason, started on landing, flat speed, preview; v2.48 on 2026-12-29, empty 0.2 s then the date slides up before the bars, preview; v2.47 on 2026-12-28, gentler launch ease, preview; v2.46 earlier that day, longer staggered launch, preview).
 - **Test builds** handed over for watch testing are numbered per face, starting at 1, and named `Bar Graph 2 - v2.0 - int v<internal> - build N - <commit>.pbw`. Add a row here for every build handed over.
 - **Previews and mockups use 12-hour time** (Sterling, 2026-12-23: "I meant when you do proviews and mockups"): the face itself follows the watch's 12/24-hour setting and keeps doing so, but screenshots, comparison images and store art default to 12-hour. The emulator starts in 24-hour: run `pebble emu-time-format --format 12h` for each platform before shooting.
 
@@ -106,6 +106,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | 23 | 2026-12-31 | v2.0 / v2.50 | `689b6c3` | Preview: the .pbw leaves out the phone code's source map (0.42 MB, was 0.78). Same face. Side branch; store candidate. |
 | 24 | 2027-01-01 | v2.0 / v2.52 | `8f415bd` | Self review before round 3 and the settings page's line under the name (kit 11). Watch face unchanged apart from the cleanup in the CHANGELOG. |
 | 25 | 2027-01-01 | v2.0 / v2.53 | `98e4f5c` | Settings page: switches keep their 44 px size (kit 12). Watch face unchanged. |
+| 26 | 2027-01-01 | v2.0 / v2.54 | (this commit) | Round 3 fixes: listing reads "like a chart"; the unfilled bar shows on Solar, Amber, Cobalt, Ocean and Sapphire; focus wakeups stop after the launch. The store build. |
 - Branch: `main`. The default branch was renamed from `master` to `main` on 2026-12-31 (Sterling); older entries below say `master` because that was its name then.
 
 ## Design intent
@@ -155,8 +156,13 @@ SterlingEly/BarGraph2 (main)
     ├── main.c           ← the whole watch side (see below)
     └── pkjs/
         ├── index.js     ← phone side: settings storage and AppMessage relay
+        ├── message.js   ← turns the page's saved settings into the AppMessage the watch reads
         ├── config.js    ← the settings page: presets, color tree, sections, theme
+        ├── preview.js   ← the live preview on the settings page (shared with the sibling faces)
+        ├── preview_faces.js ← generated: main.c compiled to WebAssembly, one module per watch
         └── settings_kit.js ← shared with Radium 2, TallBoy and Monogram: layout, controls, color picker, page shell
+
+tools/preview/           ← builds preview_faces.js from main.c (build.sh, face.c, shim.c, fonts; see its README)
 ```
 
 | File | What it does |
@@ -165,6 +171,9 @@ SterlingEly/BarGraph2 (main)
 | `src/pkjs/index.js` | Opens the settings page with the saved settings and the watch's platform name; on close, saves the result in `localStorage` and sends it to the watch; resends the saved set when the face starts. |
 | `src/pkjs/config.js` | The settings page on the shared kit, and `buildUrl(platform, current)`. |
 | `src/pkjs/settings_kit.js` | The settings kit shared with Radium 2, TallBoy and Monogram. Change it in one face and copy it to the others. |
+| `src/pkjs/message.js` | Builds the AppMessage from the page's saved settings (the same keys as `appinfo.json`). |
+| `src/pkjs/preview.js` | Runs the live preview: loads the watch's module from `preview_faces.js`, feeds it the page's settings and the sample time (Wed Sep 30, 8:40), and draws its frame buffer. Shared with the sibling faces; sample fields this face has no key for (weather, health) are dropped. |
+| `src/pkjs/preview_faces.js` | Generated by `tools/preview/build.sh`: `main.c` compiled to WebAssembly for each watch. Rebuild it after any change to `main.c`. |
 | `tests/pkjs.test.js` | Loads `index.js` with a fake `Pebble` and `localStorage` and checks that damaged saved settings and odd page replies never throw, and that a normal save is sent and resent. Run with `node tests/pkjs.test.js`. |
 | `wscript` | Standard `pbl_program` + `pbl_bundle` build for current SDKs (taken from Lumen's review commit `da89fc4` on 2026-12-03). |
 
@@ -206,7 +215,7 @@ One full-screen layer; `draw_layer()` clears to the background color, works out 
 5. **24-hour mode:** extra half-slot lines in the hour fill (same cut color), so each of the 24 hours shows as its own block.
 6. **Digits**, then **the date**.
 
-**Launch animation (2026-12-10; timing 2026-12-28 and 12-29).** Since build 21 (2026-12-29) the launch opens on an empty screen for 200 ms, while the watch's own opening slide plays (a shutter on rect, a port hole on round, about 0.2 s), then `date` slides the date up from the bottom edge over 300 ms, and everything below starts 400 ms in, for 1.65 s in all (Sterling, from slow-motion video: "probably better to slide from the bottom before growing the bars"). Through build 20: for 1.25 s after the window loads, `prv_launch_frame()` hands both layouts two progress values (0–1000): `scale`, which raises the graduations, labels and unfilled track from the 00 line over 750 ms (ease-out, quadratic since build 20; cubic before, whose tail seemed to stall), and `fill`, which raises both fills from 500 ms over 750 ms (Sterling, 2026-12-28: "make each even longer and overlap less… maybe something like .75 sec each with .25 sec overlap"; it was 500 ms, and 300 ms over 800 ms, a 1.1 s launch, through build 18). Lines and labels above the climbing scale are skipped, the top border appears only when the climb reaches it, and each tip keeps its finished height while riding the top of its rising fill (`prv_launch_tip_bottom()`). An `AppTimer` steps every 33 ms and places each frame by elapsed real time, as in Radium's launch, so a slow draw drops frames rather than stretching the animation. Outside the launch both values are 1000 and the face draws as before. `DEBUG_LAUNCH_TAP 1` makes each tap advance one 33 ms frame, for emulator frame captures; it must be 0 in a release.
+**Launch animation (2026-12-10; timing settled 2026-12-31).** How the face was opened picks one of two intros (`prv_launch_start()` reads `launch_reason()`). Fresh (picked in the watchface list, or opened from the phone): from the background color, the date slides up from the bottom (0 to 0.3 s), the graduations, labels and unfilled track climb from the 00 line (0.2 to 0.8 s), and the fills rise to the time (0.6 to 1.2 s). Any other way in (back from the menu, Timeline or an app, a timeout, start-up): the date, graduations and track are whole in the first frame and ride in with the watch's own opening animation, and only the fills rise (0 to 0.6 s). Every motion moves at a flat speed. The clock starts when the watch says the face has landed (`did_focus`, `prv_did_focus()`), or after `LAUNCH_LAND_SAFETY_MS` (1.5 s) if that never comes; since build 26 the face stops listening for focus changes once the launch has started. An `AppTimer` steps every 33 ms and places each frame by elapsed real time, as in Radium's launch, so a slow draw drops frames rather than stretching the animation; no timer runs after the intro. Each tip keeps its finished height while riding the top of its rising fill (`prv_launch_tip_bottom()`). `DEBUG_LAUNCH_TAP 1` makes each tap advance one 33 ms frame, for emulator frame captures; it must be 0 in a release. The earlier versions (an empty 0.2 s, eased curves, 1.65 s) are in `CHANGELOG.md`.
 
 ### Fill math
 
@@ -370,7 +379,7 @@ A field may be added at the end of `BarSettings` without a new `SETTINGS_KEY`: `
 
 ### Settings page (`config.js`)
 
-Built since 2026-12-04 on `src/pkjs/settings_kit.js`, the settings kit Radium 2, TallBoy and Monogram share (identical copies; kit version in its header), at Sterling's request that the faces' pages be "like the siblings they are", themed per face. The kit gives the layout, the controls, the palette picker and the page shell; `config.js` holds the presets, the color tree, the sections and the theme (accent #22aa88, the title underlined by two short bars). Sections by platform (`K.isColor`): color watches get **Style** (Track and tip; Cut lines into filled bars), **Presets** and **Colors**; black-and-white watches (aplite, diorite, flint) get **Display** (Theme: White on black / Black on white radios since 2026-12-07, as on the sibling faces; Show unfilled track); the **Time** section (24-hour bar) was removed on 2026-12-09, when the bar began following the watch's setting. An unknown platform gets the color sections. Save to Watch closes the page. Before 2026-12-04 the page was a self-contained HTML string modeled on Radium's (2026-10-11), with the same sections, presets and tree.
+Built since 2026-12-04 on `src/pkjs/settings_kit.js`, the settings kit Radium 2, TallBoy and Monogram share (identical copies; kit version in its header), at Sterling's request that the faces' pages be "like the siblings they are", themed per face. The kit gives the layout, the controls, the palette picker and the page shell; `config.js` holds the presets, the color tree, the sections and the theme (accent #22aa88; since kit 11 the title has a full-width line under it, running from the default hour color to the default minute color, plain teal on black-and-white watches). Sections by platform (`K.isColor`): color watches get **Style** (Track and tip; Cut lines into filled bars), **Presets** and **Colors**; black-and-white watches (aplite, diorite, flint) get **Display** (Theme: White on black / Black on white radios since 2026-12-07, as on the sibling faces; Show unfilled bars); the **Time** section (24-hour bar) was removed on 2026-12-09, when the bar began following the watch's setting. An unknown platform gets the color sections. Save to Watch closes the page. Before 2026-12-04 the page was a self-contained HTML string modeled on Radium's (2026-10-11), with the same sections, presets and tree.
 
 - **Same reply as before:** a jsdom harness compared the old and new pages over 24 cases (8 platform values × 3 saved sets); the returned objects are identical. Values a page doesn't show (Invert on a color watch) are sent back as saved.
 - **Palette picker:** the kit's 64 Pebble colors (each channel 00/55/aa/ff) in spectrum order, with the SDK's color names as tooltips.
@@ -395,7 +404,7 @@ Built since 2026-12-04 on `src/pkjs/settings_kit.js`, the settings kit Radium 2,
 | 2026-12-03 | `0854ca6`, `16bc8ce` | SDK build, `node tests/pkjs.test.js` | Settings-parser fix and new app ID: 7/7 on SDK 4.47.3; the new test fails on the old `index.js` and passes on the new one. |
 | 2026-12-03 | Quick View squish | SDK build and emulator | 7/7 on SDK 4.47.3; basalt, emery and diorite with the peek off, on and off again (the full-screen face is unchanged). Sterling chose this variant from prototype screenshots and an animation of the slide. |
 
-No phone or physical-watch test is recorded for any version.
+Sterling has sideloaded and worn builds from his iPhone since 2026-12-21 (builds 3 to 25; his notes are in the build table and `CHANGELOG.md`). Round 3 (2027-01-01) ran every build on all seven emulators; see the review sections below.
 
 **Checklist for the next screenshot pass:** fill heights match the time; separators visible in filled and empty regions and still lit at the exact fill top; borders and nubs present; digits zero-padded, centred on their lines and not clipped; date fits (DEBUG_FIXED_DATE shows "WED MAR 28", one of the widest) and single-digit days read "06"; 12:xx shows a full hour bar and 1:xx one slot; 24-hour mode shows half-slot cuts and labels every second hour.
 

@@ -10,13 +10,13 @@ Time as a bar chart: hours fill the left bar, minutes the right. The 2013 classi
 
 ## Full Description
 
-Time as a bar chart. The left bar fills to the hour, the right bar fills to the minute, and the date sits below. One glance tells you the time.
+Time as a bar chart. The left bar fills to the hour, the right bar fills to the minute, and the date sits below. Read the time like a chart.
 
 Bar Graph 2 rebuilds the 2013 classic for every Pebble, round and high-resolution screens included, with 32 color presets, full custom colors and a live preview of the face right in its settings.
 
 ---
 HIGHLIGHTS:
-- Reads at a glance: two bars with labeled tick marks that show through the fill
+- Reads like a chart: two bars with labeled tick marks that show through the fill
 - Made for every Pebble, with a layout tuned for each screen, round ones included
 - 32 color presets, or pick the color of every part yourself
 - Live preview: the settings page shows the face, drawn by its own code, and redraws it as you change things
@@ -61,5 +61,5 @@ First release of Bar Graph 2: the 2013 Bar Graph rebuilt for every Pebble, with 
 - **Framing (decided 2026-10-24):** the Radium 2 pattern. Bar Graph was designed by Sterling years ago, implemented by others, and now rebuilt and expanded by Sterling & Claude. The credits timeline carries the attribution.
 - **No ring:** the face has no ring, battery or steps code, and the listing makes no ring claim.
 - **Version:** `appinfo.json` says 2.0; the release note is written for one public launch (the internal versions are in `CHANGELOG.md`). Sterling may pick a slightly higher number.
-- **Before submitting:** a wrist check of the release build (the dotted gray unfilled track on black and white has only been seen in the emulator). The screenshots, GIFs and banners made from builds 17 and 20 (2026-12-23 to 12-29) are placeholders: new ones get made from the final build (Sterling, 2026-12-31). The banners are 720x320, one per watch (the store's size, optional): the name, the two-bar mark, "Time as a bar chart." and that watch's screenshot at 1:1.
+- **Store build and assets (2027-01-01):** build 26 (internal v2.54) is the store build. The store GIFs and the four extra screenshots per watch (other presets and layouts) are made from build 26; the dotted gray unfilled track looks good on Sterling's Classic (2027-01-01). The banners are 720x320, one per watch (the store's size, optional): the name, the two-bar mark, "Time as a bar chart." and that watch's screenshot at 1:1.
 - **Round top tick:** a build-time layout constant, not a user setting, so it is not a feature.

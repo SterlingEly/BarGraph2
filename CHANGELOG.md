@@ -4,6 +4,12 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Round 3 fixes, the store build (2027-01-01; internal v2.54; build 26)
+- **The unfilled bar shows on every preset.** On five shared themes it all but vanished on the background (Solar 1.02:1, Amber 1.04:1, Cobalt and Ocean 1.13:1 on the hour side, Sapphire 1.14:1 on the minute side), and it is on by default on the Time 2 and Round 2. There the unfilled color now takes one palette step toward its own bar (Amber's #ffffaa becomes #ffaa55), so it shows and keeps the bar's hue. The other 27 presets are unchanged. Found by round 3 review (Claude Duet BG-CD3-01, Arlo XR3-05).
+- **No more wakeups after the launch.** The face listened for focus changes for its whole life, though it needs only the first (the signal that it has landed); it stops listening once the intro has started (BG-CD3-06, BG3-06).
+- **Store listing:** "Read the time like a chart" in place of "One glance tells you the time" and "Reads at a glance", which promised what the design deliberately doesn't do (all three round 3 reviews; Sterling: "that's much more true than 'at a glance'").
+- **Docs:** `PROJECT_CONTEXT.md`'s current state, launch description, file map and verification record brought up to date (BG3-01, BG3-02, BG-CD3-04, BG2-LUM3-03).
+
 ### Settings page: switches keep their size (2027-01-01; internal v2.53; build 25)
 - **Every on/off switch on the settings page had stretched across its row**, with the knob left near the middle whether it was on or off: a row label's style (`flex:1`) outranked the switch's own. Found by rendering the pages in a real browser during the round 3 self test; fixed in settings kit 12, the copy all three faces ship.
 
