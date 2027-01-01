@@ -4,6 +4,9 @@ Internal versions, newest first. The first public release will be numbered 2.0; 
 
 ## Unreleased
 
+### Settings page: switches keep their size (2027-01-01; internal v2.53; build 25)
+- **Every on/off switch on the settings page had stretched across its row**, with the knob left near the middle whether it was on or off: a row label's style (`flex:1`) outranked the switch's own. Found by rendering the pages in a real browser during the round 3 self test; fixed in settings kit 12, the copy all three faces ship.
+
 ### Settings page: a line under the name (2027-01-01; internal v2.52; build 24)
 - **Every settings page now has a full-width line between the name and the preview**, the same 3 px line on all three faces, each in its own color and treatment (Sterling: "let's do the full width lines for all… keep them simple with the same size line for all and differentiate by color / treatment"). Here it is running from the default hour color to the default minute color (red-orange to cyan; plain teal on black-and-white watches). It comes from settings kit 11, the copy all three faces ship. Bar Graph's two short bars under the name are gone.
 
