@@ -1,6 +1,8 @@
 # Bar Graph 2 — Store Listing
 
-> **Not yet published, so there is no store URL yet.** Until it is, this file *is* the listing (current as of 2027-01-01). Once it is published, the live store URL goes at the top and edits become update drafts for the next release. The predecessor, the original Bar Graph (Cameron MacFarland, 2014), is listed on the Pebble App Store (https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) and the Rebble App Store (https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5). Pre-release notes are at the bottom.
+> **Live since 2027-01-01 as v2.0:** [Pebble App Store](https://apps.repebble.com/6b37cae1efe9a20009ea2d26) · [Rebble App Store](https://apps.rebble.io/en_US/application/6b37cae1efe9a20009ea2d26).
+> This file is the copy that went live. Later edits here are drafts for the next release. **Both stores are updated separately:** a new release and any change to this copy, the screenshots or the banner go to the Rebble developer portal and to the Pebble developer dashboard, one after the other (the first listing was copied across with the Pebble dashboard's import; whether later updates carry over is not yet known, so assume they don't).
+> The predecessor, the original Bar Graph (Cameron MacFarland, 2014), is listed on the Pebble App Store (https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) and the Rebble App Store (https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5). Notes for Sterling and Claude are at the bottom.
 
 ## Name
 Bar Graph 2
@@ -61,5 +63,5 @@ First release of Bar Graph 2: the 2013 Bar Graph rebuilt for every Pebble, with 
 - **Framing (decided 2026-10-24):** the Radium 2 pattern. Bar Graph was designed by Sterling years ago, implemented by others, and now rebuilt and expanded by Sterling & Claude. The credits timeline carries the attribution.
 - **No ring:** the face has no ring, battery or steps code, and the listing makes no ring claim.
 - **Version:** `appinfo.json` says 2.0; the release note is written for one public launch (the internal versions are in `CHANGELOG.md`). Sterling may pick a slightly higher number.
-- **Store build and assets (2027-01-01):** build 26 (internal v2.54) is the store build. The store GIFs and the four extra screenshots per watch (other presets and layouts) are made from build 26; the dotted gray unfilled track looks good on Sterling's Classic (2027-01-01). The banners are 720x320, one per watch (the store's size, optional): the name, the two-bar mark, "Time as a bar chart." and that watch's screenshot at 1:1.
+- **Store build and assets (2027-01-01):** build 26 (internal v2.54) is the store build. The store GIFs and the four extra screenshots per watch (other presets and layouts) are made from build 26; the dotted gray unfilled track looks good on Sterling's Classic (2027-01-01). The listings went live with the Dec 25 banner (720x320: the name, the two-bar mark, "Time as a bar chart." and the Pebble 2 Duo screenshot at 1:1). A new set in Radium 2's style, one per watch, is made by `tools/store/banner.py` from the build 26 screenshots; it goes on the listings once Sterling approves it. Rebble takes one banner for the whole app, the Pebble store one per watch.
 - **Round top tick:** a build-time layout constant, not a user setting, so it is not a feature.

@@ -2,7 +2,7 @@
 
 A Pebble watchface that turns the time into a bar chart: hours on the left, minutes on the right, with labelled graduation lines and the date below.
 
-**Status:** getting ready for its first store release, which will be numbered 2.0. Not yet in a store; the listing text is in [`STORE_LISTING.md`](STORE_LISTING.md).
+**Status:** released. Version 2.0 is live on the [Pebble App Store](https://apps.repebble.com/6b37cae1efe9a20009ea2d26) and the [Rebble App Store](https://apps.rebble.io/en_US/application/6b37cae1efe9a20009ea2d26) (2027-01-01). The listing text is in [`STORE_LISTING.md`](STORE_LISTING.md).
 
 > **Contributors and AI collaborators:** read [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) before changing code. It has the architecture, every per-platform measurement, the settings contract, what has been tested, what was tried and rejected, and where the work stopped.
 
@@ -67,7 +67,7 @@ Sterling Ely designed Bar Graph in 2013 and has been its designer from the start
 - **March–April 2026 — Bar Graph 2 begins (Sterling Ely and Claude):** a first rebuild on March 8, then rewritten on April 1 to match the 2013 face, with the 144×168 layout locked to its geometry on April 7. Sterling designed and directed; Claude implemented. The current code is new.
 - **October 2026:** every platform's layout set and approved, a color model and a settings page with 32 presets.
 - **December 2026:** its own app ID, the shared presets, unfilled bars and tips, the launch animation, installs from the phone, unit-grid spacing, store screenshots and banners, and a live preview on the settings page.
-- **Not yet:** Bar Graph 2's first store release (planned as v2.0).
+- **1 January 2027:** Bar Graph 2 v2.0 released on the [Pebble App Store](https://apps.repebble.com/6b37cae1efe9a20009ea2d26) and the [Rebble App Store](https://apps.rebble.io/en_US/application/6b37cae1efe9a20009ea2d26).
 
 The full dated timeline, with where each date comes from, is in [docs/timeline.md](docs/timeline.md).
 

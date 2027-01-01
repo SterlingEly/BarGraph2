@@ -26,7 +26,7 @@ Sterling Ely is Bar Graph's designer, from the 2013 original on. Main milestones
 | 7 March – 7 April 2026 | Bar Graph 2: fork, first rebuild (March 8), rewritten to the 2013 face (April 1), 144×168 geometry locked (April 7). |
 | 11 October 2026 | All platforms' layouts approved; color model and 32-preset settings page. |
 | December 2026 | Own app ID, shared presets, launch animation, phone installs, builds 1–18, store screenshots and banners, live preview. |
-| not yet | First store release (planned v2.0). |
+| 1 January 2027 | Bar Graph 2 v2.0 released: [Pebble App Store](https://apps.repebble.com/6b37cae1efe9a20009ea2d26) · [Rebble App Store](https://apps.rebble.io/en_US/application/6b37cae1efe9a20009ea2d26). |
 
 The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) · [Rebble App Store](https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5). The store listing thanks Cameron and links it.
 
@@ -38,7 +38,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 
 **Next steps, in order:**
 
-1. Submission of build 26 as public 2.0 to the Rebble and Pebble stores (2027-01-01), with store GIFs and theme screenshots made from build 26. Then add both store links here, to `README.md` and to `STORE_LISTING.md`.
+1. Done 2027-01-01: build 26 released as public 2.0 on both stores ([Pebble](https://apps.repebble.com/6b37cae1efe9a20009ea2d26) · [Rebble](https://apps.rebble.io/en_US/application/6b37cae1efe9a20009ea2d26)), with store GIFs and theme screenshots from build 26 (and 2-3 extra stills per watch on the Pebble store). A new banner per watch, in Radium 2's style, is made by `tools/store/banner.py` and waits for Sterling's OK before it goes on the listings.
 2. A wrist check of build 26, above all the settings page end to end on the phone (presets, the color tree, the unfilled bars on a black-and-white watch, settings surviving a restart).
 3. After the release: the open round 3 ideas (a smaller preview package, BG-CD3-05; Rainbow's mapping, BG-CD3-02; section order and the pinned preview size, BG-CD3-07/08; the preview build script outside root, BG3-04).
 
@@ -69,7 +69,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 ## Current status
 
 - **App ID (UUID):** `7877d44d-e0eb-4582-8747-e4e0a4eca2ba`, Bar Graph 2's own since 2026-12-03. Until then the manifest reused `00b3c1f8-31e6-4e9a-8e16-fab218cf1983`, the ID of Cameron's 2014 Bar Graph, which is still listed; Sterling chose a separate app over taking over that listing. Never change the UUID after the first public release: it is how the store and the watch know the app.
-- **Being submitted** to the Rebble and Pebble stores (2027-01-01). Until the listings are live, `STORE_LISTING.md` is the listing.
+- **Released 2027-01-01** as v2.0: [Pebble App Store](https://apps.repebble.com/6b37cae1efe9a20009ea2d26) · [Rebble App Store](https://apps.rebble.io/en_US/application/6b37cae1efe9a20009ea2d26), app ID `6b37cae1efe9a20009ea2d26` on both. **Updates go to both stores separately:** each new release (.pbw and notes) and each listing change goes to the Rebble developer portal and the Pebble developer dashboard in turn. The first listing was made on Rebble and copied with the Pebble dashboard's import; until an update shows otherwise, assume later changes don't carry over. Rebble takes 5 screenshots per watch and one banner; the Pebble store takes up to 8 screenshots and a banner per watch.
 - **Internal version v2.54** (build 26, 2027-01-01, the store build). Every internal version and test build is in the build table below and in `CHANGELOG.md`.
 
 ### Versions and test builds (Sterling's rule, 2026-12-21)
@@ -518,7 +518,7 @@ Internal versions. Versions not listed (v2.3–v2.11, v2.14, v2.25, v2.26) were 
 | Resource | URL |
 |---|---|
 | This repository | https://github.com/SterlingEly/BarGraph2 |
-| Bar Graph 2 store listing | not yet published; see `STORE_LISTING.md` |
+| Bar Graph 2 store listing | Pebble App Store https://apps.repebble.com/6b37cae1efe9a20009ea2d26 · Rebble App Store https://apps.rebble.io/en_US/application/6b37cae1efe9a20009ea2d26 |
 | Original Bar Graph (Cameron MacFarland, 2014) | Pebble App Store https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5 · Rebble App Store https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5 (older Pebble App Store route to the same listing: https://apps.repebble.com/en_US/application/5305a587b704cb4e7d0000e5) |
 | Original source | https://github.com/distantcam/Watchface-BarGraph and the earlier https://github.com/distantcam/pebble/tree/master/bargraph |
 | CloudPebble | https://cloudpebble.repebble.com |
