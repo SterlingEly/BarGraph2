@@ -71,6 +71,10 @@ Sterling Ely designed Bar Graph in 2013 and has been its designer from the start
 
 The full dated timeline, with where each date comes from, is in [docs/timeline.md](docs/timeline.md).
 
+## Releasing
+
+How a release is made (build checks, store assets, both stores): [`docs/RELEASING.md`](docs/RELEASING.md).
+
 ## Related projects
 
 | Repository | Summary |

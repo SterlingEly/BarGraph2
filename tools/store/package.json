@@ -1,0 +1,9 @@
+{
+  "name": "bargraph2-store-tools",
+  "private": true,
+  "description": "Headless Chromium for themeshots.js (store stills from the settings page's live preview)",
+  "dependencies": {
+    "@sparticuz/chromium": "^131.0.1",
+    "puppeteer-core": "^23.11.1"
+  }
+}
