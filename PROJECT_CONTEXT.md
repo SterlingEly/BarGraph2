@@ -104,7 +104,7 @@ The original is still listed: [Pebble App Store](https://apps.repebble.com/bar-g
 | 21 | 2026-12-29 | v2.0 / v2.48 | `9ae43cb` | Preview: 0.2 s empty screen during the watch's own opening slide, then the date slides up from the bottom before the bars build; 1.65 s launch. Side branch; build 17 stays the store candidate. |
 | 22 | 2026-12-31 | v2.0 / v2.49 | `854d3c7` | Preview: launch starts on the landed signal, flat speed, split by launch reason. Fresh: date 0-0.3 s, climb 0.2-0.8 s, fills 0.6-1.2 s. Coming back: date and scale pre-drawn, fills 0-0.6 s. Side branch; from now on the newest build is the store candidate. |
 | 23 | 2026-12-31 | v2.0 / v2.50 | `689b6c3` | Preview: the .pbw leaves out the phone code's source map (0.42 MB, was 0.78). Same face. Side branch; store candidate. |
-| 24 | 2027-01-01 | v2.0 / v2.52 | (this commit) | Self review before round 3 and the settings page's line under the name (kit 11). Watch face unchanged apart from the cleanup in the CHANGELOG. |
+| 24 | 2027-01-01 | v2.0 / v2.52 | `8f415bd` | Self review before round 3 and the settings page's line under the name (kit 11). Watch face unchanged apart from the cleanup in the CHANGELOG. |
 - Branch: `main`. The default branch was renamed from `master` to `main` on 2026-12-31 (Sterling); older entries below say `master` because that was its name then.
 
 ## Design intent
