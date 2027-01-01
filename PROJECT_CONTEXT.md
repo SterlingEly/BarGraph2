@@ -599,10 +599,230 @@ Pinned `main` at `8294efde1f83b46aeedaa0f533c8a4dbc893a310` (internal v2.53/buil
 - **BG2-LUM3-04 · docs/test resilience · low · all preview platforms.** `src/pkjs/preview.js` Promise chain ends with `then(function(r){...pvBoot(pvX);pv();},pvFail)`; this catches decompression/instantiation rejection, not an exception thrown inside that last fulfillment handler (e.g. a missing export in a stale generated binary). Expected fallback is a clear “preview can't run” note while controls and Save remain functional; a boot exception instead leaves a blank preview and rejected Promise. Source-only edge, not reproduced with any present WASM (all seven booted). Add a terminal catch(pvFail) or guarded boot; test a malformed fixture without replacing the shipped builds. Page preview always uses 12h sample by design; explain it explicitly in the note if 24h owners wonder why.
 - **Prior review fixes verified in current source:** strict initial switch normalization, conditional settings write on byte change, logged dropped inbox, equal palette resolved once, clock backwards/timer-registration safeguards, debug tap cleanup, and missing Pixel Sampler Rebble link. Main tick once per minute; no health, location or network polling. The remaining full redraw at 33 ms only during launch implies about 37 scheduled frames fresh, 19 return, plus initial and final renders; frame cost and battery draw not measured in this run. Existing BG2-LUM2-02 label-format optimization still applies, no new finding or timing change suggested. Keep the equality-before-persist pattern and current default layouts.
 
-**Same-round follow-up (Lumen, Jan 1).** Browser toolchain recovered (isolated Chromium 158 headless). Generated settings URL rendered at 390x844 and again at 320x640 for all seven platforms, no JS page errors or horizontal overflow, preview initialized all seven. In actual browser canvas all 32 preset applications yielded distinct output on all four color watches. Track, tips, cut lines and center-layout switches (where offered) each changed the canvas after event delivery; hidden Tips and Unfilled color rows responded correctly; setting a custom background through the color state and shared paint hook changed the canvas; half-size widths correct (72/90/100/130 px), and no-WebAssembly fallback correctly displayed a notice while leaving settings and collect() usable. This is desktop headless Chromium at phone dimensions, not iOS/Android WebView, every palette gesture, screen-reader testing or real Save transport. All seven settings previews render correctly with the new compact switches, and the full-width gradient looks good. A second independent SDK 4.44 clean rebuild using new CLI 5.5.1 succeeded for all seven, with nominal heap identical, package 421,853 bytes; member names, appinfo, JS and resources byte-identical, raw binaries differ only 20-byte GNU build ID field. Additionally all eight SDK launch-reason enum values were injected into the shipped WASM shim for all seven targets (56 boots): initial user/phone frames black, other reasons pre-drawn; after 33 ms simulated steps, fresh finished at 1,221 ms, returns at 627 ms, no timers remained, all eight final frame hashes matched per watch. This confirms source-equivalent launch logic in simulated focus/time; actual firmware motion recordings, menu-return and clock rollover matrix still not certified. No new release blocker.
+## Arlo — Round 3 review, 2027-01-01
 
+Round 3 full peer review (Arlo, coordinating; four review passes: Bar Graph deep review, Radium/TallBoy review, lighter repos + cross-repo consistency, and a build & test pass on SDK 4.44, 37/37 platform builds passing). Review only: no code was changed. Settled items from earlier rounds were not re-reported; known open items appear only where this round adds new evidence, marked as such. Full working notes: Silver Codex, working-memory/pebble-peer-review-2027-01-01-arlo.md.
 
-**Native firmware motion follow-up (Lumen, Jan 1, latest tool build).** Isolated Time 2 QEMU under CLI 5.5.1 / SDK 4.44, independently built same `8294efde1f83b46aeedaa0f533c8a4dbc893a310` source. Actual monitor screendump samples at approximately 12 fps captured menu select/back (144 sampled frames, 16 changed; return reached the correct 08:40 face), PBW install/phone-like fresh launch (180 samples, 21 changed; black, scale/date then fills, correct final face), and manually set 23:59:57 through Jan 2 00:00 (119 samples, 2 changed; FRI JAN01 -> SAT JAN02, both 12-hour fill/date correct). Actual 24-hour display subsequently verified in variant screenshot (24/22/... labels). Sent numeric settings 11=0, 16=0, 18=1 with target UUID; rendered no tracks/tips and centered digits, then Quick View visibly shortened bars, hid date, and kept tops fixed. This fills the earlier Time 2 runtime gap; not a complete all-platform variant/rollover or physical phone matrix. GIFs retained for owner review, not repo store assets or defect evidence. Monitor panel backlight can dim; do not infer hardware brightness or measured FPS/energy. No new release-stopping defect. 
+Repo: `~/workspace/pebble-round3/BarGraph2`, branch `main`, head `8294efd`.
+Scope: release review for the first public release (v2.0, planned afternoon of 2027-01-01).
+Review only; no code was edited. Known/settled items from the brief were not re-reported
+(animation timing, settings reset on update, placeholder store assets, package.json
+usesPermissions warning, B/W sparse dot grid default). Earlier rounds' findings
+(BG2-LUM-01..06, BG2-LUM2-01..04, AR2-BAR-01..07, BG-CD-01..06, BG-CDU-01, Arlo 2026-12-05
+BAR-01..04) were checked against current code and not re-filed; several are confirmed fixed
+(inbox_dropped handler now registered, `</script>` escaping in config.js, strict boolean
+normalisation on the page, Pixel Sampler Rebble link present, launch stall on clock-set-back
+handled, tap-hook unsubscribe present).
 
+## Verdict
 
-**Final additional major-setting matrix (same day):** sequential paired isolated SDK 4.44/CLI 5.5.1 QEMU sessions for remaining six platforms, same code pin, all installed and numeric AppMessage accepted. Visually inspected 32 actual screenshot captures (five per aplite/basalt/chalk/diorite; six per flint/gabbro): 08:40 12h default, custom light-color scheme or monochrome inversion with tracks/tips on and uncut lines/center digits where supported, 23:45 24h variant, Quick View on/off. All six visibly reflect intended settings, correct hour/minute scales and date; basalt/diorite/flint/gabbro visible Quick View reflows & recovers, aplite/chalk no card as already known. Together with Time 2 live variant and default 7/7 this closes major layout/format/track/monochrome matrix at representative settings; custom color firmware alternate on other three color devices, browser palette/presets also all four. Low-battery and Bluetooth disconnect commands accepted; two post-disconnect screenshots show unchanged valid face (flint/gabbro); remaining four lost SDK transport so no post-disconnect image or actual buzz claimed. No new release blocker. No screenshot here because no new defect, no code edits. 
+**No release blockers found.** Nothing in this pass should stop or change the v2.0 release
+this afternoon on code grounds. One caveat that is the project's own, not a new finding:
+PROJECT_CONTEXT.md still lists a wrist test of the final build as the gating next step;
+all evidence in the repo (and in this review) is emulator / host / jsdom level.
+
+## What was verified clean (no finding)
+
+- **C code, time handling.** `tick_handler` rebuilds hour, minute and the date string from
+  `localtime()` on every `MINUTE_UNIT` tick (src/main.c, tick subscription in `init()`), so
+  midnight and date rollover and DST transitions are handled by construction. 12h mode:
+  noon and midnight show a full hour bar (`dh = 12`); 24h mode: midnight empty, half-slot
+  cuts drawn. Date is built from fixed English tables, all caps, no comma, two-digit day
+  ("WED DEC 31" style), buffer 16 bytes for a 10-char string.
+- **Once-a-minute rule.** The only tick subscription is `MINUTE_UNIT`. No health, weather,
+  battery-polling or location code exists in this face at all (the brief's weather/UV/AQ
+  items do not apply to Bar Graph 2: no network, no `setInterval`, no web requests anywhere
+  in src/pkjs). The only other subscriptions are event-driven: connection service (Bluetooth
+  buzz, no drawing) and the unobstructed-area change handler (Quick View slide). Persist
+  writes happen only when `prv_settings_equal()` reports a change. Inbox 256 B / outbox 64 B
+  for an 18-key message is proportionate.
+- **Launch intro.** Verified in src/main.c (LAUNCH ANIMATION block, `prv_launch_start`,
+  `prv_did_focus`, `prv_launch_go`, `prv_launch_step`): launch reason picks fresh
+  (`APP_LAUNCH_USER` / `APP_LAUNCH_PHONE`, preload off) vs returning (preload on); the clock
+  starts on `did_focus` or after the 1500 ms safety timer; `prv_launch_go` is guarded by
+  `s_launch_wait` so it cannot double-run; the safety handle is cancelled on focus and
+  cleared in `go`; `prv_launch_stop` (window_unload) cancels both timers and unsubscribes
+  the focus service; a negative elapsed time (clock set back) or a failed frame-timer
+  registration ends the launch on the finished face; the step function registers no further
+  timer once elapsed >= total, so after the intro nothing fires faster than once a minute.
+  Drawn time during the intro comes from the same `s_hour`/`s_minute` the minute tick
+  maintains, so a minute boundary mid-intro retargets the rising fills to the new minute
+  rather than finishing on a stale one. **Cost, factually:** at 33 ms per frame the fresh
+  intro is about 37 full-screen redraws over 1.2 s, the returning intro about 19 over
+  0.6 s, each redraw clearing and repainting the whole face including all graduation
+  labels. (The per-frame label formatting cost itself is round 2's BG2-LUM2-02; not
+  re-filed.)
+- **Defaults audit (all match the intended defaults, file:line).**
+  Fire & Ice: src/main.c `prv_default_settings()` (HourLit GColorOrange #ff5500,
+  MinuteLit GColorCyan #00ffff; digits, lines and tips GColorRajah #ffaa55 / GColorCeleste
+  #aaffff, a shade lighter) and src/pkjs/config.js `DEFAULTS` hold identical values;
+  applying preset index 31 (Fire & Ice) on the rendered basalt page returns exactly the
+  default object, and preset 3 returns Classic (white fill, #aaaaaa tips).
+  Track+tips default: `TRACK_TIPS_DEFAULT` is true only under
+  `PBL_PLATFORM_EMERY || PBL_PLATFORM_GABBRO` in main.c, and `trackTipsDefault()` in
+  config.js returns true only for 'emery'/'gabbro'; confirmed on rendered pages (basalt
+  toggles off, emery toggles on). CutLines defaults true in both. Date format as above.
+  Spacing: `SPACE_PX` 5 in the 144 px/chalk branch and 7 in the emery/gabbro branch of
+  main.c; `ROUND_X` 5 on chalk, 7 on gabbro. Quick View: `prv_quick_view()` keeps
+  `bar_top` fixed and shrinks `slot_h`, with at least x between the 00-label ink and the
+  peek.
+- **Settings page (headless exercise).** The bundled Chromium at /opt/meta-chromium would
+  not start in this VM ("Hatch WebGL domain policy is required for browser startup"), so
+  no pixel screenshots exist for this round; the review directory
+  `docs/review/arlo-2027-01-01/` was created but is empty. Instead each platform page was
+  generated with a stub capture of `buildUrl()` (basalt, chalk, aplite, emery, gabbro,
+  diorite, unknown) and exercised in jsdom: sections render (color: Layout, Style,
+  Presets, Colors, Alerts; B/W: Layout, Display with White on black / Black on white
+  radios, Alerts), all 32 presets apply, a custom color set on `COLORS` flows through
+  `collect()`, turning "Show tips" / "Show unfilled bars" off hides the Tips / Unfilled
+  color groups and back on restores them, and `collect()` returns the full 18-key object
+  with correct defaults per platform. There is no leading-zero or 12/24h switch on this
+  page by design (the bar follows the watch setting); that part of the brief does not
+  apply. When the wasm preview cannot run, `pvFail()` hides the canvas and zoom button,
+  replaces the note with an explanation, and the rest of the page keeps working
+  (observed in jsdom, where the preview indeed failed and everything else passed).
+- **Live preview.** Same code path as the watch: tools/preview/build.sh compiles
+  src/main.c itself per platform (no duplicated drawing code or constants in JS; the
+  only JS-side numbers are screen sizes in build.sh's SIZE table, matching the platform
+  resolutions). preview_faces.js is 257 KB total for all seven watches (about 36 KB
+  base64 each); the generated page embeds only the open watch's build (color pages
+  about 76 KB, B/W about 58 KB). Its last build commit (854d3c7) is the same commit as
+  the last launch change to main.c; the one later main.c commit (7983723, v2.51) is
+  comment-only and the CHANGELOG states the preview build came out byte for byte the
+  same. I could not rebuild the wasm here (no Pebble SDK / PebbleOS source in this VM),
+  so freshness rests on that commit history. `pvBoot()`'s weather/health sample keys are
+  filtered out by `pvDeliver()` against this face's own key table, so they never reach
+  the face's inbox handler.
+- **Docs and store.** STORE_LISTING.md reads in the restructured order (short summary,
+  HIGHLIGHTS, MORE FEATURES, story/timeline at the end). Version plan is consistent:
+  appinfo.json `versionLabel` "2.0", `versionCode` 2; there is no package.json in this
+  repo (the manifest is appinfo.json). Both store links (Pebble and Rebble) are present
+  wherever a released listing is linked (original Bar Graph, Radium 2, Pixel Sampler);
+  Bar Graph 2 itself is correctly shown as unpublished with no invented URL. A grep of
+  the whole tree for 'codex', 'drive.google' and 'silver' (case-insensitive) found no
+  matches: no Silver Codex or Google Drive links anywhere. `node tests/pkjs.test.js`
+  passes. Credits and lineage in README.md match PROJECT_CONTEXT.md.
+
+## Findings
+
+### BG3-01 · docs · medium · all platforms
+PROJECT_CONTEXT.md's Architecture section still describes the superseded launch animation
+Location: PROJECT_CONTEXT.md, "Launch animation (2026-12-10; timing 2026-12-28 and 12-29)"
+paragraph under Architecture.
+Expected vs actual: the file is the authoritative handoff ("enough to rebuild the face
+from a clean checkout, without any other source"), but this paragraph presents the
+build-21 design as current: a 200 ms empty screen, then date slide, graduations climbing
+over 750 ms with a quadratic ease-out, fills 500 ms over 750 ms, 1.65 s in all. The shipped
+code (src/main.c LAUNCH ANIMATION block; CHANGELOG v2.49) has no empty-screen hold, starts
+on the did_focus landing signal with a 1500 ms safety fallback, moves at flat speed, and
+splits by launch reason (fresh 1.2 s: date 0-0.3 s, scale 0.2-0.8 s, fills 0.6-1.2 s;
+returning: fills only, 0-0.6 s). A maintainer rebuilding from this file alone would
+implement the wrong intro.
+Suggested fix (not applied): rewrite that paragraph from the current main.c header
+comment and CHANGELOG v2.49 entry.
+Evidence: text comparison of PROJECT_CONTEXT.md against src/main.c lines defining
+LAUNCH_T_DATE / LAUNCH_T_SCALE_AT / LAUNCH_T_SCALE / LAUNCH_T_FILL and `prv_launch_linear`.
+
+### BG3-02 · docs · low · all platforms
+PROJECT_CONTEXT.md current-state text and code map are stale at the release head
+Location: PROJECT_CONTEXT.md "Current state and next steps (2026-12-23)" (says main holds
+internal v2.50, build 23), "Current status" bullet (says internal version v2.45), and the
+repository-structure tree / file table.
+Expected vs actual: internal version is v2.53, build 25 (the file's own build table says
+so). The structure tree lists only index.js, config.js and settings_kit.js under src/pkjs
+and omits message.js, preview.js, preview_faces.js and the whole tools/preview directory,
+even though the live preview is a headline feature of this release.
+Suggested fix (not applied): refresh the two version mentions and add the preview files
+to the tree and file table.
+Evidence: build table rows for builds 24 and 25 in the same file; `ls src/pkjs` shows
+seven JS files.
+
+### BG3-03 · store · low · store listing
+The listing promises glanceability the design deliberately does not have
+Location: STORE_LISTING.md, Full Description first line ("One glance tells you the time")
+and HIGHLIGHTS first bullet ("Reads at a glance").
+Expected vs actual: PROJECT_CONTEXT.md's design intent records the opposite as a
+deliberate position: the time is "exact but slow to read", "artfully vague", judged the
+least glanceable of Sterling's faces. The listing copy overpromises against the product's
+own documented design and invites exactly the wrong first reviews.
+Suggested fix (not applied): soften to the chart framing already used elsewhere in the
+listing (for example, "read the time like a chart"), Sterling's call on wording.
+Evidence: STORE_LISTING.md vs PROJECT_CONTEXT.md "Design intent".
+
+### BG3-04 · bug · low · developer tooling (preview build)
+tools/preview/build.sh is not reproducible on a non-root machine
+Location: tools/preview/build.sh lines setting `SDK` and `LIBC` (LIBC defaults to a glob
+under `/root/pebbleos-sdk-*/...`).
+Expected vs actual: README.md in tools/preview presents build.sh as the way any
+maintainer rebuilds preview_faces.js, needing only clang with the wasm32 target. On a
+machine where the SDK was not installed as root, the LIBC glob matches nothing, the
+variable ends up empty or literal, and clang fails with a missing-include error that
+points nowhere near the real cause. `NEWLIB_INCLUDE` overrides it, but that is not
+documented in the README.
+Suggested fix (not applied): search the same per-user SDK locations for the libc include
+dir as for `SDK`, fail with a named message when neither is found, and document
+NEWLIB_INCLUDE in tools/preview/README.md.
+Evidence: source read of build.sh; no SDK exists in this VM to attempt a build.
+
+### BG3-05 · docs · low · settings page preview code
+src/pkjs/preview.js carries sibling-face weather and health machinery this face never uses
+Location: src/pkjs/preview.js, the PV_DATA block and `pvBoot()` (steps, distance, calories,
+heart rate, sleep, battery, WeatherTempF, WeatherCode, UvIndex, AqiIndex, sunrise/sunset),
+with comments explaining weather-line truncation rules.
+Expected vs actual: Bar Graph 2 has no weather, health or battery display and no such
+message keys; the keys are silently dropped by `pvDeliver()` and the health setter is
+guarded, so nothing misbehaves. But the file is presented as this face's own preview
+driver, and a reader following Sterling's "code should explain itself" rule meets a
+"Weather line" that does not exist here. The header does say the file is shared between
+faces, which is why this is low, not higher.
+Suggested fix (not applied): trim pvBoot/PV_DATA to what this face consumes (time only),
+or add one line at PV_DATA saying the extra sample fields serve sibling faces and are
+dropped by the key filter.
+Evidence: preview_faces.js key table contains only the 18 settings keys; pvDeliver skips
+any key not in it.
+
+### BG3-06 · optimization · low · all platforms
+The app_focus subscription outlives its only job
+Location: src/main.c `prv_launch_start()` (subscribes did_focus), `prv_launch_stop()`
+(unsubscribes, called only from window_unload).
+Expected vs actual: the focus handler exists solely to start the launch clock
+(`prv_did_focus` returns at once once `s_launch_wait` is false), yet the subscription
+stays live for the whole life of the face, waking the handler on every focus change
+(Timeline, notifications, menu returns) for the rest of the session. The cost per event
+is one boolean check, so this is tidiness, not battery: it does not break the
+once-a-minute rule in any material way.
+Suggested fix (not applied): unsubscribe inside `prv_launch_go()` once the wait clears
+(keeping the window_unload unsubscribe harmless), so the subscription's lifetime matches
+its purpose.
+Evidence: source read; no other caller of the focus service exists in main.c.
+
+### BG3-07 · design · low · settings page, unknown platform
+An unrecognized platform gets no preview and no explanation
+Location: src/pkjs/config.js `buildUrl()` via `Preview.previewParts(platform)` returning
+null for a platform with no build (including '').
+Expected vs actual: for a known watch the page either shows the preview or, when the
+wasm fails, shows "The preview can't run here (...)" in place of it. For an unknown
+platform the preview block and its note are absent entirely (generated page is about
+34 KB vs about 76 KB for basalt, with no #pvn element), so a user whose phone cannot
+name the watch sees a page that simply lacks the headline feature, with nothing saying
+why. The color-sections fallback for unknown platforms is a known, accepted item; the
+silent preview absence is the new part.
+Suggested fix (not applied): when previewParts returns null, still emit the note line
+with a short explanation (for example, "No preview for this watch"), so the absence
+reads as a limitation, not an omission.
+Evidence: generated pages in this review: page-unknown.html 34,276 bytes with no preview
+markup; page-basalt.html 76,800 bytes with it.
+
+## Counts
+
+- blocker: 0
+- high: 0
+- medium: 1 (BG3-01)
+- low: 6 (BG3-02 to BG3-07)
+- total: 7 findings
+
+### Cross-repo items touching this repo (full text in the Codex round-3 entry)
+- **XR3-04 · docs · low:** Section order: Bar Graph's Layout section sits after Alerts; the kit header's stated shared order puts face-own sections before Health/Save. TallBoy diverges further (color block before Info Display).
+- **XR3-05 · design · low:** Preset contrast, computed across all 32: Scarlet lit minutes 2.71:1 and GoldEye lit hours 2.85:1 fall below the faces' own 3:1 readable threshold; five presets' dim colors sit at ~1.0-1.2:1 vs background (effectively invisible, incl. Solar at 1.02, also RD3-05).
+- **XR3-06 · design · low:** Scarlet vs Inferno are near-twin presets on the watch itself.
+- **XR3-09 · docs · low:** Credits wording varies across the six repos ("Sterling Ely & Claude (Anthropic)" is the majority form; this repo matches it).
