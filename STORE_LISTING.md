@@ -1,36 +1,34 @@
 # Bar Graph 2 — Store Listing
 
-> **Not yet published, so there is no store URL yet.** Until it is, this file *is* the listing (current as of 2026-12-23). Once it is published, the live store URL goes at the top and edits become update drafts for the next release. The predecessor, the original Bar Graph (Cameron MacFarland, 2014), is listed on the Pebble App Store (https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) and the Rebble App Store (https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5). Pre-release notes are at the bottom.
+> **Not yet published, so there is no store URL yet.** Until it is, this file *is* the listing (current as of 2027-01-01). Once it is published, the live store URL goes at the top and edits become update drafts for the next release. The predecessor, the original Bar Graph (Cameron MacFarland, 2014), is listed on the Pebble App Store (https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5) and the Rebble App Store (https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5). Pre-release notes are at the bottom.
 
 ## Name
 Bar Graph 2
 
 ## Short Description
-Time as a bar chart. Hours left, minutes right — with tick marks, labels, and a full color model: 32 presets, per-element colors, and optional unfilled bars and tips.
+Time as a bar chart: hours fill the left bar, minutes the right. The 2013 classic, rebuilt for every Pebble, with 32 color presets and a live preview in settings.
 
 ## Full Description
 
-The premise is simple: your watch face is a bar chart.
+Time as a bar chart. The left bar fills to the hour, the right bar fills to the minute, and the date sits below. One glance tells you the time.
 
-The left bar fills to the current hour. The right bar fills to the current minute. Tick marks cross both bars and show through the fill, so the scale reads wherever the fill stops. Labels sit beside the bars (down the middle on round watches), and the date sits quietly below.
-
-It's a watchface that looks like data visualization, because it is.
-
-Bar Graph 2 is a complete rebuild of the original Bar Graph watchface, designed by Sterling Ely in 2013 and first published in 2014. It keeps the original look — two bars near the center, labeled ticks — and brings it to every Pebble, including the round and high-resolution models. Pick one of 32 color presets, or set every element yourself. Turn on unfilled bars and tips to see the empty part of each bar and the latest hour and minute at a glance.
+Bar Graph 2 rebuilds the 2013 classic for every Pebble, round and high-resolution screens included, with 32 color presets, full custom colors and a live preview of the face right in its settings.
 
 ---
-FEATURES:
-- Vertical bar graph: hours on the left, minutes on the right
-- Tick marks that show through the fill, with labels on every line
-- 12-hour bar, or 24-hour with a half-slot per hour (follows the watch's own setting)
-- 32 color presets, the same set as Radium 2, TallBoy and Monogram
-- Full color control: background, date, and each bar's digits, lines, fill, tip and unfilled part
-- Unfilled bars and tips, a pair you can switch on (on by default on Pebble Time 2 and Pebble Round 2)
-- Optional "Digits in the center" layout on rectangular watches
-- White on black or black on white on Pebble Classic, Pebble 2 and Pebble 2 Duo
-- Builds itself when it opens: the scale climbs from the bottom and the bars rise to the time
+HIGHLIGHTS:
+- Reads at a glance: two bars with labeled tick marks that show through the fill
+- Made for every Pebble, with a layout tuned for each screen, round ones included
+- 32 color presets, or pick the color of every part yourself
+- Live preview: the settings page shows the face, drawn by its own code, and redraws it as you change things
+- Builds itself when it opens: the date slides up, the scale climbs and the bars rise to the time
+
+MORE FEATURES:
+- Unfilled bars and tips: see the empty part of each bar, and mark the latest hour and minute (on by default on Pebble Time 2 and Pebble Round 2)
+- Cut lines into filled bars for the classic look, or keep every line in its own color end to end
+- "Digits in the center" layout on rectangular watches
+- 12-hour bar, or 24-hour with a half slot per hour (follows your watch's own setting)
+- White on black or black on white on Pebble Classic, Pebble 2 and Pebble 2 Duo, with an optional dotted unfilled bar
 - Double buzz when your phone disconnects (can be switched off; never during Quiet Time)
-- Layouts tuned for every platform, round screens included
 
 PERMISSIONS: none. Bar Graph 2 doesn't ask for health, location or internet access.
 
@@ -38,9 +36,11 @@ PLATFORMS:
 Pebble Classic/Steel · Pebble Time/Steel · Pebble Time Round · Pebble 2 · Pebble Time 2 · Pebble 2 Duo · Pebble Round 2
 
 ---
-2013: Bar Graph designed by Sterling Ely
-2013: Original built by Cameron MacFarland (distantcam); on the store from 2014
-2026: Bar Graph 2 rebuilt and expanded by Sterling Ely & Claude (Anthropic)
+THE STORY:
+2013: Bar Graph designed by Sterling Ely, posted as a watchface concept on the Pebble forums
+2013: Built by Cameron MacFarland (distantcam) from that design
+2014: The original Bar Graph goes on the Pebble App Store (February), with a settings page added in March
+2026: Bar Graph 2 rebuilt from scratch by Sterling Ely & Claude (Anthropic): first matched to the 2013 face, then brought to every Pebble with new layouts, a full color model, the launch animation and the live preview
 
 Thanks to Cameron MacFarland for building the original Bar Graph from my design. It's still on the store: https://apps.repebble.com/bar-graph_5305a587b704cb4e7d0000e5 (Rebble: https://apps.rebble.io/en_US/application/5305a587b704cb4e7d0000e5)
 
@@ -51,7 +51,7 @@ Feedback is appreciated: please hit me up at @sterlingely on Twitter/X with any 
 ## Release Notes
 
 ### 2.0
-First release of Bar Graph 2: the 2013 Bar Graph rebuilt for every Pebble, with 32 color presets and full color control, unfilled bars and tips, an optional "Digits in the center" layout, a launch animation, and a double buzz on Bluetooth loss.
+First release of Bar Graph 2: the 2013 Bar Graph rebuilt for every Pebble, with 32 color presets and full color control, a live preview in settings, unfilled bars and tips, an optional "Digits in the center" layout, a launch animation, and a double buzz on Bluetooth loss.
 
 ---
 
