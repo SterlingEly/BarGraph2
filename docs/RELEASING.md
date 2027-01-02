@@ -67,6 +67,9 @@ Both need Sterling's yes at the step that makes the listing public.
   up later Rebble changes by itself is not known, so assume it doesn't.
 - On Rebble a banner swap is: Add the new one to an empty slot, then Delete the old one. Changes show at once; no
   re-publish needed.
+- Description changes: Rebble's Edit Store Listing then Update & Publish (it may report "Failed to update app" even
+  when the change went through: check the public page before retrying); Pebble store's Edit Listing then Save Changes.
+  The Pebble dashboard's "Sync from Rebble" button is untried.
 
 ## After Bar Graph 2 v2.0 (Sterling, 2027-01-01)
 
